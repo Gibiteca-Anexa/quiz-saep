@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz SAEP</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="tema/icones/icone.svg" type="image/svg+xml">
+<!-- Aparência: cores, fontes, molduras e durações ficam em tema/tema.css (trocar o tema não mexe no layout) -->
+<link rel="stylesheet" href="tema/tema.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="pc" data-tela="carregando">
+
+<!-- ============ PREPARAR ============ -->
+<section class="tela" id="tela-preparar" hidden>
+  <header class="topo">
+    <h1 data-t="app.nome"></h1>
+    <p class="sub" data-t="app.slogan"></p>
+  </header>
+  <div class="cartoes">
+    <article class="cartao" id="c-banco">
+      <h2 data-t="preparar.banco.titulo"></h2>
+      <p class="ajuda" data-t="preparar.banco.ajuda"></p>
+      <div class="linha">
+        <label class="btn pri"><span data-t="preparar.banco.abrir"></span><input type="file" id="f-banco" accept=".json,application/json" hidden></label>
+        <button class="btn" id="b-exemplo" data-t="preparar.banco.exemplo"></button>
+      </div>
+      <div id="info-banco" class="info" aria-live="polite"></div>
+    </article>
+
+    <article class="cartao" id="c-historico">
+      <h2 data-t="preparar.historico.titulo"></h2>
+      <p class="ajuda" data-t="preparar.historico.ajuda"></p>
+      <div class="linha">
+        <label class="btn"><span data-t="preparar.historico.abrir"></span><input type="file" id="f-historico" accept=".pdf,application/pdf" multiple hidden></label>
+        <button class="btn fino" id="b-limpar-historico" data-t="preparar.historico.limpar" hidden></button>
+      </div>
+      <div id="info-historico" class="info" aria-live="polite"></div>
+    </article>
+
+    <article class="cartao" id="c-turma">
+      <h2 data-t="preparar.turma.titulo"></h2>
+      <p class="ajuda" data-t="preparar.turma.ajuda"></p>
+      <label class="campo"><span data-t="preparar.turma.escolher"></span>
+        <select id="s-turma"></select></label>
+      <label class="campo" id="campo-sem-lista"><span data-t="preparar.turma.quantas"></span>
+        <input type="number" id="n-placas" min="1" max="45" value="40"></label>
+      <div class="linha">
+        <button class="btn" id="b-editar-turma" data-t="preparar.turma.editar"></button>
+        <button class="btn" id="b-nova-turma" data-t="preparar.turma.nova"></button>
+      </div>
+      <div id="info-turma" class="info"></div>
+    </article>
+
+    <article class="cartao" id="c-partida">
+      <h2 data-t="preparar.partida.titulo"></h2>
+      <label class="campo"><span data-t="preparar.partida.quantas"></span>
+        <input type="number" id="n-questoes" min="1" value="10"></label>
+      <label class="campo"><span data-t="preparar.partida.tempo"></span>
+        <input type="number" id="n-tempo" min="10" max="900" step="5"></label>
+      <label class="campo"><span data-t="preparar.partida.escaneamento"></span>
+        <input type="number" id="n-escaneamento" min="10" max="900" step="5"></label>
+      <label class="check"><input type="checkbox" id="k-embaralhar"><span data-t="preparar.partida.embaralhar"></span></label>
+      <label class="check"><input type="checkbox" id="k-nomes"><span data-t="preparar.partida.nomesProjecao"></span></label>
+      <label class="check"><input type="checkbox" id="k-teste"><span data-t="preparar.partida.modoTeste"></span></label>
+    </article>
+
+    <article class="cartao" id="c-celular">
+      <h2 data-t="preparar.celular.titulo"></h2>
+      <p class="ajuda" data-t="preparar.celular.ajuda"></p>
+      <div class="qr-area">
+        <div id="qr" class="qr" role="img" data-t-aria="preparar.celular.qrAria"></div>
+        <div>
+          <p id="estado-conexao" class="conexao" aria-live="polite"></p>
+          <a id="link-celular" class="link-pequeno" target="_blank" rel="noopener" data-t="preparar.celular.abrirAqui"></a>
+        </div>
+      </div>
+    </article>
+  </div>
+  <footer class="rodape-acao">
+    <p id="aviso-comecar" class="aviso" aria-live="polite"></p>
+    <button class="btn pri grande" id="b-comecar" data-t="preparar.comecar" disabled></button>
+  </footer>
+</section>
+
+<!-- ============ TURMA / ENTREGA DAS PLACAS ============ -->
+<section class="tela" id="tela-turma" hidden>
+  <header class="topo">
+    <h1 data-t="turma.titulo"></h1>
+    <p class="sub" data-t="turma.lgpd"></p>
+  </header>
+  <div class="turma-grade">
+    <div class="cartao nao-imprimir">
+      <label class="campo"><span data-t="turma.nome"></span><input type="text" id="t-nome" maxlength="40" data-t-placeholder="turma.nomeExemplo"></label>
+      <label class="campo"><span data-t="turma.colar"></span>
+        <textarea id="t-nomes" rows="14" data-t-placeholder="turma.colarExemplo"></textarea></label>
+      <div class="linha">
+        <button class="btn pri" id="t-montar" data-t="turma.montar"></button>
+      </div>
+      <p id="t-aviso" class="aviso" aria-live="polite"></p>
+    </div>
+    <div class="cartao lista-entrega">
+      <h2 class="so-imprimir" id="t-titulo-impressao"></h2>
+      <p class="ajuda nao-imprimir" data-t="turma.entregaAjuda"></p>
+      <table class="entrega">
+        <thead><tr><th data-t="turma.colPlaca"></th><th data-t="turma.colNome"></th><th class="nao-imprimir" data-t="turma.colRecebeu"></th></tr></thead>
+        <tbody id="t-lista"></tbody>
+      </table>
+    </div>
+  </div>
+  <footer class="rodape-acao nao-imprimir">
+    <button class="btn" id="t-voltar" data-t="turma.voltar"></button>
+    <button class="btn" id="t-imprimir" data-t="turma.imprimir"></button>
+    <button class="btn perigo" id="t-apagar" data-t="turma.apagar"></button>
+    <button class="btn perigo fino" id="t-apagar-tudo" data-t="turma.apagarTudo"></button>
+  </footer>
+</section>
+
+<!-- ============ JOGO ============ -->
+<section class="tela" id="tela-jogo" hidden>
+  <div class="palco">
+    <div class="quadro" id="quadro" data-fase="questao">
+      <div class="quadro-cab">
+        <span id="q-num" class="q-num"></span>
+        <span id="q-valor" class="q-valor"></span>
+      </div>
+      <div class="quadro-corpo">
+        <p id="q-contexto" class="q-contexto"></p>
+        <img id="q-imagem" class="q-imagem" alt="" hidden>
+        <p id="q-comando" class="q-comando"></p>
+        <ol id="q-alternativas" class="alternativas"></ol>
+      </div>
+    </div>
+    <div class="faixa" id="faixa" aria-live="polite"></div>
+  </div>
+
+  <nav class="controles" data-t-aria="jogo.controlesAria">
+    <div class="grupo">
+      <button class="switch" id="sw-tempo" role="switch" aria-checked="true">
+        <img class="sw-icone" alt=""><span class="sw-rotulo"></span>
+      </button>
+      <button class="switch" id="sw-placar" role="switch" aria-checked="true">
+        <img class="sw-icone" alt=""><span class="sw-rotulo"></span>
+      </button>
+      <span id="relogio" class="relogio" aria-live="off"></span>
+    </div>
+    <div class="grupo centro">
+      <button class="btn pri grande" id="b-principal"></button>
+    </div>
+    <div class="grupo direita">
+      <span id="proj-botoes" class="proj-botoes" hidden>
+        <button class="btn toggle" id="p-acertou" aria-pressed="false" data-t="jogo.projecao.quemAcertou"></button>
+        <button class="btn toggle" id="p-pct" aria-pressed="false" data-t="jogo.projecao.porcentagem"></button>
+        <button class="btn toggle" id="p-ganhos" aria-pressed="false" data-t="jogo.projecao.ganhos"></button>
+      </span>
+      <button class="btn fino" id="b-reabrir" data-t="jogo.botoes.reabrir" hidden></button>
+      <button class="btn fino" id="b-simular" data-t="jogo.botoes.simular" hidden></button>
+      <span id="j-celulares" class="celulares" data-t-title="jogo.celularesTitulo"></span>
+      <button class="btn fino perigo" id="b-encerrar" data-t="jogo.botoes.encerrar"></button>
+    </div>
+  </nav>
+</section>
+
+<!-- ============ PLACAR ENTRE QUESTÕES ============ -->
+<section class="tela" id="tela-placar" hidden>
+  <h1 class="placar-titulo" data-t="placar.titulo"></h1>
+  <ol id="placar-lista" class="placar-lista"></ol>
+  <footer class="rodape-acao">
+    <button class="btn pri grande" id="b-placar-seguir"></button>
+  </footer>
+</section>
+
+<!-- ============ FIM ============ -->
+<section class="tela" id="tela-fim" hidden>
+  <h1 class="placar-titulo" data-t="fim.titulo"></h1>
+  <p id="fim-resumo" class="sub centro"></p>
+  <ol id="fim-lista" class="placar-lista"></ol>
+  <footer class="rodape-acao">
+    <button class="btn pri grande" id="b-pdf" data-t="fim.baixarPdf"></button>
+    <button class="btn" id="b-csv" data-t="fim.baixarCsv"></button>
+    <button class="btn" id="b-nova" data-t="fim.novaPartida"></button>
+    <p id="fim-aviso" class="aviso" aria-live="polite"></p>
+  </footer>
+</section>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/app-pc.js"></script>
+</body>
+</html>

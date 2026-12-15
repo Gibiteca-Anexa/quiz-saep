@@ -1,0 +1,270 @@
+{
+  "_leia": "Todos os textos da interface. Mude o texto entre aspas à direita; não mude os nomes à esquerda. {n}, {total} etc. são trocados por números na hora.",
+
+  "app": {
+    "nome": "Quiz SAEP",
+    "slogan": "Sem login. Sem dados pessoais fora deste computador."
+  },
+
+  "geral": {
+    "cliqueDeNovo": "Clique de novo para confirmar",
+    "placaN": "Placa {n}"
+  },
+
+  "preparar": {
+    "banco": {
+      "titulo": "1. Banco de questões",
+      "ajuda": "Abra o arquivo .json do banco. Ele fica só neste navegador enquanto a página estiver aberta.",
+      "abrir": "Abrir banco (.json)",
+      "exemplo": "Usar banco de exemplo",
+      "resumo": "{n} questões prontas para jogar.",
+      "problemas": "{n} questões foram puladas por problema no arquivo:",
+      "nenhum": "Nenhum banco aberto.",
+      "aberto": "Banco aberto."
+    },
+    "historico": {
+      "titulo": "2. Relatórios anteriores (opcional)",
+      "ajuda": "Abra os PDFs de partidas anteriores para o app saber a dificuldade de cada questão. Pode abrir vários.",
+      "abrir": "Abrir relatórios (PDF)",
+      "limpar": "Esquecer relatórios abertos",
+      "resumo": "{partidas} partidas somadas.",
+      "comNivel": "{n} de {total} questões deste banco já têm nível de dificuldade.",
+      "nenhum": "Nenhum relatório aberto. Questões sem nível valem 500 pontos.",
+      "abertos": "{ok} relatórios lidos.",
+      "falhas": "{ok} relatórios lidos, {falhas} não puderam ser lidos (não são relatórios do Quiz SAEP)."
+    },
+    "turma": {
+      "titulo": "3. Turma",
+      "ajuda": "Com lista de nomes, o resultado sai por nome. Sem lista, sai por número de placa.",
+      "escolher": "Turma",
+      "semLista": "Sem lista (só números de placa)",
+      "quantas": "Quantas placas vão ser usadas",
+      "editar": "Ver lista e entregar placas",
+      "nova": "Nova turma",
+      "resumo": "{alunos} estudantes na lista, {placas} receberam placa.",
+      "resumoSemLista": "Placas de 1 a {placas}."
+    },
+    "partida": {
+      "titulo": "4. Partida",
+      "quantas": "Número de questões",
+      "tempo": "Tempo de cada questão (segundos)",
+      "escaneamento": "Tempo de escaneamento (segundos)",
+      "embaralhar": "Sortear a ordem das questões",
+      "nomesProjecao": "Mostrar nomes na projeção (em vez de números)",
+      "modoTeste": "Modo de teste (botão de leitura simulada)"
+    },
+    "celular": {
+      "titulo": "5. Celular que lê as placas",
+      "ajuda": "Aponte a câmera do celular para este QR code. O celular recebe só números de placa, nunca nomes.",
+      "qrAria": "QR code para conectar o celular",
+      "abrirAqui": "Abrir o leitor nesta máquina (teste)",
+      "aguardando": "Nenhum celular conectado ainda.",
+      "conectado1": "1 celular conectado.",
+      "conectadoN": "{n} celulares conectados.",
+      "semInternet": "Sem internet: a conexão com o celular não está disponível agora."
+    },
+    "comecar": "Começar partida",
+    "avisoSemBanco": "Abra um banco de questões para começar.",
+    "avisoSemPlacas": "Nenhuma placa na partida: marque quem recebeu placa na lista da turma."
+  },
+
+  "turma": {
+    "titulo": "Lista da turma e entrega das placas",
+    "lgpd": "Os nomes ficam salvos só neste navegador, neste computador. Nunca vão para o celular nem para a internet.",
+    "nome": "Nome da turma",
+    "nomeExemplo": "Ex.: 3ª série A",
+    "nomePadrao": "Turma {n}",
+    "colar": "Cole os nomes, um por linha",
+    "colarExemplo": "Ana Souza\nBruno Lima\n…",
+    "montar": "Montar lista em ordem alfabética",
+    "entregaAjuda": "Entregue cada placa ao estudante indicado. Desmarque quem não recebeu placa: só quem recebeu entra na pontuação.",
+    "colPlaca": "Placa",
+    "colNome": "Estudante",
+    "colRecebeu": "Recebeu?",
+    "placaSeta": "Placa {n} →",
+    "semPlaca": "Sem placa",
+    "recebeu": "recebeu",
+    "vazia": "A lista está vazia. Cole os nomes ao lado e clique em montar.",
+    "listaVazia": "Cole pelo menos um nome.",
+    "listaPronta": "Lista com {n} estudantes salva neste navegador.",
+    "passouDoKit": "Atenção: o kit tem {kit} placas, então {n} estudantes ficaram sem placa.",
+    "nomeRepetido": "Já existe outra turma com esse nome.",
+    "naoSalvou": "Não foi possível salvar a lista neste navegador.",
+    "tituloImpressao": "Entrega das placas: {turma}",
+    "voltar": "Voltar",
+    "imprimir": "Imprimir lista",
+    "apagar": "Apagar esta turma",
+    "apagarTudo": "Apagar todas as listas",
+    "apagada": "Turma apagada deste navegador.",
+    "tudoApagado": "Todas as listas foram apagadas deste navegador."
+  },
+
+  "jogo": {
+    "controlesAria": "Controles do professor",
+    "questaoDe": "Questão {n} de {total}",
+    "valor": "Vale {p} pontos · com certeza, {dobro}",
+    "celulares": "📱 {n}",
+    "semCelular": "📱 0",
+    "celularesTitulo": "Celulares conectados",
+    "botoes": {
+      "escanear": "Escanear placas",
+      "escanearAgora": "Escanear agora",
+      "encerrarLeitura": "Encerrar leitura",
+      "verPlacar": "Ver placar",
+      "proxima": "Próxima questão",
+      "verFinal": "Ver resultado final",
+      "reabrir": "Reabrir leitura",
+      "simular": "Leitura simulada",
+      "encerrar": "Encerrar partida"
+    },
+    "projecao": {
+      "quemAcertou": "Quem acertou",
+      "porcentagem": "% de acertos",
+      "ganhos": "Quem ganhou pontos"
+    },
+    "switch": {
+      "tempoAuto": "Tempo automático",
+      "tempoManual": "Tempo manual",
+      "tempoDica": "Automático: o app troca de etapa quando o tempo acaba. Manual: você decide.",
+      "placarLigado": "Placar entre questões",
+      "placarDesligado": "Placar escondido",
+      "placarDica": "Mostrar ou não o placar depois de cada questão"
+    },
+    "relogio": {
+      "restante": "⏳ {tempo}",
+      "decorrido": "🕒 {tempo}"
+    },
+    "faixa": {
+      "questao": "Leia a questão com atenção.",
+      "emSeguida": "Escolha a sua resposta e mostre a placa ao instrutor",
+      "escaneamento": "Mostre a sua placa",
+      "lidas": "{n} de {total} lidas",
+      "respostaCerta": "Resposta certa: {letra}",
+      "pontosTurma": "Pontos da turma nesta questão:",
+      "porcentagem": "{pct}% de acerto ({acertos} de {respostas} respostas)",
+      "quemAcertou": "Acertaram",
+      "ganhos": "Pontos nesta questão",
+      "ninguem": "Ninguém."
+    }
+  },
+
+  "placar": {
+    "titulo": "Placar"
+  },
+
+  "fim": {
+    "titulo": "Resultado final",
+    "resumo": "{questoes} questões · {total} pontos da turma",
+    "baixarPdf": "Baixar relatório (PDF)",
+    "baixarCsv": "Baixar planilha (CSV)",
+    "novaPartida": "Nova partida",
+    "gerando": "Gerando PDF…",
+    "lembrete": "O app não guarda nada: baixe o relatório para usar os níveis de dificuldade nas próximas partidas."
+  },
+
+  "niveis": {
+    "muito_facil": "Muito fácil",
+    "facil": "Fácil",
+    "media": "Média",
+    "dificil": "Difícil",
+    "muito_dificil": "Muito difícil",
+    "sem_nivel": "Sem nível"
+  },
+
+  "relatorio": {
+    "tituloArquivo": "Quiz SAEP: relatório da partida ({banco})",
+    "titulo": "Quiz SAEP: relatório da partida",
+    "banco": "Banco de questões: {banco}",
+    "data": "Data: {data}, {hora}",
+    "turma": "Turma: {turma}",
+    "resumo": "{questoes} questões jogadas · {placas} placas · {total} pontos da turma",
+    "avisoAnexo": "Este PDF leva dentro um anexo com os dados da partida, sem nomes (só números de placa e contagens). Abra este arquivo no Quiz SAEP para usar os níveis de dificuldade nas próximas partidas.",
+    "descricaoAnexo": "Dados da partida do Quiz SAEP (sem nomes)",
+    "col": {
+      "posicao": "Posição",
+      "placa": "Placa",
+      "placaNome": "Placa e estudante",
+      "total": "Total",
+      "acertos": "Acertos",
+      "erros": "Erros",
+      "semResposta": "Sem resposta",
+      "codigo": "Código",
+      "acerto": "% acerto",
+      "erroComum": "Erro comum",
+      "nivelMedido": "Nível nesta partida",
+      "pontosUsados": "Pontos (P)",
+      "certezaAcerto": "Certeza e acertou",
+      "duvidaAcerto": "Dúvida e acertou",
+      "certezaErro": "Certeza e errou",
+      "duvidaErro": "Dúvida e errou",
+      "capacidade": "Capacidade",
+      "questoes": "Questões",
+      "respostas": "Respostas",
+      "quais": "Questões sem resposta"
+    },
+    "r1": {
+      "titulo": "R1. Por estudante",
+      "pontosPorQuestao": "Pontos em cada questão (Q{de} a Q{ate})",
+      "legenda": "Letra = resposta mostrada; \"?\" = face dúvida; \"—\" = placa não lida."
+    },
+    "r2": {
+      "titulo": "R2. Por questão",
+      "legenda": "A, B, C, D = quantos escolheram cada letra (na ordem embaralhada do jogo); *n* = resposta certa. Comandos das questões:"
+    },
+    "r3": {
+      "titulo": "R3. Certeza x acerto",
+      "turma": "Turma: {certezaAcerto} certeza e acertou · {duvidaAcerto} dúvida e acertou · {certezaErro} certeza e errou · {duvidaErro} dúvida e errou.",
+      "legenda": "Certeza e errou = excesso de confiança. Dúvida e acertou = insegurança."
+    },
+    "r4": { "titulo": "R4. Por capacidade SAEP" },
+    "r5": { "titulo": "R5. Participação", "todos": "Todas as placas foram lidas em todas as questões." },
+    "r6": { "titulo": "R6. Ranking final" },
+    "r7": { "titulo": "R7. Planilha", "texto": "Os dados do R1 também podem ser baixados como planilha (CSV), que abre no Excel ou no Google Planilhas, pelo botão \"Baixar planilha\" no fim da partida." },
+    "csv": {
+      "placa": "Placa",
+      "nome": "Estudante",
+      "acertos": "Acertos",
+      "erros": "Erros",
+      "semResposta": "Sem resposta",
+      "questao": "Q{n} ({id})",
+      "total": "Total"
+    }
+  },
+
+  "celular": {
+    "tituloPagina": "Quiz SAEP · leitor de placas",
+    "semSala": "Abra esta página pelo QR code mostrado no computador.",
+    "conectando": "Conectando…",
+    "procurandoPC": "Procurando o computador…",
+    "conectado": "Conectado ao computador",
+    "semInternet": "Sem internet: não foi possível conectar ao computador.",
+    "carregandoLeitor": "Carregando o leitor de placas (só demora na primeira vez)…",
+    "erroLeitor": "Não consegui carregar o leitor. Confira a internet e recarregue a página.",
+    "ligarCamera": "Ligar câmera",
+    "desligarCamera": "Desligar câmera",
+    "tirarFoto": "Tirar foto da turma",
+    "cameraNegada": "A câmera não abriu. Permita o uso da câmera para este site ou use \"Tirar foto da turma\".",
+    "aguardandoPartida": "Aguardando o computador começar a partida.",
+    "aguardandoEscaneamento": "Questão {questao} de {total}. Aguardando o escaneamento.",
+    "aguardeEscaneamento": "Espere o computador entrar no escaneamento.",
+    "ligueACamera": "Escaneamento aberto: ligue a câmera.",
+    "escaneando": "Questão {questao}: {lidas} de {total} placas lidas.",
+    "tempoRestante": "Faltam {s} s",
+    "lendoFoto": "Lendo a foto…",
+    "fotoInvalida": "Não consegui abrir essa imagem.",
+    "fotoLida": "{n} placas da turma nesta foto.",
+    "fim": "Partida encerrada.",
+    "dica": "Passe o celular devagar pela sala. Número verde = placa lida. A letra não aparece aqui."
+  },
+
+  "erros": {
+    "bancoNaoEJson": "Esse arquivo não é um banco de questões válido (JSON).",
+    "bancoFormato": "Formato de arquivo desconhecido: \"{formato}\".",
+    "bancoSemQuestoes": "O banco não tem questões.",
+    "bancoSemQuestoesValidas": "Nenhuma questão do banco pôde ser usada.",
+    "questaoPoucasAlternativas": "Questão {n} ({id}): precisa de pelo menos 2 alternativas entre A e D.",
+    "questaoSemGabarito": "Questão {n} ({id}): o gabarito não é uma das alternativas A–D.",
+    "questaoRepetida": "Questão {n} ({id}): código repetido.",
+    "pdf": "Não foi possível gerar o PDF."
+  }
+}

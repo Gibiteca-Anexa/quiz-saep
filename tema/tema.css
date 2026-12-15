@@ -1,0 +1,74 @@
+/* =====================================================================
+   TEMA (aparência) do Quiz SAEP — PLACEHOLDER
+   A direção de arte ainda não escolheu o pacote visual (A Mesa de duelo,
+   B Grimório ou C Portal leve). Este arquivo é neutro, só para o app funcionar.
+   Para trocar a aparência, mude só as variáveis abaixo (ou crie outro arquivo
+   de tema e troque o <link> no index.html e no celular.html).
+   O layout (css/app.css) só usa estas variáveis.
+   ===================================================================== */
+:root {
+  /* Cores gerais */
+  --cor-fundo: #15131c;
+  --cor-superficie: #221f2c;
+  --cor-superficie-2: #2d2939;
+  --cor-texto: #f4f1fa;
+  --cor-texto-suave: #a9a3b8;
+  --cor-linha: #3d384b;
+  --cor-primaria: #d9b44a;        /* botão principal (placeholder) */
+  --cor-texto-primaria: #1b1530;
+  --cor-perigo: #e0605a;
+  --cor-certo: #3fb67a;
+  --cor-errado: #e0605a;
+  --cor-aviso: #f0a64a;
+
+  /* Letras das alternativas (mesmas cores do leitor aprovado) */
+  --cor-letra-A: #d62828;
+  --cor-letra-B: #1f5fd1;
+  --cor-letra-C: #138a43;
+  --cor-letra-D: #f2b705;
+  --cor-texto-letra-D: #141414;
+
+  /* Quadro da questão: moldura por estado (Questão, Em seguida, Escaneamento, Resultado) */
+  --quadro-fundo: #1e1b27;
+  --moldura-questao: #4a445c;
+  --moldura-em-seguida: #f0a64a;
+  --moldura-escaneamento: #8b6cf0;
+  --moldura-resultado: #d9b44a;
+  --moldura-largura: 4px;
+  --brilho-moldura: 0 0 0 rgba(0, 0, 0, 0);
+  --brilho-moldura-ativo: 0 0 28px rgba(139, 108, 240, .45);
+  --destaque-certa: #d9b44a;
+
+  /* Placar */
+  --cor-ouro: #e2c060;
+  --cor-prata: #c9cdd6;
+  --cor-bronze: #cf8f5b;
+
+  /* Fontes (placeholder: fontes do sistema, sem baixar nada) */
+  --fonte-titulo: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte-texto: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte-numeros: ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --tam-questao: clamp(20px, 2.3vw, 34px);
+  --tam-alternativa: clamp(18px, 2vw, 30px);
+
+  /* Formas */
+  --raio: 14px;
+  --raio-pequeno: 8px;
+  --sombra: 0 10px 30px rgba(0, 0, 0, .35);
+
+  /* Movimento (durações). Com "reduzir movimento" ligado, tudo fica instantâneo. */
+  --dur-entrada: .35s;
+  --dur-saida: .25s;
+  --dur-barra: 1.6s;
+  --pulso-faltantes: 1s;   /* 1 pulso por segundo (bem abaixo de 3 por segundo) */
+  --pulso-zero: .7s;       /* piscar em transparência de quem perde pontos estando em 0 */
+
+  /* Ícones dos switches (silhuetas: a direção de arte desenha as definitivas) */
+  /* ficam em tema/icones/: ampulheta.svg, relogio.svg, podio.svg, olho-fechado.svg */
+
+  /* Cores do relatório PDF */
+  --pdf-texto: #1d1d24;
+  --pdf-titulo: #3b2a6b;
+  --pdf-linha: #8f8aa3;
+  --pdf-fundo-cabecalho: #ece8f6;
+}

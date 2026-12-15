@@ -1,0 +1,74 @@
+// Relatórios R1–R7 (todos no MVP, decidido 15/12). Calcula os dados; o desenho do PDF fica em pdf.js.
+import { nivelPorTaxa } from './pontuacao.js';
+
+const LETRAS = ['A', 'B', 'C', 'D'];
+
+export function calcularRelatorios(partida, nomes = new Map()) {
+  const rodadas = partida.rodadas.filter(r => r.resultado);
+  const nome = p => nomes.get(p) || null;
+
+  // R1 e R3: por aluno
+  const alunos = partida.placas.map(placa => {
+    const a = { placa, nome: nome(placa), acertos: 0, erros: 0, semResposta: 0, pontos: [], total: partida.totais.get(placa),
+      certezaAcerto: 0, duvidaAcerto: 0, certezaErro: 0, duvidaErro: 0 };
+    for (const r of rodadas) {
+      const l = r.resultado.linhas.find(x => x.placa === placa);
+      if (!l || l.letra == null) { a.semResposta++; a.pontos.push({ delta: 0, letra: null }); continue; }
+      if (l.correta) { a.acertos++; l.duvida ? a.duvidaAcerto++ : a.certezaAcerto++; }
+      else { a.erros++; l.duvida ? a.duvidaErro++ : a.certezaErro++; }
+      a.pontos.push({ delta: l.delta, letra: l.letra, duvida: l.duvida, correta: l.correta });
+    }
+    return a;
+  });
+
+  // R2: por questão
+  const questoes = rodadas.map((r, i) => {
+    const res = r.resultado;
+    const cont = LETRAS.map(L => ({ letra: L, certeza: res.porLetra[L].certeza, duvida: res.porLetra[L].duvida,
+      total: res.porLetra[L].certeza + res.porLetra[L].duvida, original: r.ordem[LETRAS.indexOf(L)] }))
+      .filter((_, k) => k < r.ordem.length);
+    const erradas = cont.filter(c => c.letra !== r.gabarito && c.total > 0).sort((a, b) => b.total - a.total);
+    return { n: partida.rodadas.indexOf(r) + 1, id: r.q.id, capacidade: r.q.capacidade, comando: r.q.comando,
+      gabarito: r.gabarito, respostas: res.respostas, acertos: res.acertos, taxa: res.taxa, contagem: cont,
+      erradaMaisEscolhida: erradas[0] ? erradas[0].letra : null, P: r.P, nivelUsado: r.nivel,
+      nivelNestaPartida: res.respostas ? nivelPorTaxa(res.taxa) : null,
+      semResposta: res.linhas.filter(l => l.letra == null).map(l => l.placa) };
+  });
+
+  // R3: turma
+  const turmaCerteza = alunos.reduce((s, a) => ({
+    certezaAcerto: s.certezaAcerto + a.certezaAcerto, duvidaAcerto: s.duvidaAcerto + a.duvidaAcerto,
+    certezaErro: s.certezaErro + a.certezaErro, duvidaErro: s.duvidaErro + a.duvidaErro,
+  }), { certezaAcerto: 0, duvidaAcerto: 0, certezaErro: 0, duvidaErro: 0 });
+
+  // R4: por capacidade
+  const caps = new Map();
+  for (const q of questoes) {
+    const k = q.capacidade || '—';
+    const c = caps.get(k) || { capacidade: k, texto: partida.capacidades[k] || '', questoes: 0, respostas: 0, acertos: 0 };
+    c.questoes++; c.respostas += q.respostas; c.acertos += q.acertos; caps.set(k, c);
+  }
+  const capacidades = [...caps.values()].map(c => ({ ...c, taxa: c.respostas ? c.acertos / c.respostas : null }))
+    .sort((a, b) => String(a.capacidade).localeCompare(String(b.capacidade), 'pt-BR', { numeric: true }));
+
+  // R5: participação
+  const participacao = alunos.filter(a => a.semResposta > 0).map(a => ({ placa: a.placa, nome: a.nome, semResposta: a.semResposta,
+    questoes: questoes.filter(q => q.semResposta.includes(a.placa)).map(q => q.n) }));
+
+  // R6: ranking
+  const ranking = [...alunos].sort((a, b) => b.total - a.total || a.placa - b.placa)
+    .map((a, i, arr) => ({ posicao: i > 0 && arr[i - 1].total === a.total ? null : i + 1, placa: a.placa, nome: a.nome, total: a.total }));
+  let pos = 1; for (let i = 0; i < ranking.length; i++) { if (ranking[i].posicao == null) ranking[i].posicao = pos; else pos = ranking[i].posicao; }
+
+  return { alunos, questoes, turmaCerteza, capacidades, participacao, ranking, totalQuestoes: rodadas.length };
+}
+
+// R7: planilha CSV (dados do R1). Separador ";" e BOM para abrir certo no Excel em português.
+export function csvPorAluno(rel, t) {
+  const esc = v => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const cab = [t('relatorio.csv.placa'), t('relatorio.csv.nome'), t('relatorio.csv.acertos'), t('relatorio.csv.erros'),
+    t('relatorio.csv.semResposta'), ...rel.questoes.map(q => t('relatorio.csv.questao', { n: q.n, id: q.id })), t('relatorio.csv.total')];
+  const linhas = rel.alunos.map(a => [a.placa, a.nome || '', a.acertos, a.erros, a.semResposta,
+    ...a.pontos.map(p => p.letra == null ? '' : `${p.letra}${p.duvida ? '?' : ''} ${p.delta >= 0 ? '+' : ''}${p.delta}`), a.total]);
+  return '﻿' + [cab, ...linhas].map(l => l.map(esc).join(';')).join('\r\n');
+}

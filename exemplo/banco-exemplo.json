@@ -1,0 +1,74 @@
+{
+  "formato": "quiz-saep-banco",
+  "versao_formato": 1,
+  "banco": {
+    "titulo": "Banco de exemplo (questões fictícias para testar o app)",
+    "curso": "Técnico em Programação de Jogos Digitais",
+    "matriz": "exemplo",
+    "versao": 1
+  },
+  "pontos_por_nivel": { "muito_facil": 200, "facil": 400, "media": 600, "dificil": 800, "muito_dificil": 1000, "sem_nivel": 500, "minimo_respostas": 10 },
+  "capacidades": {
+    "EX1": "Lógica de programação (capacidade de exemplo)",
+    "EX2": "Game design (capacidade de exemplo)",
+    "EX3": "Interface e experiência do jogador (capacidade de exemplo)"
+  },
+  "questoes": [
+    {
+      "id": "EXEMPLO-0001", "capacidade": "EX1", "conhecimentos": [],
+      "contexto": "Num jogo de plataforma, o personagem começa com 3 vidas. Cada vez que cai num buraco, perde 1 vida.",
+      "comando": "Qual estrutura decide se a tela de fim de jogo deve aparecer?",
+      "alternativas": { "A": "Um laço que repete enquanto o jogador tiver vidas", "B": "Uma condição que verifica se as vidas chegaram a zero", "C": "Uma variável de texto com o nome da fase", "D": "Uma função que toca a música da fase" },
+      "gabarito": "B", "fonte": "Autoria própria (exemplo)"
+    },
+    {
+      "id": "EXEMPLO-0002", "capacidade": "EX2", "conhecimentos": [],
+      "contexto": "Uma equipe testou o primeiro nível do seu jogo com dez estudantes. Oito desistiram antes de chegar ao meio da fase, sempre no mesmo salto.",
+      "comando": "Qual é a ação mais adequada para a equipe?",
+      "alternativas": { "A": "Ajustar a dificuldade daquele salto e testar de novo", "B": "Remover o primeiro nível do jogo", "C": "Aumentar o volume da música", "D": "Trocar a cor do personagem principal" },
+      "gabarito": "A", "fonte": "Autoria própria (exemplo)"
+    },
+    {
+      "id": "EXEMPLO-0003", "capacidade": "EX3", "conhecimentos": [],
+      "contexto": "No menu principal de um jogo para celular, os botões ficam muito próximos uns dos outros e os jogadores tocam no botão errado com frequência.",
+      "comando": "Qual mudança melhora a usabilidade desse menu?",
+      "alternativas": { "A": "Usar uma fonte mais decorada nos botões", "B": "Adicionar uma animação de fundo", "C": "Aumentar a área de toque e o espaço entre os botões", "D": "Colocar todos os botões na mesma cor do fundo" },
+      "gabarito": "C", "fonte": "Autoria própria (exemplo)"
+    },
+    {
+      "id": "EXEMPLO-0004", "capacidade": "EX1", "conhecimentos": [],
+      "contexto": "Um programador quer que um inimigo ande de um lado para o outro, trocando de direção sempre que encostar numa parede.",
+      "comando": "Qual valor deve ser invertido quando o inimigo encosta na parede?",
+      "alternativas": { "A": "A pontuação do jogador", "B": "O tamanho do inimigo", "C": "A quantidade de vidas", "D": "A velocidade horizontal do inimigo" },
+      "gabarito": "D", "fonte": "Autoria própria (exemplo)"
+    },
+    {
+      "id": "EXEMPLO-0005", "capacidade": "EX2", "conhecimentos": [],
+      "contexto": "Num jogo de cartas digital, cada jogador compra uma carta por turno e pode usar cartas que custam energia. A energia máxima sobe 1 ponto a cada turno.",
+      "comando": "Qual é o principal efeito desse aumento gradual de energia?",
+      "alternativas": { "A": "As cartas mais fortes só podem ser usadas mais tarde na partida", "B": "O jogo termina sempre no primeiro turno", "C": "Os jogadores não precisam mais comprar cartas", "D": "Todas as cartas passam a custar zero" },
+      "gabarito": "A", "fonte": "Autoria própria (exemplo)"
+    },
+    {
+      "id": "EXEMPLO-0006", "capacidade": "EX3", "conhecimentos": [],
+      "contexto": "Ao terminar uma fase, o jogo mostra a pontuação em letras pequenas, cinza-claro sobre fundo branco.",
+      "comando": "Qual é o problema dessa tela?",
+      "alternativas": { "A": "Excesso de informação", "B": "Baixo contraste e texto pouco legível", "C": "Falta de música", "D": "Tempo de carregamento longo" },
+      "gabarito": "B", "fonte": "Autoria própria (exemplo)"
+    },
+    {
+      "id": "EXEMPLO-0007", "capacidade": "EX1", "conhecimentos": [],
+      "contexto": "Um jogo precisa guardar o nome de cinco itens que o jogador carrega na mochila, na ordem em que foram pegos.",
+      "comando": "Qual estrutura de dados é mais adequada?",
+      "alternativas": { "A": "Um número inteiro", "B": "Um valor booleano", "C": "Uma lista (vetor)", "D": "Uma constante" },
+      "gabarito": "C", "fonte": "Autoria própria (exemplo)"
+    },
+    {
+      "id": "EXEMPLO-0008", "capacidade": "EX2", "conhecimentos": [],
+      "contexto": "Uma estudante escreveu o documento de game design do seu jogo. Ele descreve a história, mas não diz o que o jogador faz a cada momento.",
+      "comando": "Qual seção está faltando no documento?",
+      "alternativas": { "A": "Créditos", "B": "Lista de patrocinadores", "C": "Agradecimentos", "D": "Mecânicas e laço principal de jogo" },
+      "gabarito": "D", "fonte": "Autoria própria (exemplo)"
+    }
+  ]
+}

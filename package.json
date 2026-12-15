@@ -1,0 +1,10 @@
+{
+  "name": "quiz-saep",
+  "private": true,
+  "type": "module",
+  "description": "Quiz SAEP: app de quiz com placas lidas pela câmera, sem login e sem dados pessoais fora do navegador.",
+  "scripts": {
+    "test": "node --test testes/*.test.mjs",
+    "serve": "python3 -m http.server 8080"
+  }
+}

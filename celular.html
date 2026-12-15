@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1530">
+<title>Quiz SAEP · leitor</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="tema/icones/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tema/tema.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="celular" data-fase="preparando">
+<header class="cel-topo">
+  <strong data-t="app.nome"></strong>
+  <span id="c-conexao" class="conexao" aria-live="polite"></span>
+</header>
+
+<main class="cel-main">
+  <p id="c-sem-sala" class="cel-aviso" data-t="celular.semSala" hidden></p>
+  <div id="c-status" class="cel-status" aria-live="polite"></div>
+  <div id="c-visor" class="cel-visor"><canvas id="c-canvas"></canvas><video id="c-video" muted playsinline hidden></video></div>
+  <div class="cel-botoes">
+    <button class="btn pri grande" id="c-camera" data-t="celular.ligarCamera" disabled></button>
+    <label class="btn" id="c-foto-btn" aria-disabled="true"><span data-t="celular.tirarFoto"></span><input type="file" id="c-foto" accept="image/*" capture="environment" hidden></label>
+  </div>
+  <p id="c-contagem" class="cel-contagem"></p>
+  <div id="c-grade" class="grade-placas"></div>
+  <p class="cel-dica suave" data-t="celular.dica"></p>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<!-- Leitor de placas: OpenCV.js (fica no próprio site, funciona depois de baixado uma vez) + núcleo aprovado -->
+<script src="js/leitor-core.js"></script>
+<script type="module" src="js/app-celular.js"></script>
+</body>
+</html>

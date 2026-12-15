@@ -1,0 +1,6 @@
+node_modules/
+# Nunca publicar bancos de questões nem relatórios (ficam no repositório privado / com o professor)
+*.pdf
+*.csv
+banco*/
+!exemplo/

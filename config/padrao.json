@@ -26,6 +26,8 @@
   "embaralhar_ordem_questoes": false,
   "_embaralhar_ordem_questoes": "PROVISÓRIO: ordem das questões. As alternativas são sempre embaralhadas (decidido).",
   "duracao_contador_pontos_ms": 1600,
+  "servidores_turn": [],
+  "_servidores_turn": "Servidor TURN para o celular conectar quando está no mesmo Wi-Fi do PC (sem ele, só conecta em redes diferentes). Formato: [{ \"urls\": \"turn:endereco:3478\", \"username\": \"...\", \"credential\": \"...\" }]",
   "leitura_quadros_para_confirmar": 2,
   "_leitura_quadros_para_confirmar": "Do leitor aprovado: no vídeo, a placa só conta depois de aparecer igual em 2 quadros."
 }

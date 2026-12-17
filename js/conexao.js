@@ -20,10 +20,15 @@ export function novoCodigo(n = 10) {
   return [...b].map(x => abc[x % abc.length]).join('');
 }
 
-export async function abrirConexao({ sala, chave, local = false, aoReceberEstado, aoReceberLeituras, aoReceberComando, aoMudarPares }) {
+export async function abrirConexao({ sala, chave, local = false, turn = [], aoReceberEstado, aoReceberLeituras, aoReceberComando, aoMudarPares }) {
   if (local) return abrirLocal({ sala, aoReceberEstado, aoReceberLeituras, aoReceberComando, aoMudarPares });
   const { joinRoom } = await import('../vendor/trystero.mjs');
-  const room = joinRoom({ appId: APP_ID, password: chave }, sala);
+  // TURN: retransmite a conexão quando os aparelhos não se enxergam direto
+  // (ex.: mesmo Wi-Fi com isolamento entre aparelhos). Lista vem de config/padrao.json.
+  const cfg = { appId: APP_ID, password: chave };
+  if (turn && turn.length) cfg.turnConfig = turn;
+  const room = joinRoom(cfg, sala);
+  if (room.onError) room.onError(e => console.warn('[conexão]', e.code, e.message));
   const estado = room.makeAction('estado');
   const leit = room.makeAction('leit');
   const cmd = room.makeAction('cmd');

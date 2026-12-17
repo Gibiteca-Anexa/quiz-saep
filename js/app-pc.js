@@ -279,7 +279,7 @@ async function iniciarConexao() {
   mostrarConexao();
   try {
     S.conexao = await abrirConexao({
-      sala, chave, local,
+      sala, chave, local, turn: S.cfg.servidores_turn || [],
       aoReceberLeituras: receberLeituras,
       aoReceberComando: receberComando,
       aoMudarPares: n => {

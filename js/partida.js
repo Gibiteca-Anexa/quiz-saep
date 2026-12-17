@@ -1,12 +1,16 @@
 // Uma partida do quiz: questões, máquina de estados e pontos.
-// Estados de cada questão (decididos em 15/12): questao -> em_seguida -> escaneamento -> resultado.
-// Nenhum estado esconde a questão; a tela só muda moldura, faixa e destaque.
+// Estados de cada questão (V1, aprovados em 17/12):
+//   apresentacao -> questao -> [prorrogacao] -> escaneamento -> resultado
+// "apresentacao" mostra a dificuldade e a capacidade antes da questão.
+// "prorrogacao" é opcional: o prazo acabou ou o professor apertou "Prorrogação".
+// O antigo "em_seguida" deixou de ser estado: virou a barra que aparece na Questão.
+// Da Questão em diante a questão não sai da tela; o estado só muda moldura, faixa e destaque.
 // Não guarda nomes: trabalha só com números de placa.
 
 import { embaralharAlternativas } from './banco.js';
 import { pontosDaQuestao, pontosDaResposta, aplicarAoTotal } from './pontuacao.js';
 
-export const FASES = ['questao', 'em_seguida', 'escaneamento', 'resultado'];
+export const FASES = ['apresentacao', 'questao', 'prorrogacao', 'escaneamento', 'resultado'];
 const LETRAS = ['A', 'B', 'C', 'D'];
 
 function novoId() {
@@ -45,7 +49,7 @@ export class Partida {
     return r.ordem.map((orig, i) => ({ letra: LETRAS[i], texto: r.q.alternativas[orig], original: orig }));
   }
 
-  iniciar() { this.indice = 0; this.fase = 'questao'; return this.fase; }
+  iniciar() { this.indice = 0; this.fase = 'apresentacao'; return this.fase; }
 
   // Vai para uma fase da questão atual (só para a frente).
   irPara(fase) {
@@ -57,15 +61,20 @@ export class Partida {
     return this.fase;
   }
 
+  // Botão "Prorrogação": só a partir da Questão.
+  prorrogar() { return this.fase === 'questao' ? this.irPara('prorrogacao') : this.fase; }
+
   avancar() {
     if (this.terminou) return this.fase;
     if (this.fase === 'resultado') return this.proxima();
+    // O botão principal pula a prorrogação: Questão -> Escaneamento. A prorrogação tem botão próprio.
+    if (this.fase === 'questao') return this.irPara('escaneamento');
     return this.irPara(FASES[FASES.indexOf(this.fase) + 1]);
   }
 
   proxima() {
     if (this.ultima) return this.encerrarPartida();
-    this.indice++; this.fase = 'questao'; return this.fase;
+    this.indice++; this.fase = 'apresentacao'; return this.fase;
   }
 
   encerrarPartida() {

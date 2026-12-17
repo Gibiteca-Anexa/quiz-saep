@@ -55,8 +55,11 @@ test('lista de nomes em ordem alfabética, sem repetidos', () => {
 test('partida completa, relatórios e PDF com anexo', async () => {
   const b = lerBanco(readFileSync(new URL('../exemplo/banco-exemplo.json', import.meta.url), 'utf8'));
   const p = new Partida({ banco: b, questoes: b.questoes.slice(0, 3), placas: [1, 2, 3] });
-  p.iniciar(); p.avancar(); assert.equal(p.fase, 'em_seguida');
+  p.iniciar(); assert.equal(p.fase, 'apresentacao');
+  p.avancar(); assert.equal(p.fase, 'questao');
   assert.equal(p.registrarLeitura(1, 'A', false), false, 'não lê fora do escaneamento');
+  p.prorrogar(); assert.equal(p.fase, 'prorrogacao');
+  assert.equal(p.prorrogar(), 'prorrogacao', 'prorrogação só uma vez');
   p.avancar(); assert.equal(p.fase, 'escaneamento');
   const g = p.rodada.gabarito, errada = ['A', 'B', 'C', 'D'].find(L => L !== g);
   p.registrarLeitura(1, errada, false); p.registrarLeitura(1, g, false); // vale a última
@@ -65,8 +68,11 @@ test('partida completa, relatórios e PDF com anexo', async () => {
   assert.deepEqual(p.ranking().map(r => r.total), [1000, 0, 0]);
   assert.equal(p.rodada.resultado.linhas.find(l => l.placa === 2).piscar, true);
   assert.ok(p.reabrirLeitura()); assert.equal(p.totais.get(1), 0); p.avancar();
-  p.avancar(); p.irPara('escaneamento'); p.registrarLeitura(3, p.rodada.gabarito, true); p.avancar();
-  p.avancar(); p.avancar(); p.avancar(); p.avancar(); p.avancar();
+  p.avancar(); assert.equal(p.fase, 'apresentacao', 'cada questão começa na Apresentação');
+  p.avancar(); assert.equal(p.prorrogar(), 'prorrogacao');
+  p.irPara('escaneamento'); p.registrarLeitura(3, p.rodada.gabarito, true); p.avancar();
+  p.avancar(); p.avancar(); p.avancar(); assert.equal(p.fase, 'escaneamento', 'botão principal pula a prorrogação');
+  p.avancar(); p.avancar();
   assert.equal(p.fase, 'fim');
   const rel = calcularRelatorios(p, new Map([[1, 'Ana'], [2, 'Bruno']]));
   assert.equal(rel.questoes.length, 3); assert.equal(rel.ranking[0].nome, 'Ana');

@@ -24,7 +24,13 @@
     <button class="btn pri grande" id="c-camera" data-t="celular.ligarCamera" disabled></button>
     <label class="btn" id="c-foto-btn" aria-disabled="true"><span data-t="celular.tirarFoto"></span><input type="file" id="c-foto" accept="image/*" capture="environment" hidden></label>
   </div>
-  <p id="c-contagem" class="cel-contagem"></p>
+  <div class="prazo" id="c-prazo" hidden><div class="prazo-barra" id="c-prazo-barra"></div></div>
+  <!-- Botões sincronizados (V1): os mesmos do computador; apertar aqui vale como apertar lá -->
+  <div class="cel-acoes" id="c-acoes" hidden>
+    <p class="cel-dica suave" data-t="celular.botaoIgual"></p>
+    <button class="btn pri grande" id="c-principal"></button>
+    <button class="btn prorrogar" id="c-prorrogar" data-t="jogo.botoes.prorrogacao" hidden></button>
+  </div>
   <div id="c-grade" class="grade-placas"></div>
   <p class="cel-dica suave" data-t="celular.dica"></p>
 </main>

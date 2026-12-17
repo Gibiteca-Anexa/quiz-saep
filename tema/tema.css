@@ -28,10 +28,9 @@
   --cor-letra-D: #f2b705;
   --cor-texto-letra-D: #141414;
 
-  /* Quadro da questão: moldura por estado (Questão, Em seguida, Escaneamento, Resultado) */
+  /* Quadro da questão: moldura por estado (Questão, Prorrogação usa --cor-prorrogacao, Escaneamento, Resultado) */
   --quadro-fundo: #1e1b27;
   --moldura-questao: #4a445c;
-  --moldura-em-seguida: #f0a64a;
   --moldura-escaneamento: #8b6cf0;
   --moldura-resultado: #d9b44a;
   --moldura-largura: 4px;
@@ -39,10 +38,28 @@
   --brilho-moldura-ativo: 0 0 28px rgba(139, 108, 240, .45);
   --destaque-certa: #d9b44a;
 
+  /* Preparação guiada (V1): fundo grande escurecido + janela clara na frente */
+  --prep-fundo: radial-gradient(ellipse at 50% 20%, #241f33 0%, #110f17 70%);
+  --janela-fundo: #f4f1ea;
+  --janela-texto: #1d1a26;
+  --janela-texto-suave: #5d5868;
+  --janela-linha: #cfc8b8;
+  --janela-sombra: 0 24px 60px rgba(0, 0, 0, .6);
+
+  /* Prazo (V1): barra da Questão e barra da Prorrogação */
+  --cor-prazo: #d9b44a;
+  --cor-prorrogacao: #c0504a;
+  --altura-prazo: 22px;
+  --pulso-prorrogacao: 1.6s;   /* 1 piscada a cada 1,6 s: bem abaixo de 3 por segundo */
+
+  /* Selo de pontos e Apresentação: cor base; a intensidade cresce com o nível (1 a 5) */
+  --cor-selo: #d9b44a;
+
   /* Placar */
   --cor-ouro: #e2c060;
   --cor-prata: #c9cdd6;
   --cor-bronze: #cf8f5b;
+  --podio-revelar: .7s;        /* quanto dura a entrada de cada degrau do pódio */
 
   /* Fontes (placeholder: fontes do sistema, sem baixar nada) */
   --fonte-titulo: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -60,7 +77,6 @@
   --dur-entrada: .35s;
   --dur-saida: .25s;
   --dur-barra: 1.6s;
-  --pulso-faltantes: 1s;   /* 1 pulso por segundo (bem abaixo de 3 por segundo) */
   --pulso-zero: .7s;       /* piscar em transparência de quem perde pontos estando em 0 */
 
   /* Ícones dos switches (silhuetas: a direção de arte desenha as definitivas) */

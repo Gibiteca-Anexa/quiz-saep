@@ -4,7 +4,12 @@
 //
 // Mensagens:
 //   PC -> celular  "estado":  { fase, questao, total, placas: [números], lidas: [números], fimEm }
+//   PC -> celular  "estado":  também leva { botao, prorrogar, prazo } para o celular mostrar os mesmos botões
 //   celular -> PC  "leit":    [ { placa, letra, duvida } ]
+//   celular -> PC  "cmd":     { acao: 'principal' | 'prorrogacao', fase, questao }
+//     Botões sincronizados (V1): apertar no celular vale como apertar no PC.
+//     "fase" e "questao" dizem em que estado o botão foi apertado; o PC ignora o comando
+//     se o estado já mudou (evita pular duas etapas quando PC e celular apertam juntos).
 // Nenhum nome de estudante passa por aqui.
 
 const APP_ID = 'gibiteca-anexa/quiz-saep/v1';
@@ -15,16 +20,18 @@ export function novoCodigo(n = 10) {
   return [...b].map(x => abc[x % abc.length]).join('');
 }
 
-export async function abrirConexao({ sala, chave, local = false, aoReceberEstado, aoReceberLeituras, aoMudarPares }) {
-  if (local) return abrirLocal({ sala, aoReceberEstado, aoReceberLeituras, aoMudarPares });
+export async function abrirConexao({ sala, chave, local = false, aoReceberEstado, aoReceberLeituras, aoReceberComando, aoMudarPares }) {
+  if (local) return abrirLocal({ sala, aoReceberEstado, aoReceberLeituras, aoReceberComando, aoMudarPares });
   const { joinRoom } = await import('../vendor/trystero.mjs');
   const room = joinRoom({ appId: APP_ID, password: chave }, sala);
   const estado = room.makeAction('estado');
   const leit = room.makeAction('leit');
+  const cmd = room.makeAction('cmd');
   const pares = new Set();
   let ultimoEstado = null;
   if (aoReceberEstado) estado.onMessage(d => aoReceberEstado(d));
   if (aoReceberLeituras) leit.onMessage(d => aoReceberLeituras(d));
+  if (aoReceberComando) cmd.onMessage(d => aoReceberComando(d));
   room.onPeerJoin(({ peerId }) => {
     pares.add(peerId); aoMudarPares && aoMudarPares(pares.size);
     if (ultimoEstado) estado.send(ultimoEstado, { target: peerId }).catch(() => {});
@@ -33,12 +40,13 @@ export async function abrirConexao({ sala, chave, local = false, aoReceberEstado
   return {
     enviarEstado(d) { ultimoEstado = d; if (pares.size) estado.send(d).catch(() => {}); },
     enviarLeituras(l) { if (pares.size) leit.send(l).catch(() => {}); return pares.size > 0; },
+    enviarComando(c) { if (pares.size) cmd.send(c).catch(() => {}); return pares.size > 0; },
     get pares() { return pares.size; },
     sair() { return room.leave(); },
   };
 }
 
-function abrirLocal({ sala, aoReceberEstado, aoReceberLeituras, aoMudarPares }) {
+function abrirLocal({ sala, aoReceberEstado, aoReceberLeituras, aoReceberComando, aoMudarPares }) {
   const canal = new BroadcastChannel('quiz-saep-' + sala);
   const eu = novoCodigo(6);
   const pares = new Map(); // id -> último sinal
@@ -52,12 +60,14 @@ function abrirLocal({ sala, aoReceberEstado, aoReceberLeituras, aoMudarPares }) 
     else if (m.tipo === 'tchau') { pares.delete(m.de); atualizar(); }
     else if (m.tipo === 'estado' && aoReceberEstado) aoReceberEstado(m.dados);
     else if (m.tipo === 'leit' && aoReceberLeituras) aoReceberLeituras(m.dados);
+    else if (m.tipo === 'cmd' && aoReceberComando) aoReceberComando(m.dados);
   };
   enviar('ola');
   addEventListener('pagehide', () => enviar('tchau'));
   return {
     enviarEstado(d) { ultimoEstado = d; enviar('estado', d); },
     enviarLeituras(l) { enviar('leit', l); return pares.size > 0; },
+    enviarComando(c) { enviar('cmd', c); return pares.size > 0; },
     get pares() { return pares.size; },
     sair() { enviar('tchau'); canal.close(); },
   };

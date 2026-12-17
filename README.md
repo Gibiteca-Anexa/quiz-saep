@@ -18,12 +18,20 @@ Um projeto do selo **Gibiteca Anexa**, de fomento à cultura e à educação.
 
 ## Como usar (professor)
 
-1. No computador, abra o app (`index.html`). Abra o arquivo `.json` do banco de questões.
-2. Opcional: abra os PDFs de partidas anteriores, para o app saber a dificuldade de cada questão.
-3. Escolha a turma (ou "sem lista" e o número de placas). Em "Nova turma", cole os nomes: o app numera em ordem alfabética e mostra "Placa 1 → nome" para a entrega.
-4. No celular, leia o QR code da tela. O celular recebe só números de placa.
-5. "Começar partida". Barra de espaço ou o botão grande avança: Questão → Em seguida → Escaneamento → Resultado → Placar.
-6. No fim, baixe o relatório em PDF (R1 a R7, com os dados anexados dentro) e a planilha CSV.
+A preparação é guiada: uma janela por passo, com a barra de passos no alto (dá para voltar a qualquer passo já feito).
+
+1. **Banco**: escolha o arquivo `.json` do banco de questões (ou use o banco de exemplo).
+2. **Histórico** (opcional): abra os PDFs de partidas anteriores, para o app saber a dificuldade de cada questão. Ou pule.
+3. **Turma**: cole os nomes (um por linha) ou continue com uma turma salva neste computador. Também dá para jogar sem lista, só com números de placa.
+4. **Placas**: o app mostra "Placa 1 → nome". Desmarque quem não recebeu e clique em **Confirmar lista**.
+5. **Celular**: leia o QR code com o celular. **Começar partida** acende quando o celular conecta.
+
+Na partida, cada questão passa por: **Apresentação** (pontos, dificuldade e capacidade) → **Questão** → **Prorrogação** (se precisar) → **Escaneamento** (conferência final) → **Resultado** → Placar.
+O botão grande, a barra de espaço e o botão igual no celular avançam; apertar no celular vale como apertar no PC e muda o estado na hora.
+Com o tempo automático, a barra do prazo só aparece no último minuto dos 5 minutos; ao acabar, começa a prorrogação de 1 minuto (barra vermelha piscando de leve). O escaneamento não tem tempo: o professor encerra.
+No fim, o ranking final mostra o pódio; baixe o relatório em PDF (com os dados anexados dentro) e a planilha CSV.
+
+A engrenagem no canto da preparação guarda as configurações: número de questões, prazo, prorrogação, tempo automático, ordem das questões, nomes ou números e modo de teste.
 
 ## Onde mudar cada coisa (sem mexer no código)
 
@@ -39,10 +47,10 @@ Um projeto do selo **Gibiteca Anexa**, de fomento à cultura e à educação.
 
 - `js/pontuacao.js`: regras de pontos (níveis SAEP 200–1000, sem nível = 500, certeza 2P/−P, dúvida P/0, total para em zero).
 - `js/banco.js`: lê e confere o banco JSON; embaralha as alternativas.
-- `js/partida.js`: máquina de estados e pontos de cada questão (só números de placa, sem nomes).
+- `js/partida.js`: máquina de estados (apresentacao → questao → prorrogacao → escaneamento → resultado) e pontos de cada questão (só números de placa, sem nomes).
 - `js/turma.js`: lista de nomes (salva só no `localStorage` do PC).
 - `js/relatorios.js` e `js/pdf.js`: relatórios R1–R7, CSV e PDF com anexo JSON (o anexo não tem nomes).
-- `js/conexao.js`: PC ↔ celular por WebRTC (Trystero, sinalização por relays Nostr públicos). `?local=1` testa em duas abas sem rede.
+- `js/conexao.js`: PC ↔ celular por WebRTC (Trystero, sinalização por relays Nostr públicos). Leva o estado para o celular, as leituras e os comandos dos botões sincronizados para o PC. `?local=1` testa em duas abas sem rede.
 - `js/leitor-core.js`: núcleo do leitor aprovado (OpenCV.js, DICT_4X4_100, ID+50 = dúvida, troca B↔D).
 - `js/app-pc.js`, `js/app-celular.js`: telas.
 - `vendor/`: bibliotecas copiadas para funcionar sem CDN: trystero 0.27.0 (MIT), pdf-lib 1.17.1 (MIT), qrcode-generator 2.0.4 (MIT), @techstark/opencv-js 4.12.0-release.1 (Apache-2.0).
@@ -54,7 +62,7 @@ Um projeto do selo **Gibiteca Anexa**, de fomento à cultura e à educação.
 npm test                      # lógica, relatórios e PDF (Node 22+)
 python3 -m http.server 8080   # depois abra http://localhost:8080/?local=1&teste=1
 ```
-Com `?teste=1` aparece o botão "Leitura simulada". Com `?local=1`, o link "Abrir o leitor nesta máquina" abre o celular numa aba do mesmo navegador.
+Com `?teste=1` aparece o botão "Leitura simulada" e o link "começar sem celular". Com `?local=1`, o link "Abrir o leitor nesta máquina" abre o celular numa aba do mesmo navegador.
 
 A câmera ao vivo só funciona em HTTPS (GitHub Pages) ou em `localhost`.
 

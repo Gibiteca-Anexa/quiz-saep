@@ -11,7 +11,7 @@ const REENVIO_MS = 3000;       // reenvia as leituras confirmadas, caso alguma m
 const hash = new URLSearchParams(location.hash.slice(1));
 const C = {
   cfg: {}, cv: null, leitor: null, conexao: null, pares: 0,
-  estado: { fase: 'preparando', questao: 0, total: 0, placas: [], lidas: [], fimEm: null },
+  estado: { fase: 'preparando', questao: 0, total: 0, placas: [], lidas: [], botao: null, prorrogar: false, prazo: null },
   candidatos: new Map(), // placa -> { chave, n }
   enviadas: new Map(),   // placa -> { placa, letra, duvida }
   camera: null, chaveQuestao: null,
@@ -143,7 +143,9 @@ function receberEstado(e) {
   if (!e || typeof e !== 'object') return;
   const chave = e.questao + ':' + (e.fase === 'escaneamento' ? 'esc' : 'outro');
   if (chave !== C.chaveQuestao) { C.candidatos.clear(); C.enviadas.clear(); C.chaveQuestao = chave; }
-  C.estado = { fase: e.fase, questao: e.questao | 0, total: e.total | 0, placas: (e.placas || []).map(Number), lidas: (e.lidas || []).map(Number), fimEm: e.fimEm || null };
+  $('c-principal').disabled = false; $('c-prorrogar').disabled = false;
+  C.estado = { fase: e.fase, questao: e.questao | 0, total: e.total | 0, placas: (e.placas || []).map(Number), lidas: (e.lidas || []).map(Number),
+    botao: typeof e.botao === 'string' ? e.botao : null, prorrogar: !!e.prorrogar, prazo: e.prazo && typeof e.prazo === 'object' ? { ...e.prazo, fimEm: Date.now() + (+e.prazo.restMs || 0) } : null };
   document.body.dataset.fase = C.estado.fase;
   atualizarTela();
 }
@@ -165,14 +167,40 @@ function atualizarTela() {
     status(t('celular.escaneando', { questao: e.questao, lidas, total: e.placas.length }), 'ativo');
   } else if (e.fase === 'fim') status(t('celular.fim'));
   else if (e.fase === 'preparando' || !e.questao) status(t('celular.aguardandoPartida'));
-  else status(t('celular.aguardandoEscaneamento', { questao: e.questao, total: e.total }));
+  else if (['apresentacao', 'questao', 'prorrogacao', 'resultado', 'placar'].includes(e.fase)) status(t('celular.' + e.fase, { questao: e.questao, total: e.total }));
+  else status(t('celular.aguardandoPartida'));
   if (!C.camera && C.leitor && e.fase === 'escaneamento') status(t('celular.ligueACamera'), 'ativo');
   desenharGrade();
+  desenharBotoes();
 }
 
+// Sugestão 3 (V1): o celular mostra o mesmo botão principal do PC (o texto vem do PC)
+// e o botão "Prorrogação" na Questão. Apertar manda o comando com o estado em que foi apertado.
+function desenharBotoes() {
+  const e = C.estado, on = !!(C.pares && e.botao && e.fase !== 'fim');
+  $('c-acoes').hidden = !on;
+  if (!on) return;
+  $('c-principal').textContent = t(e.botao);
+  $('c-prorrogar').hidden = !e.prorrogar;
+}
+function comando(acao) {
+  const e = C.estado;
+  if (!C.conexao || !C.conexao.enviarComando({ acao, fase: e.fase, questao: e.questao })) { toast(t('celular.procurandoPC')); return; }
+  if (navigator.vibrate) navigator.vibrate(20);
+  // Evita apertar duas vezes antes de o PC responder: o botão volta quando chega o novo estado.
+  $('c-principal').disabled = true; $('c-prorrogar').disabled = true;
+  setTimeout(() => { $('c-principal').disabled = false; $('c-prorrogar').disabled = false; }, 1500);
+}
+
+// Barra do prazo (mesma regra do PC, sem segundos). O PC manda quanto falta; o celular conta a partir da chegada.
 function tique() {
-  const e = C.estado, el = $('c-contagem');
-  el.textContent = e.fase === 'escaneamento' && e.fimEm ? t('celular.tempoRestante', { s: Math.max(0, Math.ceil((e.fimEm - Date.now()) / 1000)) }) : '';
+  const pz = C.estado.prazo, caixa = $('c-prazo');
+  if (!pz) { caixa.hidden = true; return; }
+  const rest = (pz.fimEm - Date.now()) / 1000;
+  const vis = pz.tipo === 'prorrogacao' || rest <= pz.aparece;
+  caixa.hidden = !vis;
+  caixa.classList.toggle('prorrogacao', pz.tipo === 'prorrogacao');
+  $('c-prazo-barra').style.width = Math.max(0, Math.min(100, 100 * rest / pz.dur)) + '%';
 }
 
 async function iniciar() {
@@ -181,8 +209,10 @@ async function iniciar() {
   document.title = t('celular.tituloPagina');
   C.cfg = await (await fetch('config/padrao.json', { cache: 'no-cache' })).json();
   $('c-camera').addEventListener('click', ligarCamera);
+  $('c-principal').addEventListener('click', () => comando('principal'));
+  $('c-prorrogar').addEventListener('click', () => comando('prorrogacao'));
   $('c-foto').addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) lerFoto(f); });
-  setInterval(tique, 500);
+  setInterval(tique, 250);
   setInterval(() => { if (C.estado.fase === 'escaneamento' && C.enviadas.size && C.conexao) C.conexao.enviarLeituras([...C.enviadas.values()]); }, REENVIO_MS);
   const sala = hash.get('sala'), chave = hash.get('chave');
   if (!sala || !chave) { $('c-sem-sala').hidden = false; }

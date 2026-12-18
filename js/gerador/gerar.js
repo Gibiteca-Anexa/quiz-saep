@@ -34,7 +34,9 @@ export function esquecerMatrizes() { localStorage.removeItem(CHAVE_MATRIZES); }
 export async function cursosConhecidos() {
   try {
     const escolas = await (await fetch(new URL('config/escolas.json', RAIZ), { cache: 'no-cache' })).json();
-    return [...new Set((escolas.colegios || []).flatMap(c => c.cursos || []))];
+    let todos = [];
+    try { todos = (await (await fetch(new URL('config/cursos.json', RAIZ), { cache: 'no-cache' })).json()).cursos || []; } catch { /* só os de Rio Verde */ }
+    return [...new Set([...(escolas.colegios || []).flatMap(c => c.cursos || []), ...todos])];
   } catch { return []; }
 }
 

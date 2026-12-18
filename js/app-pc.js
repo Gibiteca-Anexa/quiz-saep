@@ -291,10 +291,45 @@ function preencherEscolas(colegio = $('t-colegio').value, curso = $('t-curso').v
   const op = (v, txt, sel) => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(txt)}</option>`;
   const E = S.escolas;
   $('t-colegio').innerHTML = op('', t('turma.escolha'), colegio) + E.colegios.map(c => op(c.nome, c.nome, colegio)).join('');
+  $('t-curso').value = curso || '';
+  // Curso escolhido fora da lista do colégio (ex.: turma editada): a lista já abre para ele aparecer.
   const col = E.colegios.find(c => c.nome === colegio);
-  const cursos = col ? col.cursos : [...new Set(E.colegios.flatMap(c => c.cursos))].sort();
-  $('t-curso').innerHTML = op('', t('turma.escolha'), curso) + cursos.map(c => op(c, c, curso)).join('');
+  S.cursosAbertos = !!(curso && !(col && col.cursos.includes(curso))); S.cursosFiltro = '';
+  desenharCursos();
   $('t-serie').innerHTML = op('', t('turma.escolha'), serie) + E.series.map(x => op(x, x, serie)).join('');
+}
+// I5 (18/12): lista de cursos. No topo, com destaque, os do colégio escolhido; embaixo, o botão "mostrar outros cursos"
+// abre a lista completa (config/cursos.json), com os outros de Rio Verde primeiro e um filtro que busca em todos.
+const semAcento = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function desenharCursos() {
+  const E = S.escolas, sel = $('t-curso').value;
+  const col = E.colegios.find(c => c.nome === $('t-colegio').value);
+  const doColegio = col ? [...col.cursos].sort((a, b) => a.localeCompare(b, 'pt-BR')) : [];
+  const rioVerde = [...new Set(E.colegios.flatMap(c => c.cursos))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const todos = [...new Set([...(S.cursosTodos || []), ...rioVerde])].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const f = semAcento(S.cursosFiltro).trim();
+  const bate = c => !f || semAcento(c).includes(f);
+  const botao = (c, cls) => `<button type="button" role="option" class="curso-op ${cls}" data-curso="${esc(c)}" aria-selected="${c === sel}">${esc(c)}</button>`;
+  const grupo = (titulo, lista, cls) => lista.length ? `<p class="curso-grupo">${esc(titulo)}</p>` + lista.map(c => botao(c, cls)).join('') : '';
+  const setas = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l6 6 6-6"/><path d="M6 12l6 6 6-6"/></svg>';
+  let h = col ? grupo(t('turma.cursosDoColegio'), f ? [] : doColegio, 'destaque') : `<p class="curso-vazio">${esc(t('turma.escolhaColegioPrimeiro'))}</p>`;
+  h += `<button type="button" class="curso-mais" id="b-cursos-mais" aria-expanded="${!!S.cursosAbertos}">${setas}<span>${esc(t(S.cursosAbertos ? 'turma.esconderOutros' : 'turma.mostrarOutros'))}</span></button>`;
+  if (S.cursosAbertos) {
+    h += `<input type="search" class="curso-filtro" id="t-curso-filtro" autocomplete="off" placeholder="${esc(t('turma.filtrarCursos'))}" aria-label="${esc(t('turma.filtrarCursos'))}" value="${esc(S.cursosFiltro || '')}">`;
+    // Com filtro, a busca vale para todos os cursos (inclusive os do colégio).
+    const daqui = f ? doColegio.filter(bate) : [];
+    const rv = rioVerde.filter(c => !doColegio.includes(c) && bate(c));
+    const outros = todos.filter(c => !rioVerde.includes(c) && bate(c));
+    h += grupo(t('turma.cursosDoColegio'), daqui, 'destaque') + grupo(t('turma.cursosRioVerde'), rv, 'rio-verde') + grupo(t('turma.cursosOutros'), outros, '');
+    if (f && !daqui.length && !rv.length && !outros.length) h += `<p class="curso-vazio">${esc(t('turma.nenhumCurso'))}</p>`;
+  }
+  const lista = $('curso-lista');
+  const tinhaFoco = document.activeElement && document.activeElement.id === 't-curso-filtro';
+  lista.innerHTML = h;
+  if (tinhaFoco) { const fi = $('t-curso-filtro'); fi.focus(); fi.setSelectionRange(fi.value.length, fi.value.length); }
+}
+async function carregarCursos() {
+  try { S.cursosTodos = (await (await fetch('config/cursos.json', { cache: 'no-cache' })).json()).cursos || []; } catch (e) { S.cursosTodos = []; }
 }
 function mudarModoTurma(modo) {
   S.turmaModo = modo; $('t-aviso').textContent = '';
@@ -318,7 +353,7 @@ function seguirTurma() {
     const original = S.editando ? S.editando.nomeOriginal : null;
     if (S.turmas.turmas.find(x => x.nome === nome && x.nome !== original)) { $('t-aviso').textContent = t('turma.nomeRepetido'); return; }
     const colegio = $('t-colegio').value, curso = $('t-curso').value, serie = $('t-serie').value;
-    if (!colegio || !curso || !serie) { $('t-aviso').textContent = t('turma.faltaEscola'); (!colegio ? $('t-colegio') : !curso ? $('t-curso') : $('t-serie')).focus(); return; }
+    if (!colegio || !curso || !serie) { $('t-aviso').textContent = t('turma.faltaEscola'); (!colegio ? $('t-colegio') : !curso ? ($('curso-lista').querySelector('button') || $('t-colegio')) : $('t-serie')).focus(); return; }
     const antes = new Map(((S.turmas.turmas.find(x => x.nome === original) || {}).alunos || []).map(a => [a.nome, a.recebeu]));
     const alunos = Turma.numerar(nomes, S.cfg.tamanho_kit, S.cfg.recebeu_placa_padrao)
       .map(a => ({ ...a, recebeu: a.placa ? (antes.has(a.nome) ? antes.get(a.nome) : a.recebeu) : false }));
@@ -1096,6 +1131,15 @@ function ligar() {
     else if (b) mudarTempo(w, +$(w.dataset.alvo).value + +b.dataset.passo);
   });
   $('t-colegio').addEventListener('change', () => preencherEscolas());
+  $('curso-lista').addEventListener('click', e => {
+    const op = e.target.closest('.curso-op');
+    if (op) { $('t-curso').value = op.dataset.curso; desenharCursos(); return; }
+    if (e.target.closest('#b-cursos-mais')) {
+      S.cursosAbertos = !S.cursosAbertos; S.cursosFiltro = ''; desenharCursos();
+      if (S.cursosAbertos) $('t-curso-filtro').focus();
+    }
+  });
+  $('curso-lista').addEventListener('input', e => { if (e.target.id === 't-curso-filtro') { S.cursosFiltro = e.target.value; desenharCursos(); } });
   $('form-config').addEventListener('change', aoMudarConfig);
   $('form-config').addEventListener('input', e => { if (e.target.type === 'number') aoMudarConfig(); });
   // Passo 6: entrega das placas
@@ -1158,6 +1202,7 @@ async function iniciar() {
   document.title = t('app.nome');
   S.cfg = await (await fetch('config/padrao.json', { cache: 'no-cache' })).json();
   try { S.escolas = await (await fetch('config/escolas.json', { cache: 'no-cache' })).json(); } catch (e) { /* sem lista */ }
+  await carregarCursos();
   await Promise.all([Som.carregarSons(), carregarFontes()]);
   let tema = 'padrao'; try { tema = localStorage.getItem('quizSaep.tema') || 'padrao'; } catch (e) { /* sem armazenamento */ }
   if (params.has('tema')) tema = params.get('tema');

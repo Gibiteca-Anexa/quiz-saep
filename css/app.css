@@ -376,7 +376,7 @@ body.celular { min-height: 100vh; }
    V3 (18/12). Arte PROVISÓRIA: simples de propósito; a arte final entra na V4.
    =================================================================== */
 /* Turma: colégio, curso e série */
-.campos-escola { display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 8px; }
+.campos-escola { display: grid; grid-template-columns: 3fr 1fr; gap: 8px; }
 .campos-escola select, .form-config select { width: 100%; font: inherit; padding: 8px; border-radius: var(--raio-pequeno); border: 1px solid var(--janela-linha); background: #fff; color: var(--janela-texto); }
 .membros-escola { margin: 2px 0 6px; font-size: 14px; color: var(--janela-texto-suave); }
 @media (max-width: 720px) { .campos-escola { grid-template-columns: 1fr; } }
@@ -505,3 +505,20 @@ body.celular { min-height: 100vh; }
 .zona-soltar.pronta .suave::before { content: '✓ '; color: var(--cor-certo); font-weight: 700; }
 .janela progress { width: 100%; height: 14px; accent-color: var(--cor-primaria); }
 #banco-erro:empty { display: none; }
+
+/* I5: lista de cursos na criação da turma. Cursos do colégio com destaque; os outros ficam atrás de "mostrar outros cursos". */
+.curso-lista { display: grid; gap: 4px; padding: 6px; border: 1px solid var(--janela-linha); border-radius: var(--raio-pequeno); background: #fffdf8; }
+.curso-grupo { margin: 6px 4px 2px; font-size: 13px; font-weight: 700; color: var(--janela-texto-suave); text-transform: uppercase; letter-spacing: .04em; }
+.curso-op { display: block; width: 100%; text-align: left; font: inherit; padding: 8px 10px; border: 1px solid transparent; border-radius: var(--raio-pequeno); background: transparent; color: var(--janela-texto); cursor: pointer; }
+.curso-op:hover, .curso-op:focus-visible { border-color: var(--janela-linha); outline: none; }
+.curso-op.destaque { background: color-mix(in srgb, var(--cor-primaria) 22%, transparent); font-weight: 700; }
+.curso-op.rio-verde { background: color-mix(in srgb, var(--cor-primaria) 9%, transparent); }
+.curso-op[aria-selected="true"] { border-color: var(--cor-primaria); box-shadow: inset 0 0 0 1px var(--cor-primaria); }
+.curso-op[aria-selected="true"]::before { content: '✓ '; color: var(--cor-certo); font-weight: 700; }
+.curso-mais { display: flex; align-items: center; gap: 8px; width: 100%; font: inherit; font-weight: 600; padding: 8px 10px; border: 1px dashed var(--janela-linha); border-radius: var(--raio-pequeno); background: transparent; color: var(--janela-texto); cursor: pointer; }
+.curso-mais:hover, .curso-mais:focus-visible { border-color: var(--cor-primaria); outline: none; }
+.curso-mais svg { width: 18px; height: 18px; flex: none; transition: transform .2s; }
+.curso-mais[aria-expanded="true"] svg { transform: rotate(180deg); }
+.curso-filtro { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--janela-linha); border-radius: var(--raio-pequeno); background: #fff; color: var(--janela-texto); }
+.curso-vazio { margin: 4px; font-size: 14px; color: var(--janela-texto-suave); }
+@media (prefers-reduced-motion: reduce) { .curso-mais svg { transition: none; } }

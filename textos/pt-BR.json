@@ -142,7 +142,15 @@
     "escolha": "Escolha…",
     "faltaEscola": "Escolha o colégio, o curso e a série da turma.",
     "semEscola": "Turma sem colégio, curso e série: clique em Continuar para completar.",
-    "completarEscola": "Esta turma foi salva antes da V3. Escolha o colégio, o curso e a série e continue."
+    "completarEscola": "Esta turma foi salva antes da V3. Escolha o colégio, o curso e a série e continue.",
+    "cursosDoColegio": "Cursos deste colégio",
+    "cursosRioVerde": "Outros cursos de Rio Verde",
+    "cursosOutros": "Outros cursos",
+    "mostrarOutros": "mostrar outros cursos",
+    "esconderOutros": "esconder outros cursos",
+    "filtrarCursos": "Filtrar cursos…",
+    "nenhumCurso": "Nenhum curso com esse nome.",
+    "escolhaColegioPrimeiro": "Escolha o colégio para ver os cursos dele."
   },
   "jogo": {
     "controlesAria": "Controles do professor",

@@ -71,8 +71,13 @@
         <label class="campo"><span data-t="turma.nome"></span><input type="text" id="t-nome" maxlength="40" data-t-placeholder="turma.nomeExemplo"></label>
         <div class="campos-escola">
           <label class="campo"><span data-t="turma.colegio"></span><select id="t-colegio"></select></label>
-          <label class="campo"><span data-t="turma.curso"></span><select id="t-curso"></select></label>
           <label class="campo"><span data-t="turma.serie"></span><select id="t-serie"></select></label>
+        </div>
+        <!-- I5 (18/12): cursos do colégio no topo, com destaque; "mostrar outros cursos" abre a lista completa com filtro. -->
+        <div class="campo campo-curso">
+          <span id="t-curso-rotulo" data-t="turma.curso"></span>
+          <input type="hidden" id="t-curso">
+          <div id="curso-lista" class="curso-lista" role="listbox" aria-labelledby="t-curso-rotulo"></div>
         </div>
         <label class="campo"><span data-t="turma.colar"></span><textarea id="t-nomes" rows="8" data-t-placeholder="turma.colarExemplo"></textarea></label>
       </div>

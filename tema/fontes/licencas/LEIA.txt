@@ -1,0 +1,3 @@
+Licenças das fontes em tema/fontes/ (copiadas de github.com/google/fonts). Um arquivo por fonte.
+Todas permitem usar e redistribuir dentro do app. Apache 2.0: Irish Grover, Kranky, Mountains of Christmas, Permanent Marker, Rock Salt. As demais: SIL Open Font License 1.1.
+Kumar One Outline usa a mesma licença da família Kumar One.

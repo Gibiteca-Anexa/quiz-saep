@@ -45,7 +45,7 @@ No fim, o ranking final mostra o pódio; baixe o relatório em PDF (com os dados
 | Cores, fontes, molduras, durações das animações | `tema/tema.css` (tema Padrão) e `tema/tema-escolar.css` (#Escolar, provisório até a V4) |
 | Colégios, cursos e séries | `config/escolas.json` |
 | Sons de cada momento (hoje só marcadores provisórios) | `config/sons.json`: ponha o caminho do arquivo em `arquivo` |
-| Fontes sorteadas para os nomes (até 100 por tema) | `config/fontes.json` + arquivos em `tema/fontes/` |
+| Fontes sorteadas para os nomes (#Escolar: 100 fontes do Google Fonts escolhidas pelo professor; licenças em `tema/fontes/licencas/`) | `config/fontes.json` + arquivos em `tema/fontes/` |
 | Tempos padrão, tamanho do kit, estado inicial dos botões | `config/padrao.json` (o que está marcado PROVISÓRIO ainda não foi decidido) |
 | Banco de exemplo (questões fictícias, pode publicar) | `exemplo/banco-exemplo.json` |
 

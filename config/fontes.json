@@ -1,5 +1,406 @@
 {
-  "_leia": "Fontes dos nomes dos estudantes (V3, decidido 18/12): cada estudante recebe uma fonte sorteada deste conjunto e fica com ela a partida inteira. O professor vai enviar as 100 fontes: coloque os arquivos em tema/fontes/ e liste aqui { \"nome\": \"Nome da fonte\", \"arquivo\": \"tema/fontes/arquivo.woff2\" }. Com a lista vazia, os nomes usam a fonte do tema.",
-  "escolar": [],
+  "_leia": "Fontes dos nomes dos estudantes (V3, decidido 18/12): cada estudante recebe uma fonte sorteada deste conjunto e fica com ela a partida inteira. #Escolar: as 100 fontes extravagantes escolhidas pelo professor em 18/12, do Google Fonts (licenças SIL Open Font License ou Apache 2.0; textos das licenças em tema/fontes/licencas/). Só a parte latina de cada fonte (com acentos). Para trocar, ponha o arquivo em tema/fontes/ e edite a lista { \"nome\", \"arquivo\" }. Com a lista vazia, os nomes usam a fonte do tema.",
+  "escolar": [
+    {
+      "nome": "Akronim",
+      "arquivo": "tema/fontes/akronim.woff2"
+    },
+    {
+      "nome": "Almendra Display",
+      "arquivo": "tema/fontes/almendra-display.woff2"
+    },
+    {
+      "nome": "Atomic Age",
+      "arquivo": "tema/fontes/atomic-age.woff2"
+    },
+    {
+      "nome": "Bahiana",
+      "arquivo": "tema/fontes/bahiana.woff2"
+    },
+    {
+      "nome": "Ballet",
+      "arquivo": "tema/fontes/ballet.woff2"
+    },
+    {
+      "nome": "Bangers",
+      "arquivo": "tema/fontes/bangers.woff2"
+    },
+    {
+      "nome": "Barrio",
+      "arquivo": "tema/fontes/barrio.woff2"
+    },
+    {
+      "nome": "Black Ops One",
+      "arquivo": "tema/fontes/black-ops-one.woff2"
+    },
+    {
+      "nome": "Bonbon",
+      "arquivo": "tema/fontes/bonbon.woff2"
+    },
+    {
+      "nome": "Bungee",
+      "arquivo": "tema/fontes/bungee.woff2"
+    },
+    {
+      "nome": "Bungee Hairline",
+      "arquivo": "tema/fontes/bungee-hairline.woff2"
+    },
+    {
+      "nome": "Bungee Inline",
+      "arquivo": "tema/fontes/bungee-inline.woff2"
+    },
+    {
+      "nome": "Bungee Outline",
+      "arquivo": "tema/fontes/bungee-outline.woff2"
+    },
+    {
+      "nome": "Bungee Shade",
+      "arquivo": "tema/fontes/bungee-shade.woff2"
+    },
+    {
+      "nome": "Butcherman",
+      "arquivo": "tema/fontes/butcherman.woff2"
+    },
+    {
+      "nome": "Butterfly Kids",
+      "arquivo": "tema/fontes/butterfly-kids.woff2"
+    },
+    {
+      "nome": "Cabin Sketch",
+      "arquivo": "tema/fontes/cabin-sketch.woff2"
+    },
+    {
+      "nome": "Caesar Dressing",
+      "arquivo": "tema/fontes/caesar-dressing.woff2"
+    },
+    {
+      "nome": "Codystar",
+      "arquivo": "tema/fontes/codystar.woff2"
+    },
+    {
+      "nome": "Comforter Brush",
+      "arquivo": "tema/fontes/comforter-brush.woff2"
+    },
+    {
+      "nome": "Creepster",
+      "arquivo": "tema/fontes/creepster.woff2"
+    },
+    {
+      "nome": "DotGothic16",
+      "arquivo": "tema/fontes/dotgothic16.woff2"
+    },
+    {
+      "nome": "Eater",
+      "arquivo": "tema/fontes/eater.woff2"
+    },
+    {
+      "nome": "Emblema One",
+      "arquivo": "tema/fontes/emblema-one.woff2"
+    },
+    {
+      "nome": "Ewert",
+      "arquivo": "tema/fontes/ewert.woff2"
+    },
+    {
+      "nome": "Fascinate Inline",
+      "arquivo": "tema/fontes/fascinate-inline.woff2"
+    },
+    {
+      "nome": "Faster One",
+      "arquivo": "tema/fontes/faster-one.woff2"
+    },
+    {
+      "nome": "Federant",
+      "arquivo": "tema/fontes/federant.woff2"
+    },
+    {
+      "nome": "Finger Paint",
+      "arquivo": "tema/fontes/finger-paint.woff2"
+    },
+    {
+      "nome": "Freckle Face",
+      "arquivo": "tema/fontes/freckle-face.woff2"
+    },
+    {
+      "nome": "Fredericka the Great",
+      "arquivo": "tema/fontes/fredericka-the-great.woff2"
+    },
+    {
+      "nome": "Frijole",
+      "arquivo": "tema/fontes/frijole.woff2"
+    },
+    {
+      "nome": "Fruktur",
+      "arquivo": "tema/fontes/fruktur.woff2"
+    },
+    {
+      "nome": "Fuggles",
+      "arquivo": "tema/fontes/fuggles.woff2"
+    },
+    {
+      "nome": "Galindo",
+      "arquivo": "tema/fontes/galindo.woff2"
+    },
+    {
+      "nome": "Geostar",
+      "arquivo": "tema/fontes/geostar.woff2"
+    },
+    {
+      "nome": "Geostar Fill",
+      "arquivo": "tema/fontes/geostar-fill.woff2"
+    },
+    {
+      "nome": "Germania One",
+      "arquivo": "tema/fontes/germania-one.woff2"
+    },
+    {
+      "nome": "Gochi Hand",
+      "arquivo": "tema/fontes/gochi-hand.woff2"
+    },
+    {
+      "nome": "Gorditas",
+      "arquivo": "tema/fontes/gorditas.woff2"
+    },
+    {
+      "nome": "Grenze Gotisch",
+      "arquivo": "tema/fontes/grenze-gotisch.woff2"
+    },
+    {
+      "nome": "Griffy",
+      "arquivo": "tema/fontes/griffy.woff2"
+    },
+    {
+      "nome": "Henny Penny",
+      "arquivo": "tema/fontes/henny-penny.woff2"
+    },
+    {
+      "nome": "Honk",
+      "arquivo": "tema/fontes/honk.woff2"
+    },
+    {
+      "nome": "Iceberg",
+      "arquivo": "tema/fontes/iceberg.woff2"
+    },
+    {
+      "nome": "Irish Grover",
+      "arquivo": "tema/fontes/irish-grover.woff2"
+    },
+    {
+      "nome": "Jacquard 24",
+      "arquivo": "tema/fontes/jacquard-24.woff2"
+    },
+    {
+      "nome": "Jacquarda Bastarda 9",
+      "arquivo": "tema/fontes/jacquarda-bastarda-9.woff2"
+    },
+    {
+      "nome": "Jolly Lodger",
+      "arquivo": "tema/fontes/jolly-lodger.woff2"
+    },
+    {
+      "nome": "Kablammo",
+      "arquivo": "tema/fontes/kablammo.woff2"
+    },
+    {
+      "nome": "Knewave",
+      "arquivo": "tema/fontes/knewave.woff2"
+    },
+    {
+      "nome": "Kranky",
+      "arquivo": "tema/fontes/kranky.woff2"
+    },
+    {
+      "nome": "Kumar One Outline",
+      "arquivo": "tema/fontes/kumar-one-outline.woff2"
+    },
+    {
+      "nome": "Lacquer",
+      "arquivo": "tema/fontes/lacquer.woff2"
+    },
+    {
+      "nome": "Lakki Reddy",
+      "arquivo": "tema/fontes/lakki-reddy.woff2"
+    },
+    {
+      "nome": "Langar",
+      "arquivo": "tema/fontes/langar.woff2"
+    },
+    {
+      "nome": "Londrina Shadow",
+      "arquivo": "tema/fontes/londrina-shadow.woff2"
+    },
+    {
+      "nome": "Macondo",
+      "arquivo": "tema/fontes/macondo.woff2"
+    },
+    {
+      "nome": "MedievalSharp",
+      "arquivo": "tema/fontes/medievalsharp.woff2"
+    },
+    {
+      "nome": "Megrim",
+      "arquivo": "tema/fontes/megrim.woff2"
+    },
+    {
+      "nome": "Metal Mania",
+      "arquivo": "tema/fontes/metal-mania.woff2"
+    },
+    {
+      "nome": "Miltonian",
+      "arquivo": "tema/fontes/miltonian.woff2"
+    },
+    {
+      "nome": "Miltonian Tattoo",
+      "arquivo": "tema/fontes/miltonian-tattoo.woff2"
+    },
+    {
+      "nome": "Moirai One",
+      "arquivo": "tema/fontes/moirai-one.woff2"
+    },
+    {
+      "nome": "Monoton",
+      "arquivo": "tema/fontes/monoton.woff2"
+    },
+    {
+      "nome": "Mountains of Christmas",
+      "arquivo": "tema/fontes/mountains-of-christmas.woff2"
+    },
+    {
+      "nome": "Mystery Quest",
+      "arquivo": "tema/fontes/mystery-quest.woff2"
+    },
+    {
+      "nome": "New Rocker",
+      "arquivo": "tema/fontes/new-rocker.woff2"
+    },
+    {
+      "nome": "Nosifer",
+      "arquivo": "tema/fontes/nosifer.woff2"
+    },
+    {
+      "nome": "Nova Cut",
+      "arquivo": "tema/fontes/nova-cut.woff2"
+    },
+    {
+      "nome": "Original Surfer",
+      "arquivo": "tema/fontes/original-surfer.woff2"
+    },
+    {
+      "nome": "Permanent Marker",
+      "arquivo": "tema/fontes/permanent-marker.woff2"
+    },
+    {
+      "nome": "Pinyon Script",
+      "arquivo": "tema/fontes/pinyon-script.woff2"
+    },
+    {
+      "nome": "Pirata One",
+      "arquivo": "tema/fontes/pirata-one.woff2"
+    },
+    {
+      "nome": "Plaster",
+      "arquivo": "tema/fontes/plaster.woff2"
+    },
+    {
+      "nome": "Princess Sofia",
+      "arquivo": "tema/fontes/princess-sofia.woff2"
+    },
+    {
+      "nome": "Rampart One",
+      "arquivo": "tema/fontes/rampart-one.woff2"
+    },
+    {
+      "nome": "Reggae One",
+      "arquivo": "tema/fontes/reggae-one.woff2"
+    },
+    {
+      "nome": "Rock Salt",
+      "arquivo": "tema/fontes/rock-salt.woff2"
+    },
+    {
+      "nome": "Rubik Beastly",
+      "arquivo": "tema/fontes/rubik-beastly.woff2"
+    },
+    {
+      "nome": "Rubik Doodle Shadow",
+      "arquivo": "tema/fontes/rubik-doodle-shadow.woff2"
+    },
+    {
+      "nome": "Rubik Glitch",
+      "arquivo": "tema/fontes/rubik-glitch.woff2"
+    },
+    {
+      "nome": "Rubik Lines",
+      "arquivo": "tema/fontes/rubik-lines.woff2"
+    },
+    {
+      "nome": "Rubik Puddles",
+      "arquivo": "tema/fontes/rubik-puddles.woff2"
+    },
+    {
+      "nome": "Rubik Wet Paint",
+      "arquivo": "tema/fontes/rubik-wet-paint.woff2"
+    },
+    {
+      "nome": "Ruge Boogie",
+      "arquivo": "tema/fontes/ruge-boogie.woff2"
+    },
+    {
+      "nome": "Rye",
+      "arquivo": "tema/fontes/rye.woff2"
+    },
+    {
+      "nome": "Sancreek",
+      "arquivo": "tema/fontes/sancreek.woff2"
+    },
+    {
+      "nome": "Shojumaru",
+      "arquivo": "tema/fontes/shojumaru.woff2"
+    },
+    {
+      "nome": "Snowburst One",
+      "arquivo": "tema/fontes/snowburst-one.woff2"
+    },
+    {
+      "nome": "Splash",
+      "arquivo": "tema/fontes/splash.woff2"
+    },
+    {
+      "nome": "Stick",
+      "arquivo": "tema/fontes/stick.woff2"
+    },
+    {
+      "nome": "Trade Winds",
+      "arquivo": "tema/fontes/trade-winds.woff2"
+    },
+    {
+      "nome": "Uncial Antiqua",
+      "arquivo": "tema/fontes/uncial-antiqua.woff2"
+    },
+    {
+      "nome": "Underdog",
+      "arquivo": "tema/fontes/underdog.woff2"
+    },
+    {
+      "nome": "UnifrakturMaguntia",
+      "arquivo": "tema/fontes/unifrakturmaguntia.woff2"
+    },
+    {
+      "nome": "Vast Shadow",
+      "arquivo": "tema/fontes/vast-shadow.woff2"
+    },
+    {
+      "nome": "Workbench",
+      "arquivo": "tema/fontes/workbench.woff2"
+    },
+    {
+      "nome": "Yuji Boku",
+      "arquivo": "tema/fontes/yuji-boku.woff2"
+    },
+    {
+      "nome": "Zen Tokyo Zoo",
+      "arquivo": "tema/fontes/zen-tokyo-zoo.woff2"
+    }
+  ],
   "padrao": []
 }

@@ -45,7 +45,7 @@ Página do mesmo site: https://gibiteca-anexa.github.io/quiz-saep/gerador/ . Tra
 2. **Matriz do curso** (só na primeira vez de cada curso): arquivo `.json` com as capacidades, os conhecimentos e as palavras-chave do curso. Fica no repositório **privado** (a matriz do SAEP é "não publicar"); o navegador guarda para as próximas vezes.
 3. **Resumo**: questões lidas, quantas entram, quais ficaram de fora (só código e motivo; o gerador não mostra o texto das perguntas) e as correções automáticas. Botão **Baixar banco (.json)**. O arquivo sai com o selo "uso pessoal" e vai para o repositório privado.
 
-Regras (decididas 17–18/12): questão com imagem, gabarito não encontrado, alternativas faltando ou capacidade incerta é **omitida** (o banco guarda só `omitidas: [{ id, motivo }]`, e o relatório de fim de partida lista). Fórmula em LaTeX também fica de fora. Repetida fica uma. Questão com 5 alternativas perde uma errada por sorteio **repetível** (semente = código da questão), para as letras baterem com o histórico da V3. O código do SISBIA (`SAEP_38156`) fica intacto. O curso usa o mesmo nome da lista de cursos (`config/escolas.json`). Um PDF = um banco.
+Regras (decididas 17–18/12): questão com imagem, gabarito não encontrado, alternativas faltando ou capacidade incerta é **omitida** (o banco guarda só `omitidas: [{ id, motivo }]`, e o relatório de fim de partida lista). Fórmula em LaTeX também fica de fora. Repetida fica uma. Questão com 5 alternativas perde uma errada por sorteio **repetível** (semente = código da questão), para as letras baterem com o histórico da V3. O código do SISBIA (`SAEP_12345`) fica intacto. O curso usa o mesmo nome da lista de cursos (`config/escolas.json`). Um PDF = um banco.
 
 Formato da matriz (`quiz-saep-matriz`):
 ```json

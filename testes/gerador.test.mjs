@@ -155,8 +155,8 @@ test('gerador: capacidade incerta quando as palavras empatam', () => {
 test('gerador: nome do curso e sorteio repetível', () => {
   assert.equal(nomeDoCurso('Técnico Em Programação De Jogos Digitais', CURSOS), 'Técnico em Programação de Jogos Digitais');
   assert.equal(nomeDoCurso('Técnico Em Eletrotécnica E Afins', []), 'Técnico em Eletrotécnica e Afins');
-  assert.equal(aleatorio(sementeDe('SAEP_38156'))(), aleatorio(sementeDe('SAEP_38156'))());
-  assert.notEqual(sementeDe('SAEP_38156'), sementeDe('SAEP_38157'));
+  assert.equal(aleatorio(sementeDe('SAEP_12345'))(), aleatorio(sementeDe('SAEP_12345'))());
+  assert.notEqual(sementeDe('SAEP_12345'), sementeDe('SAEP_12346'));
 });
 
 test('quiz: relatório de fim de partida lista as questões omitidas pelo gerador', async () => {

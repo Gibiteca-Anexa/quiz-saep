@@ -344,11 +344,6 @@ body.celular { min-height: 100vh; }
 .cel-visor video { display: block; width: 100%; height: auto; }
 .cel-visor canvas { display: block; width: 100%; height: auto; }
 .cel-visor canvas.sobre-video { position: absolute; inset: 0; height: 100%; }
-.cel-legenda { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 14px; }
-.cel-legenda li { display: flex; align-items: center; gap: 6px; }
-.cel-legenda .leg { width: 14px; height: 14px; border-radius: 4px; flex: none; }
-.leg.certa-certeza { background: var(--cel-certa-certeza); } .leg.certa-duvida { background: var(--cel-certa-duvida); }
-.leg.errada-duvida { background: var(--cel-errada-duvida); } .leg.errada-certeza { background: var(--cel-errada-certeza); }
 .cel-linha { display: flex; gap: 8px; } .cel-linha .btn { flex: 1 1 0; }
 .cel-botoes { display: flex; gap: 8px; flex-wrap: wrap; }
 .cel-botoes .btn { flex: 1 1 160px; }
@@ -464,7 +459,7 @@ body.celular { min-height: 100vh; }
 .quadro.dobro { border-color: var(--cor-perigo); }
 .quadro.dobro .q-valor { background: var(--cor-perigo); color: #fff; }
 
-/* Celular: carregando, moldura do escaneamento, switch do histórico */
+/* Celular: carregando, quem falta escanear, switch do histórico */
 .cel-carregando { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; background: var(--cor-fundo); }
 .cel-carregando[hidden] { display: none; }
 .carregando-anim { display: flex; gap: 8px; }
@@ -472,8 +467,6 @@ body.celular { min-height: 100vh; }
 .carregando-anim i:nth-child(2) { animation-delay: .2s; } .carregando-anim i:nth-child(3) { animation-delay: .4s; }
 @keyframes pontoCarrega { 0%, 100% { transform: translateY(0); opacity: .4; } 50% { transform: translateY(-10px); opacity: 1; } }
 .carregando-ajuda { max-width: 320px; font-size: 14px; color: var(--cor-texto-suave); }
-.cel-moldura { display: grid; gap: 8px; padding: 8px; border-radius: calc(var(--raio) + 6px); border: 2px solid color-mix(in srgb, var(--moldura-escaneamento) 60%, transparent); background: color-mix(in srgb, var(--moldura-escaneamento) 8%, transparent); }
-.cel-moldura .cel-legenda { font-size: 12.5px; }
 .cel-faltam { margin: 0; font-size: 13px; color: var(--cor-texto-suave); }
 .cel-switch { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
 .cel-switch input { position: absolute; opacity: 0; }

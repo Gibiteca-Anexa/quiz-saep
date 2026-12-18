@@ -408,7 +408,7 @@ body.celular { min-height: 100vh; }
 
 /* P1: configuração com menos texto */
 .slider-linha { display: flex; align-items: center; gap: 12px; }
-.slider-linha input[type=range] { flex: 1; accent-color: var(--cor-primaria); }
+.slider-linha input[type=range] { flex: 1; accent-color: var(--cor-primaria); padding: 0; border: 0; background: transparent; min-height: 0; margin: 0; }
 .slider-valor { min-width: 2.4em; text-align: center; font: 800 22px var(--fonte-numeros); }
 .tempo { display: grid; gap: 4px; margin: 6px 0 10px; }
 .tempo-rot { font-size: 14px; color: var(--cor-texto-suave); }

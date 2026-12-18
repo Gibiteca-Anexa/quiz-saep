@@ -203,6 +203,8 @@ body.pc[data-tela="jogo"] { overflow: hidden; }
 @keyframes entrar { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .quadro-cab { display: flex; justify-content: space-between; gap: 12px; color: var(--cor-texto-suave); font-size: clamp(14px, 1.3vw, 20px); margin-bottom: .6em; }
 .q-contexto, .q-comando { font-size: calc(var(--tam-questao) * var(--escala, 1)); margin: 0 0 .7em; }
+/* Gerador (V1): quebras de linha do PDF (trechos de código, listas) aparecem como no original. */
+.q-contexto, .q-comando, .alternativas .texto { white-space: pre-line; }
 .q-comando { font-weight: 700; }
 .q-imagem { display: block; max-width: 100%; max-height: calc(38vh * var(--escala, 1)); margin: 0 auto .8em; border-radius: var(--raio-pequeno); background: #fff; }
 .alternativas { list-style: none; margin: 0; padding: 0; display: grid; gap: .45em; }

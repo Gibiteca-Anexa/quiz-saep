@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz SAEP · Gerador de bancos</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../tema/icones/icone.svg" type="image/svg+xml">
+<!-- Mesmo visual do quiz: cores e fontes em tema/tema.css; layout em css/app.css; extras do gerador em css/gerador.css -->
+<link rel="stylesheet" href="../tema/tema.css">
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="../css/gerador.css">
+</head>
+<body class="pc gerador">
+
+<!-- Gerador de banco de questões (V1): PDF do SISBIA -> arquivo .json do banco.
+     O PDF é lido só neste navegador; nada é enviado para servidor. O gerador não mostra o texto das perguntas:
+     só o resumo dos alertas (decidido 17/12). Uma janela por passo: 1 PDF · 2 matriz do curso (só se faltar) · 3 resumo. -->
+<section class="tela" id="tela-gerador">
+  <header class="prep-topo">
+    <div class="marca"><h1 data-t="gerador.titulo"></h1><p class="sub" data-t="gerador.slogan"></p></div>
+    <a class="btn fino" href="../" data-t="gerador.irQuiz"></a>
+  </header>
+
+  <div class="janela" aria-live="polite">
+    <p class="janela-passo" id="janela-passo"></p>
+
+    <!-- Passo 1: PDF -->
+    <div class="passo" data-passo="pdf">
+      <h2 data-t="gerador.pdf.titulo"></h2>
+      <p class="explica" data-t="gerador.pdf.ajuda"></p>
+      <ol class="explica lista-passos">
+        <li data-t="gerador.pdf.passo1"></li>
+        <li data-t="gerador.pdf.passo2"></li>
+        <li data-t="gerador.pdf.passo3"></li>
+      </ol>
+      <label class="zona-soltar" id="zona-pdf">
+        <span class="btn pri grande" data-t="gerador.pdf.abrir"></span>
+        <span class="suave" data-t="gerador.pdf.arrastar"></span>
+        <input type="file" id="f-pdf" accept=".pdf,application/pdf" hidden>
+      </label>
+      <p class="aviso" id="pdf-erro" role="alert"></p>
+    </div>
+
+    <!-- Lendo -->
+    <div class="passo" data-passo="lendo">
+      <h2 data-t="gerador.lendo.titulo"></h2>
+      <p class="explica" id="lendo-arquivo"></p>
+      <progress id="lendo-progresso" max="1" value="0"></progress>
+    </div>
+
+    <!-- Passo 2: matriz do curso (só aparece se o navegador ainda não tem a matriz deste curso) -->
+    <div class="passo" data-passo="matriz">
+      <h2 data-t="gerador.matriz.titulo"></h2>
+      <p class="explica" id="matriz-ajuda"></p>
+      <p class="explica suave" data-t="gerador.matriz.ondeFica"></p>
+      <label class="zona-soltar" id="zona-matriz">
+        <span class="btn pri grande" data-t="gerador.matriz.abrir"></span>
+        <span class="suave" data-t="gerador.matriz.arrastar"></span>
+        <input type="file" id="f-matriz" accept=".json,application/json" hidden>
+      </label>
+      <p class="aviso" id="matriz-erro" role="alert"></p>
+      <button class="link" id="b-matriz-voltar" data-t="gerador.outroPdf"></button>
+    </div>
+
+    <!-- Passo 3: resumo dos alertas e download -->
+    <div class="passo" data-passo="resumo">
+      <h2 id="resumo-titulo"></h2>
+      <div id="resumo-numeros" class="resumo-numeros"></div>
+      <div id="resumo-alerta" class="alerta-grande" hidden></div>
+      <div id="resumo-detalhes" class="info"></div>
+      <p class="selo-pessoal" id="resumo-selo" data-t="gerador.resumo.usoPessoal"></p>
+      <button class="btn pri grande" id="b-baixar" data-t="gerador.resumo.baixar"></button>
+      <p class="explica suave" id="resumo-depois" data-t="gerador.resumo.depois"></p>
+      <button class="link" id="b-outro" data-t="gerador.outroPdf"></button>
+    </div>
+  </div>
+
+  <footer class="rodape-gerador">
+    <p class="suave" id="matrizes-guardadas"></p>
+    <label class="link link-pequeno" id="b-trocar-matriz"><span data-t="gerador.matriz.trocar"></span><input type="file" id="f-matriz-extra" accept=".json,application/json" hidden></label>
+    <button class="link link-pequeno" id="b-esquecer-matrizes" data-t="gerador.matriz.esquecer"></button>
+  </footer>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="../js/gerador/app-gerador.js"></script>
+</body>
+</html>

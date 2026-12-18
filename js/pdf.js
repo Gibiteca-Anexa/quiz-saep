@@ -167,6 +167,15 @@ export async function gerarPDF({ partida, rel, historico, t, turmaNome, escola =
   else w.tabela([{ titulo: comNomes ? t('relatorio.col.placaNome') : t('relatorio.col.placa'), larg: 0.4 }, { titulo: t('relatorio.col.semResposta'), larg: 0.15, alinhar: 'centro' }, { titulo: t('relatorio.col.quais'), larg: 0.45 }],
     rel.participacao.map(p => [quem(p), p.semResposta, p.questoes.map(n => 'Q' + n).join(', ')]));
 
+  // Gerador (V1, decidido 17/12): questões do PDF que ficaram fora do banco (só código e motivo).
+  const omitidas = (partida.banco && partida.banco.omitidas) || [];
+  if (omitidas.length) {
+    w.titulo(t('relatorio.omitidas.titulo'));
+    w.texto(t('relatorio.omitidas.texto', { n: omitidas.length }), { tam: 10 });
+    w.tabela([{ titulo: t('relatorio.col.codigo'), larg: 0.35 }, { titulo: t('relatorio.col.motivo'), larg: 0.65 }],
+      omitidas.map(o => [o.id, t('relatorio.omitidas.motivos.' + o.motivo) === 'relatorio.omitidas.motivos.' + o.motivo ? (o.motivo || '—') : t('relatorio.omitidas.motivos.' + o.motivo)]));
+  }
+
   // R7 vai como arquivo separado (CSV); aqui só o aviso.
   w.titulo(t('relatorio.r7.titulo'));
   w.texto(t('relatorio.r7.texto'), { tam: 10 });

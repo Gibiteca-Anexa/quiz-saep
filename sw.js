@@ -1,6 +1,6 @@
 // Guarda os arquivos do app no aparelho para abrir sem internet depois da primeira visita.
 // Ao publicar uma versão nova, mude VERSAO para o navegador baixar tudo de novo.
-const VERSAO = 'quiz-saep-v3.1-2026-12-18';
+const VERSAO = 'quiz-saep-v3.2-gerador-2026-12-18';
 const ARQUIVOS = [
   './', 'index.html', 'celular.html', 'manifest.webmanifest',
   'css/app.css', 'tema/tema.css', 'tema/tema-escolar.css', 'textos/pt-BR.json', 'config/padrao.json',
@@ -11,6 +11,9 @@ const ARQUIVOS = [
   'vendor/trystero.mjs', 'vendor/pdf-lib.mjs', 'vendor/qrcode.mjs', 'vendor/opencv.js',
   'tema/icones/ampulheta.svg', 'tema/icones/relogio.svg', 'tema/icones/podio.svg', 'tema/icones/olho-fechado.svg', 'tema/icones/icone.svg',
   'exemplo/banco-exemplo.json',
+  'gerador/', 'gerador/index.html', 'css/gerador.css',
+  'js/gerador/app-gerador.js', 'js/gerador/extrair.js', 'js/gerador/sisbia.js', 'js/gerador/capacidade.js', 'js/gerador/montar.js',
+  'vendor/pdfjs/pdf.min.mjs', 'vendor/pdfjs/pdf.worker.min.mjs',
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSAO).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

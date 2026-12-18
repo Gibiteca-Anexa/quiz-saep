@@ -46,11 +46,15 @@ export function lerBanco(conteudo) {
   if (!questoes.length) throw new ErroBanco('erros.bancoSemQuestoesValidas');
 
   const info = d.banco || {};
+  // Gerador (V1): questões do PDF que ficaram fora do banco, só com código e motivo (o relatório da partida lista).
+  const omitidas = Array.isArray(d.omitidas) ? d.omitidas.filter(o => o && texto(o.id)).map(o => ({ id: texto(o.id), motivo: texto(o.motivo) })) : [];
   return {
     titulo: texto(info.titulo) || texto(d.titulo) || '—',
     curso: texto(info.curso),
     matriz: texto(info.matriz),
     versao: info.versao ?? null,
+    uso_pessoal: !!info.uso_pessoal,
+    omitidas,
     pontos_por_nivel: d.pontos_por_nivel || null,
     capacidades: normalizarCapacidades(d.capacidades),
     questoes,

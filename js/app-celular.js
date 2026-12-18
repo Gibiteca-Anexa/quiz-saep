@@ -94,7 +94,30 @@ function desenhar(fonte, w, h, leituras, aoVivo) {
     const txt = rotulo(r.aluno); g.font = `800 ${fs}px system-ui, sans-serif`;
     const tw = g.measureText(txt).width + 12, x = Math.max(0, Math.min(W - tw, r.cx * k - tw / 2)), y = Math.max(0, Math.min(...p.map(q => q[1])) - fs * 1.4);
     g.fillStyle = cor; g.fillRect(x, y, tw, fs * 1.3); g.fillStyle = '#fff'; g.fillText(txt, x + 6, y + fs * 1.05);
+    escreverDentro(g, r, p, cor);
   }
+}
+
+// 18/12 (no lugar da legenda): escreve dentro da placa se a resposta está certa ou errada e se o estudante marcou certeza ou dúvida.
+// Sem gabarito conhecido (ou placa fora da turma), escreve só certeza/dúvida.
+function escreverDentro(g, r, p, cor) {
+  const lado = Math.min(...p.map(([x, y], i) => { const [a, b] = p[(i + 1) % p.length]; return Math.hypot(a - x, b - y); }));
+  const e = C.estado, comGab = e.gabarito && e.placas.includes(r.aluno);
+  const linhas = [];
+  if (comGab) linhas.push([t(r.letra === e.gabarito ? 'celular.dentroCerta' : 'celular.dentroErrada'), 800, Math.max(14, lado * 0.2)]);
+  linhas.push([t(r.duvida ? 'celular.dentroDuvida' : 'celular.dentroCerteza'), 700, Math.max(12, lado * (comGab ? 0.15 : 0.18))]);
+  const cx = p.reduce((s, q) => s + q[0], 0) / p.length, cy = p.reduce((s, q) => s + q[1], 0) / p.length;
+  const alt = linhas.reduce((s, l) => s + l[2] * 1.15, 0);
+  let y = cy - alt / 2;
+  g.save(); g.textAlign = 'center'; g.textBaseline = 'top'; g.lineJoin = 'round';
+  for (const [txt, peso, tam] of linhas) {
+    g.font = `${peso} ${tam}px system-ui, sans-serif`;
+    const w = g.measureText(txt).width + tam * 0.5;
+    g.fillStyle = cor; g.globalAlpha = 0.85; g.fillRect(cx - w / 2, y - tam * 0.05, w, tam * 1.15); g.globalAlpha = 1;
+    g.fillStyle = '#fff'; g.fillText(txt, cx, y + tam * 0.05);
+    y += tam * 1.15;
+  }
+  g.restore();
 }
 
 // Confirma a leitura quando a mesma resposta aparece em N quadros seguidos (evita leitura falsa).
@@ -210,7 +233,7 @@ function atualizarCarregando() {
   $('c-carregando-ajuda').hidden = !(esperando && Date.now() - C.esperandoDesde > 10000);
 }
 
-// P4 (V3): na moldura, quem falta escanear.
+// P4 (V3): abaixo da câmera, quem falta escanear.
 function desenharFaltam() {
   const e = C.estado, el = $('c-faltam');
   if (e.fase !== 'escaneamento') { el.textContent = ''; return; }

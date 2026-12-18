@@ -31,17 +31,9 @@
 
   <!-- Escaneamento (V2-3 e V2-9): a câmera liga sozinha; vídeo ao vivo por baixo, nomes e cores por cima -->
   <section id="c-escanear" class="cel-escanear" hidden>
-    <!-- P4 (V3): moldura discreta em volta da câmera, com a legenda fixa das 4 cores e quem falta escanear -->
-    <div class="cel-moldura">
-      <ul id="c-legenda" class="cel-legenda">
-        <li><i class="leg certa-certeza"></i><span data-t="celular.legCertoCerteza"></span></li>
-        <li><i class="leg certa-duvida"></i><span data-t="celular.legCertoDuvida"></span></li>
-        <li><i class="leg errada-duvida"></i><span data-t="celular.legErradoDuvida"></span></li>
-        <li><i class="leg errada-certeza"></i><span data-t="celular.legErradoCerteza"></span></li>
-      </ul>
-      <div id="c-visor" class="cel-visor"><video id="c-video" muted playsinline hidden></video><canvas id="c-canvas"></canvas></div>
-      <p id="c-faltam" class="cel-faltam"></p>
-    </div>
+    <!-- 18/12: sem moldura nem legenda; cada placa lida mostra por dentro "CERTA/ERRADA" e "certeza/dúvida" -->
+    <div id="c-visor" class="cel-visor"><video id="c-video" muted playsinline hidden></video><canvas id="c-canvas"></canvas></div>
+    <p id="c-faltam" class="cel-faltam"></p>
     <div class="cel-botoes">
       <button class="btn pri grande" id="c-camera" data-t="celular.ligarCamera" disabled hidden></button>
       <label class="btn" id="c-foto-btn" aria-disabled="true"><span data-t="celular.tirarFoto"></span><input type="file" id="c-foto" accept="image/*" capture="environment" hidden></label>

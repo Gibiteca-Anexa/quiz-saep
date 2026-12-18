@@ -1,7 +1,7 @@
 {
  "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
  "curso": "Técnico em Fabricação Mecânica",
- "medido": false,
+ "medido": true,
  "regra": {
   "minimo": 2,
   "vantagem": 1.3
@@ -9,17 +9,30 @@
  "capacidades": {
   "C1": [
    "dados|1",
-   "informac* tecnica*|3"
+   "informac* tecnica*|3",
+   "aco*|3",
+   "teor de carbono|4",
+   "microestrutura|4",
+   "tempera|4",
+   "tratamento* termico*|4",
+   "dureza|3",
+   "liga*|2"
   ],
   "C2": [
    "etapa*|2",
    "recurso*|2"
   ],
   "C3": [
-   "usinagem|3"
+   "usinagem|3",
+   "torno|4",
+   "usinage*|4",
+   "micrometro|4",
+   "inspec*|3"
   ],
   "C4": [
-   "conformacao|3"
+   "conformacao|3",
+   "conformac*|4",
+   "estamp*|4"
   ],
   "C5": [
    "cnc|3"
@@ -29,11 +42,20 @@
    "controle|2"
   ],
   "C7": [
-   "melhoria*|3"
+   "melhoria*|3",
+   "enxuta|4",
+   "lean|4",
+   "producao puxada|4",
+   "fluxo de valor|4"
   ],
   "C8": [
    "parametro*|3",
-   "projeto*|2"
+   "projeto*|2",
+   "cad|4",
+   "solidworks|4",
+   "prototip*|3",
+   "esboco|3",
+   "fillet|4"
   ]
  },
  "conhecimentos": {

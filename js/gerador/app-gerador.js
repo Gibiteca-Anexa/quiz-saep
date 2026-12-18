@@ -23,27 +23,9 @@ function mostrar(passo) {
   const j = document.querySelector('.janela'); j.classList.remove('entrando'); void j.offsetWidth; j.classList.add('entrando');
 }
 
-// ---- Matrizes guardadas neste navegador (a matriz é do professor; o site não traz nenhuma) ----
-function matrizesGuardadas() { try { return JSON.parse(localStorage.getItem(CHAVE_MATRIZES)) || {}; } catch { return {}; } }
-function guardarMatriz(m) {
-  const todas = matrizesGuardadas();
-  todas[normalizar(nomeDoCurso(m.curso, S.cursos)).trim()] = m.original;
-  try { localStorage.setItem(CHAVE_MATRIZES, JSON.stringify(todas)); } catch { /* sem espaço: segue só na memória */ }
-  desenharRodape();
-}
-function matrizDoCurso(curso) {
-  const todas = matrizesGuardadas();
-  const chaves = Object.keys(todas);
-  let d = curso ? todas[normalizar(curso).trim()] : null;
-  if (!d && !curso && chaves.length === 1) d = todas[chaves[0]]; // PDF sem o curso escrito: usa a única matriz guardada
-  try { return d ? lerMatriz(d) : null; } catch { return null; }
-}
-function desenharRodape() {
-  const todas = matrizesGuardadas();
-  const nomes = Object.values(todas).map(d => nomeDoCurso(d.curso, S.cursos)).filter(Boolean);
-  $('matrizes-guardadas').textContent = nomes.length ? t('gerador.matriz.guardadas', { lista: nomes.join(', ') }) : t('gerador.matriz.nenhumaGuardada');
-  $('b-esquecer-matrizes').hidden = !nomes.length;
-}
+// ---- Matriz do curso: pedida TODA VEZ (decidido 18/12). O gerador não guarda a matriz no navegador
+// nem busca em lugar nenhum: ela fica só com o professor. Apaga o que a versão anterior possa ter guardado.
+function apagarMatrizesAntigas() { try { localStorage.removeItem(CHAVE_MATRIZES); } catch { /* sem acesso: nada guardado */ } }
 
 // ---- Passo 1: PDF ----
 async function abrirPdf(arquivo) {
@@ -71,7 +53,7 @@ async function abrirPdf(arquivo) {
 
 function seguirComMatriz(matriz = null) {
   const curso = nomeDoCurso(S.leitura.dados.curso, S.cursos);
-  const m = matriz || matrizDoCurso(curso);
+  const m = matriz;
   if (!m) {
     $('matriz-ajuda').textContent = curso ? t('gerador.matriz.ajuda', { curso }) : t('gerador.matriz.ajudaSemCurso');
     $('matriz-erro').textContent = '';
@@ -96,15 +78,13 @@ function seguirComMatriz(matriz = null) {
 }
 
 // ---- Passo 2: matriz ----
-async function abrirMatriz(arquivo, seguir = true) {
+async function abrirMatriz(arquivo) {
   if (!arquivo) return;
   $('matriz-erro').textContent = '';
   let m;
   try { m = lerMatriz(await arquivo.text()); }
-  catch (e) { const msg = t(e.chave || 'gerador.erros.matrizFormato'); if (seguir) $('matriz-erro').textContent = msg; else toast(msg, 6000); return; }
-  guardarMatriz(m);
-  toast(t('gerador.matriz.guardada', { curso: nomeDoCurso(m.curso, S.cursos) || arquivo.name }));
-  if (seguir && S.leitura) seguirComMatriz(m);
+  catch (e) { $('matriz-erro').textContent = t(e.chave || 'gerador.erros.matrizFormato'); return; }
+  if (S.leitura) seguirComMatriz(m);
 }
 
 // ---- Passo 3: resumo (sem o texto das perguntas, decidido 17/12) ----
@@ -168,14 +148,12 @@ async function iniciar() {
   } catch { S.cursos = []; }
   $('f-pdf').addEventListener('change', e => abrirPdf(e.target.files[0]));
   $('f-matriz').addEventListener('change', e => { abrirMatriz(e.target.files[0]); e.target.value = ''; });
-  $('f-matriz-extra').addEventListener('change', e => { abrirMatriz(e.target.files[0], false); e.target.value = ''; });
   soltar($('zona-pdf'), abrirPdf);
   soltar($('zona-matriz'), f => abrirMatriz(f));
   $('b-baixar').addEventListener('click', baixar);
   $('b-outro').addEventListener('click', reiniciar);
   $('b-matriz-voltar').addEventListener('click', reiniciar);
-  $('b-esquecer-matrizes').addEventListener('click', () => { localStorage.removeItem(CHAVE_MATRIZES); desenharRodape(); toast(t('gerador.matriz.esquecidas')); });
-  desenharRodape();
+  apagarMatrizesAntigas();
   mostrar('pdf');
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
 }

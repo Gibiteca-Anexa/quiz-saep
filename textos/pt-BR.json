@@ -487,17 +487,11 @@
     },
     "matriz": {
       "titulo": "Abra a matriz do curso",
-      "ajuda": "Para descobrir a capacidade de cada questão, o gerador precisa do arquivo da matriz do curso {curso}. Abra uma vez: o navegador guarda para as próximas.",
-      "ajudaSemCurso": "Para descobrir a capacidade de cada questão, o gerador precisa do arquivo da matriz do curso. Abra uma vez: o navegador guarda para as próximas.",
+      "ajuda": "Para descobrir a capacidade de cada questão, o gerador precisa do arquivo da matriz do curso {curso}. Ele pede a matriz toda vez e não guarda nada neste navegador.",
+      "ajudaSemCurso": "Para descobrir a capacidade de cada questão, o gerador precisa do arquivo da matriz do curso. Ele pede a matriz toda vez e não guarda nada neste navegador.",
       "ondeFica": "A matriz é um arquivo .json que fica no repositório privado dos bancos, junto dos bancos do curso. Ela não vem no site porque a matriz do SAEP não pode ser publicada.",
       "abrir": "Escolher o arquivo da matriz",
-      "arrastar": "ou arraste o arquivo para cá",
-      "trocar": "Abrir ou atualizar uma matriz",
-      "guardada": "Matriz guardada neste navegador: {curso}.",
-      "guardadas": "Matrizes guardadas neste navegador: {lista}.",
-      "nenhumaGuardada": "Nenhuma matriz guardada neste navegador.",
-      "esquecer": "Esquecer as matrizes",
-      "esquecidas": "As matrizes foram apagadas deste navegador."
+      "arrastar": "ou arraste o arquivo para cá"
     },
     "resumo": {
       "titulo": "Banco pronto",

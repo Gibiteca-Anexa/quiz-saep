@@ -188,6 +188,8 @@ export async function gerarPDF({ partida, rel, historico, t, turmaNome, escola =
     const cab = [`Q${q.n}`, q.id, q.capacidade, t('relatorio.questoes.pontos', { n: num(q.P) }), t('relatorio.questoes.acerto', { p: pct(q.taxa) })].filter(Boolean).join(' · ');
     w.texto(cab, { tam: 9.5, negrito: true, cor: C.titulo, depois: 2 });
     if (q.contexto) w.texto(q.contexto, { tam: 8, depois: 2 });
+    if (q.imagem) w.texto(t('relatorio.questoes.imagem'), { tam: 8, cor: C.linha, depois: 2 });
+    if (q.aposImagem) w.texto(q.aposImagem, { tam: 8, depois: 2 });
     w.texto(q.comando, { tam: 8, depois: 3 });
     for (const a of q.alternativas) {
       const nomes = a.quem.map(quemCurto).join(', ');

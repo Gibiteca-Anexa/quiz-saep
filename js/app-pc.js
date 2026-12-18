@@ -691,6 +691,7 @@ function desenharQuestao() {
   $('q-comando').textContent = r.q.comando;
   const img = $('q-imagem');
   if (r.q.imagem) { img.src = r.q.imagem; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; }
+  $('q-apos').textContent = r.q.apos_imagem || ''; $('q-apos').hidden = !r.q.apos_imagem;
   $('quadro').classList.toggle('dobro', !!r.dobro);
   if (r.dobro) selo.textContent = t('jogo.dobro.selo');
   $('q-alternativas').innerHTML = p.alternativasNaTela().map(a => `<li data-letra="${a.letra}" data-original="${esc(a.original)}"><span class="letra">${a.letra}</span><span class="texto">${esc(a.texto)}</span><span class="hist" aria-hidden="true"></span></li>`).join('');

@@ -282,6 +282,7 @@
     "questoes": {
       "titulo": "Questões e escolhas",
       "legenda": "Embaixo de cada alternativa: quantos escolheram e quem. Nome com \"?\" = respondeu com dúvida; sem \"?\" = com certeza. A alternativa certa tem a marca verde. As questões do SISBIA são de uso pessoal: não publique este relatório.",
+      "imagem": "[imagem da questão: veja no quiz]",
       "pontos": "{n} pts",
       "acerto": "{p} de acerto",
       "semResposta": "Sem resposta: {lista}"
@@ -319,7 +320,8 @@
       "titulo": "Questões omitidas do banco",
       "texto": "{n} questões do PDF original ficaram fora do banco e não apareceram no quiz:",
       "motivos": {
-        "imagem": "tem imagem",
+        "imagem": "imagem que não deu para recortar",
+        "imagemAlternativas": "alternativas em imagem",
         "alternativas": "alternativas faltando",
         "gabarito": "gabarito não encontrado",
         "capacidade": "capacidade incerta",
@@ -529,6 +531,7 @@
       "curso": "Curso: {curso}",
       "omitidasTitulo": "Questões omitidas (ficam fora do quiz):",
       "correcoesTitulo": "Correções automáticas:",
+      "comImagem": "Questões com imagem: {n}. A imagem foi recortada do PDF e aparece no quiz entre o contexto e a pergunta.",
       "sorteadas": "Questões com 5 alternativas: {n}. Em cada uma, uma alternativa errada saiu por sorteio (sempre a mesma para a mesma questão).",
       "grudadas": "Palavras grudadas separadas: {n}.",
       "repetidas": "Questões repetidas: {n} (ficou uma de cada).",
@@ -543,7 +546,8 @@
       "semPalavras": "O gerador ainda não tem palavras-chave para este curso. A capacidade foi tirada só dos textos da planilha, com uma regra mais rígida: mais questões ficam de fora e algumas capacidades podem sair erradas."
     },
     "motivos": {
-      "imagem": "Tem imagem (fica para a V2)",
+      "imagem": "Imagem que não deu para recortar do PDF",
+      "imagemAlternativas": "Alternativas em imagem (o quiz mostra alternativas só em texto)",
       "alternativas": "Alternativas faltando",
       "gabarito": "Gabarito não encontrado",
       "capacidade": "Capacidade incerta",

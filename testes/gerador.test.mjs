@@ -30,7 +30,7 @@ const QUESTOES = [
     alts: [['Uma condicional que verifica a variável noChao antes do pulo.'], ['Uma textura nova para o personagem.'], ['Um laço que repete o pulo para sempre.'], ['Uma trilha sonora mais rápida.'], ['Um menu de pausa.']] },
   { cod: '10002', ctx: ['O menu do jogo tem botões pequenos e os jogadores erram o toque com frequência.'],
     cmd: ['Qual princípio de UI e UX resolve o problema?'], alts: [['Aumentar a área de toque dos botões.'], ['Trocar a música.'], ['Usar texto menor.'], ['Esconder o menu.']] },
-  { cod: '10003', ctx: ['Considere o gráfico abaixo.'], img: true, cmd: ['Qual opção representa o gráfico?'], alts: [['Um'], ['Dois'], ['Três'], ['Quatro']] },
+  { cod: '10003', ctx: ['Considere o gráfico abaixo.'], img: true, legenda: '(Do autor)', cmd: ['Qual opção representa o gráfico?'], alts: [['Um'], ['Dois'], ['Três'], ['Quatro']] },
   { cod: '10004', ctx: ['Uma questão que ficou sem resposta no gabarito, sobre a variável e a função do jogo.'], cmd: ['Qual estrutura?'], alts: [['Variável'], ['Função'], ['Evento'], ['Laço']] },
   { cod: '10005', ctx: ['O programador precisa somar os pontos do jogador a cada moeda coletada.', 'O código usa a variável pontos:'], cmd: ['Qual trecho de código soma corretamente?'],
     alts: [['pontos = 0', 'pontos = pontos + 1'], ['pontos = pontos - 1'], ['imprimir pontos'], ['pontos = "moeda"'], ['moeda = pontos']] },
@@ -53,7 +53,7 @@ async function pdfFicticio({ comGabarito = true } = {}) {
   for (const q of QUESTOES) {
     linha(`SAEP_${q.cod}.`, { salto: 30 });
     q.ctx.forEach(l => linha(l));
-    if (q.img) { if (y < 330) novaPagina(); pg.drawImage(figura, { x: 120, y: y - 200, width: 300, height: 200 }); y -= 220; }
+    if (q.img) { if (y < 330) novaPagina(); pg.drawImage(figura, { x: 120, y: y - 200, width: 300, height: 200 }); y -= 220; if (q.legenda) linha(q.legenda); }
     y -= 30; q.cmd.forEach(l => linha(l));
     y -= 8; linha('Alternativas', { fonte: fb, tam: 9, salto: 23 });
     q.alts.forEach((a, i) => { linha(`${'ABCDE'[i]}. ( )`, { x: 108, tam: 9, salto: 30 }); a.forEach(l => linha(l, { x: 108 })); y -= 8; });
@@ -81,7 +81,7 @@ const MATRIZ = {
     X1: { texto: 'Programação (fictícia)', conhecimentos: [1], palavras: ['programacao'] },
     X2: { texto: 'Interface (fictícia)', conhecimentos: [2], palavras: [] },
   },
-  conhecimentos: { 1: { texto: 'Lógica', palavras: ['variavel*|2', 'condicional|2', 'codigo*', 'laco'] }, 2: { texto: 'UI e UX', palavras: ['ui|2', 'ux|2', 'botoes', 'toque', 'menu'] } },
+  conhecimentos: { 1: { texto: 'Lógica', palavras: ['variavel*|2', 'condicional|2', 'codigo*', 'laco'] }, 2: { texto: 'UI e UX', palavras: ['ui|2', 'ux|2', 'botoes', 'toque', 'menu', 'grafico|2'] } },
 };
 const CURSOS = ['Técnico em Programação de Jogos Digitais', 'Técnico em Mecânica'];
 
@@ -99,6 +99,11 @@ test('gerador: lê o PDF fictício no layout do SISBIA', async () => {
   assert.equal(q1.comando, 'Qual estrutura de programação deve ser usada?');
   assert.equal(r.questoes[2].imagem, true, 'questão com imagem marcada');
   assert.equal(r.questoes.filter(q => q.imagem).length, 1, 'logos repetidos não contam como imagem');
+  assert.equal(r.questoes[2].imagens.length, 1, 'uma imagem no enunciado');
+  assert.equal(r.questoes[2].imagemNasAlternativas, false);
+  assert.equal(r.questoes[2].contexto, 'Considere o gráfico abaixo.');
+  assert.equal(r.questoes[2].aposImagem, '(Do autor)', 'legenda fica depois da imagem');
+  assert.equal(r.questoes[2].comando, 'Qual opção representa o gráfico?');
   assert.equal(r.questoes[4].alternativas.A, 'pontos = 0\npontos = pontos + 1', 'código mantém a quebra de linha');
   assert.ok(r.correcoes.logos > 0 && r.correcoes.rodapes > 0);
   assert.ok(!r.questoes.some(q => /Pagina/.test(q.contexto + q.comando)), 'rodapé apagado');
@@ -176,7 +181,7 @@ test('quiz: relatório de fim de partida lista as questões omitidas pelo gerado
   const pags = await extrairPaginas(pdfjs, bytes);
   const texto = pags.flatMap(pg => pg.linhas.map(l => l.texto)).join('\n');
   assert.match(texto, /Questões omitidas do banco/);
-  assert.match(texto, /SAEP_10003/); assert.match(texto, /tem imagem/);
+  assert.match(texto, /SAEP_10003/); assert.match(texto, /recortar/);
   assert.match(texto, /SAEP_10004/); assert.match(texto, /gabarito não encontrado/);
 });
 
@@ -210,4 +215,30 @@ test('gerador: matriz tirada de uma planilha (fictícia) + palavras-chave do ger
   assert.equal(classificar(q, m).capacidade, 'C1');
   assert.equal(m.capacidades.C2.texto, 'Desenhar telas inventadas.');
   assert.equal(arquivoDePalavras('Técnico em Programação de Jogos Digitais'), 'tecnico-em-programacao-de-jogos-digitais');
+});
+
+test('gerador V2: questão com imagem recortada entra no banco; alternativa em imagem fica de fora', async () => {
+  const leitura = lerSisbia(await extrairPaginas(pdfjs, await pdfFicticio()));
+  const q3 = leitura.questoes[2];
+  // Sem canvas no Node: simula o recorte que o navegador faz.
+  q3.imagens = [{ dados: 'data:image/jpeg;base64,AAAA', w: 300, h: 200 }];
+  const q2 = leitura.questoes[1];
+  q2.imagem = true; q2.imagemNasAlternativas = true;
+  const r = montarBanco(leitura, lerMatriz(MATRIZ), { arquivo: 'prova-teste.pdf', cursosConhecidos: CURSOS });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.banco.omitidas, [{ id: 'SAEP_10002', motivo: 'imagemAlternativas' }, { id: 'SAEP_10004', motivo: 'gabarito' }]);
+  const nova = r.banco.questoes.find(q => q.id === 'SAEP_10003');
+  assert.ok(nova, 'questão com imagem entrou');
+  assert.equal(nova.imagem, 'data:image/jpeg;base64,AAAA');
+  assert.equal(nova.apos_imagem, '(Do autor)');
+  assert.equal(r.resumo.comImagem, 1);
+  const b = lerBanco(JSON.stringify(r.banco));
+  const lida = b.questoes.find(q => q.id === 'SAEP_10003');
+  assert.equal(lida.apos_imagem, '(Do autor)');
+  // Banco sem imagem: o texto "depois da imagem" vai para o fim do contexto.
+  const semImg = JSON.parse(JSON.stringify(r.banco));
+  const s3 = semImg.questoes.find(q => q.id === 'SAEP_10003'); delete s3.imagem;
+  const l2 = lerBanco(JSON.stringify(semImg)).questoes.find(q => q.id === 'SAEP_10003');
+  assert.equal(l2.contexto, 'Considere o gráfico abaixo.\n(Do autor)');
+  assert.equal(l2.apos_imagem, '');
 });

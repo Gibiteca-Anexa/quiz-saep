@@ -23,6 +23,7 @@ export function lerBanco(conteudo) {
   const ids = new Set();
   d.questoes.forEach((q, i) => {
     const n = i + 1;
+    if (q && q.rascunho === true) return; // Criar perguntas: pergunta incompleta fica no arquivo, mas não entra no quiz
     const id = texto(q.id) || texto(q.codigo) || `Q${String(n).padStart(3, '0')}`;
     const alt = q.alternativas || {};
     const alternativas = {};
@@ -54,6 +55,7 @@ export function lerBanco(conteudo) {
     matriz: texto(info.matriz),
     versao: info.versao ?? null,
     uso_pessoal: !!info.uso_pessoal,
+    autoria: texto(info.autoria),
     omitidas,
     pontos_por_nivel: d.pontos_por_nivel || null,
     capacidades: normalizarCapacidades(d.capacidades),

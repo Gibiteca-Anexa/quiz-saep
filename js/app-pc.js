@@ -22,6 +22,7 @@ import { carregarFontes, sortearFontes } from './fontes.js';
 import { calcularInsignias, insigniasDe, novasInsignias, TEMPORARIAS } from './insignias.js';
 import { escolhasHistoricas, temEscolhas, fracao } from './escolhas.js';
 import * as Gerador from './gerador/gerar.js';
+import { abrirCriar, ligarCriar } from './criar.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1086,6 +1087,21 @@ function ligar() {
   // Barra de passos: volta para qualquer passo já alcançado.
   $('passos').addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b && !b.disabled) irPasso(+b.dataset.ir); });
 
+  // Página inicial: "Importar do SISBIA" abre a preparação; "Criar perguntas" abre o editor de perguntas próprias.
+  $('p-sisbia').addEventListener('click', () => { mostrarTela('preparar'); irPasso(S.banco ? S.passo : 1); });
+  $('p-criar').addEventListener('click', () => {
+    mostrarTela('criar');
+    abrirCriar({
+      cursos: [...new Set([...(S.cursosTodos || []), ...S.escolas.colegios.flatMap(c => c.cursos)])].sort((a, b) => a.localeCompare(b, 'pt-BR')),
+      rioVerde: [...new Set(S.escolas.colegios.flatMap(c => c.cursos))].sort((a, b) => a.localeCompare(b, 'pt-BR')),
+      toast,
+      // "Jogar com estas perguntas": abre o banco no quiz e segue para a Turma (passo 2).
+      aoJogar: json => { S.bancoSemPalavras = false; mostrarTela('preparar'); abrirBancoDeTexto(json); },
+    });
+  });
+  ligarCriar();
+  for (const b of document.querySelectorAll('.b-inicio')) b.addEventListener('click', () => mostrarTela('inicio'));
+
   // Passo 1: banco
   $('f-pdf').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; abrirPdfDoSisbia(f); });
   $('f-matriz').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; abrirMatrizDoCurso(f); });
@@ -1226,8 +1242,8 @@ async function iniciar() {
   S.turmaModo = S.turmas.turmas.length ? 'salva' : 'nova';
   $('t-nome').value = t('turma.nomePadrao', { n: S.turmas.turmas.length + 1 });
   ligar();
-  mostrarTela('preparar');
   irPasso(1);
+  mostrarTela('inicio'); // página inicial com as duas portas (aprovada 18/12)
   iniciarConexao();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }

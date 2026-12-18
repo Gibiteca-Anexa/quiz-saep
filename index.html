@@ -16,10 +16,58 @@
 <!-- ============ PREPARAR (V2): fundo grande + uma janela por passo, na ordem aprovada em 17/12 ============
      1 banco · 2 turma · 3 já jogou? (relatórios) · 4 resumo da turma · 5 configuração · 6 entrega das placas
      Depois: pop-up do celular (QR code) e Começar partida. -->
+<!-- Página inicial (aprovada 18/12): duas portas. "Utilize as perguntas de uma avaliação do Sisbia" abre a preparação
+     (passo 1 = Importar do SISBIA); "Crie as suas próprias perguntas" abre o Criar perguntas. -->
+<section class="tela" id="tela-inicio" hidden>
+  <header class="prep-topo">
+    <div class="marca"><h1 data-t="app.nome"></h1><p class="sub" data-t="app.slogan"></p></div>
+  </header>
+  <div class="portas">
+    <button class="porta" id="p-sisbia">
+      <!-- Silhueta: folha de prova com linhas e selo de check -->
+      <svg viewBox="0 0 200 200" fill="none" aria-hidden="true">
+        <path d="M48 18h76l36 36v118a10 10 0 0 1-10 10H48a10 10 0 0 1-10-10V28a10 10 0 0 1 10-10z" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M124 18v36h36" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M60 72h52M60 94h80M60 116h80M60 138h44" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="146" cy="150" r="30" fill="currentColor"/>
+        <path d="M132 150l10 10 18-20" stroke="var(--cor-fundo)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="rotulo" data-t="inicio.sisbia"></span>
+      <span class="nome" data-t="inicio.sisbiaNome"></span>
+    </button>
+    <button class="porta" id="p-criar">
+      <!-- Silhueta: balão de fala com "?" e lápis escrevendo -->
+      <svg viewBox="0 0 200 200" fill="none" aria-hidden="true">
+        <path d="M30 34h120a12 12 0 0 1 12 12v68a12 12 0 0 1-12 12H84l-30 26v-26H30a12 12 0 0 1-12-12V46a12 12 0 0 1 12-12z" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M74 66a16 16 0 1 1 22 15c-4 2-6 5-6 9v4" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="90" cy="110" r="5" fill="currentColor"/>
+        <g transform="rotate(40 150 140)">
+          <rect x="138" y="84" width="24" height="76" rx="3" fill="currentColor"/>
+          <path d="M138 160l12 22 12-22z" fill="currentColor"/>
+          <path d="M146 176l4 6 4-6z" fill="var(--cor-fundo)"/>
+          <rect x="138" y="94" width="24" height="6" fill="var(--cor-fundo)" opacity=".6"/>
+        </g>
+      </svg>
+      <span class="rotulo" data-t="inicio.criar"></span>
+      <span class="nome" data-t="inicio.criarNome"></span>
+    </button>
+  </div>
+</section>
+
+<!-- Criar perguntas: Seu banco → Suas perguntas (editor com prévia) → Salvar e jogar. Código em js/criar.js. -->
+<section class="tela" id="tela-criar" hidden>
+  <header class="prep-topo">
+    <div class="marca"><h1 data-t="inicio.criarNome"></h1><p class="sub" id="c-sub"></p></div>
+    <button class="btn fino b-inicio" data-t="inicio.voltar"></button>
+  </header>
+  <nav class="passos" id="c-passos" data-t-aria="criar.passosAria"></nav>
+  <div class="janela" id="c-janela" aria-live="polite"></div>
+</section>
+
 <section class="tela" id="tela-preparar" hidden>
   <header class="prep-topo nao-imprimir">
     <div class="marca"><h1 data-t="app.nome"></h1><p class="sub" data-t="app.slogan"></p></div>
-    <button class="btn-icone celulares" id="b-celular-prep" data-t-title="jogo.celularesTitulo"></button>
+    <div class="topo-direita"><button class="btn fino b-inicio" data-t="inicio.voltar"></button><button class="btn-icone celulares" id="b-celular-prep" data-t-title="jogo.celularesTitulo"></button></div>
   </header>
 
   <nav class="passos nao-imprimir" id="passos" data-t-aria="preparar.passosAria"></nav>

@@ -215,7 +215,7 @@ body.pc[data-tela="jogo"] { overflow: hidden; }
 .alternativas li[data-letra="B"] .letra { background: var(--cor-letra-B); }
 .alternativas li[data-letra="C"] .letra { background: var(--cor-letra-C); }
 .alternativas li[data-letra="D"] .letra { background: var(--cor-letra-D); color: var(--cor-texto-letra-D); }
-.alternativas .texto { padding-top: .15em; }
+.alternativas .texto { padding-top: .15em; flex: 1 1 0; min-width: 0; }
 .alternativas li.certa { border-color: var(--destaque-certa); background: color-mix(in srgb, var(--destaque-certa) 14%, transparent); }
 .alternativas li.esmaecida { opacity: .4; }
 /* M3: hover com borda sutil que brilha (referência: cartas em jogos de cartas digitais) */
@@ -522,3 +522,65 @@ body.celular { min-height: 100vh; }
 .curso-filtro { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--janela-linha); border-radius: var(--raio-pequeno); background: #fff; color: var(--janela-texto); }
 .curso-vazio { margin: 4px; font-size: 14px; color: var(--janela-texto-suave); }
 @media (prefers-reduced-motion: reduce) { .curso-mais svg { transition: none; } }
+
+/* ===== Página inicial e Criar perguntas (aprovados 18/12; protótipo da conversa de planejamento) ===== */
+#tela-inicio, #tela-criar { background: var(--prep-fundo); display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.topo-direita { display: flex; gap: 8px; align-items: center; }
+.b-inicio { color: var(--cor-texto-suave); }
+.portas { width: min(1100px, 100%); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: clamp(16px, 3vw, 36px); margin-top: clamp(8px, 4vh, 48px); }
+.porta { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: clamp(300px, 52vh, 480px); padding: 28px 24px;
+  border-radius: calc(var(--raio) + 8px); border: 2px solid var(--cor-linha); background: color-mix(in srgb, var(--cor-superficie) 80%, transparent);
+  color: var(--cor-texto); font: inherit; cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.porta:hover, .porta:focus-visible { transform: translateY(-4px); border-color: var(--cor-primaria); box-shadow: 0 0 0 2px var(--cor-primaria), 0 18px 50px rgba(0,0,0,.5); outline: none; }
+.porta svg { width: clamp(150px, 22vw, 230px); height: auto; color: var(--cor-primaria); }
+.porta .rotulo { font-family: var(--fonte-titulo); font-size: clamp(22px, 2.3vw, 30px); font-weight: 700; line-height: 1.2; max-width: 16em; text-align: center; }
+.porta .nome { font-size: 15px; color: var(--cor-texto-suave); }
+@media (prefers-reduced-motion: reduce) { .porta { transition: none; } .porta:hover { transform: none; } }
+
+#tela-criar .lista-q { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+#tela-criar .lista-q li { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 4px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--janela-linha); border-radius: var(--raio-pequeno); background: #fffdf8; }
+#tela-criar .lista-q .cod { font-family: var(--fonte-numeros); font-weight: 700; font-size: 14px; }
+#tela-criar .lista-q .cmd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tela-criar .lista-q .meta { grid-column: 2 / 3; font-size: 13px; color: var(--janela-texto-suave); }
+#tela-criar .lista-q .acoes { grid-row: 1 / 3; grid-column: 3; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+#tela-criar .lista-q .acoes .btn { min-height: 36px; padding: 4px 10px; font-size: 14px; }
+#tela-criar .estado { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+#tela-criar .estado.ok { background: #d8efe0; color: #1f6b43; }
+#tela-criar .estado.falta { background: #f8e3c6; color: #8a4a10; }
+#tela-criar .vazio { padding: 18px; text-align: center; color: var(--janela-texto-suave); border: 1px dashed var(--janela-linha); border-radius: var(--raio-pequeno); }
+#tela-criar .linha-botoes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+#tela-criar .campo { color: var(--janela-texto); font-weight: 600; font-size: 14px; }
+#tela-criar .campo .dica { font-weight: 400; color: var(--janela-texto-suave); font-size: 13px; }
+#tela-criar .campo input[type=text], #tela-criar .campo textarea, #tela-criar .campo select { background: #fffdf8; color: var(--janela-texto); border-color: var(--janela-linha); font-weight: 400; }
+#tela-criar .marca-linha { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-weight: 400; }
+#tela-criar .marca-linha input { width: 7em; text-transform: uppercase; font-family: var(--fonte-numeros); font-weight: 700; }
+#tela-criar .codigo-exemplo { font-family: var(--fonte-numeros); font-weight: 700; }
+#tela-criar .escolha { display: grid; gap: 10px; }
+#tela-criar .escolha .btn { justify-content: flex-start; text-align: left; padding: 12px 16px; }
+#tela-criar .caixa { border: 1px solid var(--janela-linha); border-radius: var(--raio-pequeno); padding: 12px 14px; background: #fbf8f1; display: grid; gap: 8px; justify-items: start; }
+#tela-criar .caixa h3 { margin: 0; font-size: 16px; }
+#tela-criar .caixa .explica { margin: 0; }
+#tela-criar .editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 22px; align-items: start; }
+@media (max-width: 900px) { #tela-criar .editor { grid-template-columns: minmax(0,1fr); } }
+#tela-criar .alts-form { display: grid; gap: 8px; }
+#tela-criar .alt-form { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 8px; align-items: center; }
+#tela-criar .alt-form input[type=text] { font: 16px var(--fonte-texto); padding: 8px 10px; border: 1px solid var(--janela-linha); border-radius: var(--raio-pequeno); background: #fffdf8; color: var(--janela-texto); width: 100%; min-height: 42px; }
+#tela-criar .marcar { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 3px solid transparent; font-weight: 800; color: #fff; cursor: pointer; font-family: var(--fonte-numeros); font-size: 18px; position: relative; }
+#tela-criar .marcar input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; min-height: 0; }
+#tela-criar .marcar.A { background: var(--cor-letra-A); } #tela-criar .marcar.B { background: var(--cor-letra-B); } #tela-criar .marcar.C { background: var(--cor-letra-C); } #tela-criar .marcar.D { background: var(--cor-letra-D); color: var(--cor-texto-letra-D); }
+#tela-criar .marcar:has(input:checked) { border-color: #1d1a26; box-shadow: 0 0 0 3px var(--cor-primaria); }
+#tela-criar .marcar:has(input:focus-visible) { outline: 3px solid var(--cor-primaria); outline-offset: 2px; }
+#tela-criar .alt-form.correta input[type=text] { border: 2px solid var(--cor-certo); background: #effaf3; }
+#tela-criar .previa-rotulo { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--janela-texto-suave); }
+#tela-criar .previa .quadro { --tam-alternativa: 17px; color: var(--cor-texto); font-size: 16px; }
+#tela-criar .previa .q-contexto { margin: 0 0 .6em; font-size: 15px; line-height: 1.4; color: var(--cor-texto-suave); white-space: pre-line; }
+#tela-criar .previa .q-comando { margin: 0 0 .8em; font-weight: 700; font-size: 19px; white-space: pre-line; }
+#tela-criar .previa .q-imagem { max-width: 100%; max-height: 200px; display: block; margin: 0 auto .7em; border-radius: 6px; }
+#tela-criar .previa .vazio-txt { opacity: .45; font-style: italic; }
+#tela-criar .cap-detectada .det { font-size: 14px; font-weight: 400; color: var(--janela-texto-suave); }
+#tela-criar .erros { margin: 0; padding-left: 1.2em; color: #a4511a; font-size: 15px; }
+#tela-criar .erros:empty { display: none; }
+#tela-criar .img-linha { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-weight: 400; }
+#tela-criar .resumo-num { display: flex; gap: 12px; flex-wrap: wrap; }
+#tela-criar .resumo-num div { flex: 1 1 140px; padding: 10px 14px; border-radius: var(--raio-pequeno); background: #fbf8f1; border: 1px solid var(--janela-linha); color: var(--janela-texto); }
+#tela-criar .resumo-num b { display: block; font-size: 30px; font-family: var(--fonte-numeros); }

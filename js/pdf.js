@@ -54,6 +54,35 @@ class Escritor {
     }
     this.y -= depois;
   }
+  // ✓ ou ✗ desenhados com linhas (a fonte padrão do PDF não tem esses símbolos).
+  marca(tipo, x, yBase, tam) {
+    const s = tam * 0.72, c = tipo === 'certo' ? this.cores.certo : this.cores.errado, th = Math.max(0.9, tam / 8);
+    if (tipo === 'certo') {
+      this.pag.drawLine({ start: { x, y: yBase + s * 0.45 }, end: { x: x + s * 0.35, y: yBase + s * 0.05 }, thickness: th, color: c });
+      this.pag.drawLine({ start: { x: x + s * 0.35, y: yBase + s * 0.05 }, end: { x: x + s, y: yBase + s * 0.95 }, thickness: th, color: c });
+    } else {
+      this.pag.drawLine({ start: { x: x + s * 0.1, y: yBase + s * 0.1 }, end: { x: x + s * 0.9, y: yBase + s * 0.9 }, thickness: th, color: c });
+      this.pag.drawLine({ start: { x: x + s * 0.1, y: yBase + s * 0.9 }, end: { x: x + s * 0.9, y: yBase + s * 0.1 }, thickness: th, color: c });
+    }
+    return s + tam * 0.35;
+  }
+  // Linha de texto com marca opcional e um trecho inicial em negrito, quebrando com recuo.
+  linhaMarcada(marca, inicio, resto, { tam = 9, recuo = 0, depois = 2 } = {}) {
+    const larg = A4[0] - 2 * M - recuo, wm = marca ? tam * 1.1 : 0;
+    const ini = this.limpar(inicio), wi = this.negrito.widthOfTextAtSize(ini + ' ', tam);
+    const linhas = this.quebrar(resto, larg - wm - wi, tam);
+    linhas.forEach((l, k) => {
+      this.espaco(tam * 1.3);
+      const yb = this.y - tam, x0 = M + recuo;
+      if (k === 0) {
+        if (marca) this.marca(marca, x0, yb, tam);
+        this.pag.drawText(ini, { x: x0 + wm, y: yb, size: tam, font: this.negrito, color: this.cores.texto });
+      }
+      this.pag.drawText(l, { x: x0 + wm + wi, y: yb, size: tam, font: this.fonte, color: this.cores.texto });
+      this.y -= tam * 1.3;
+    });
+    this.y -= depois;
+  }
   titulo(s) { this.espaco(60); this.y -= 8; this.texto(s, { tam: 15, negrito: true, cor: this.cores.titulo, depois: 2 });
     this.pag.drawLine({ start: { x: M, y: this.y }, end: { x: A4[0] - M, y: this.y }, thickness: 1, color: this.cores.linha }); this.y -= 8; }
   // colunas: [{titulo, larg (fração), alinhar}] ; linhas: arrays de textos
@@ -61,17 +90,21 @@ class Escritor {
     const L = A4[0] - 2 * M, ws = colunas.map(c => c.larg * L), pad = 3;
     const desenharLinha = (cel, cab) => {
       const f = cab ? this.negrito : this.fonte;
-      const partes = cel.map((t, i) => this.quebrar(t, ws[i] - 2 * pad, tam, f));
+      const marcas = cel.map(v => v && typeof v === 'object' ? v.marca : null);
+      const wm = tam * 1.1;
+      const partes = cel.map((v, i) => this.quebrar(v && typeof v === 'object' ? v.texto : v, ws[i] - 2 * pad - (marcas[i] ? wm : 0), tam, f));
       const h = Math.max(...partes.map(p => p.length)) * tam * 1.25 + 2 * pad;
       if (this.y - h < M) { this.novaPagina(); if (!cab) desenharLinha(colunas.map(c => c.titulo), true); }
       if (cab) this.pag.drawRectangle({ x: M, y: this.y - h, width: L, height: h, color: this.cores.fundoCab });
       let x = M;
       partes.forEach((ls, i) => {
         ls.forEach((l, k) => {
-          const w = f.widthOfTextAtSize(l, tam);
+          const w = f.widthOfTextAtSize(l, tam) + (marcas[i] && k === 0 ? wm : 0);
           const al = colunas[i].alinhar;
           const tx = al === 'dir' ? x + ws[i] - pad - w : al === 'centro' ? x + (ws[i] - w) / 2 : x + pad;
-          this.pag.drawText(l, { x: tx, y: this.y - pad - tam - k * tam * 1.25 + 1.5, size: tam, font: f, color: this.cores.texto });
+          const yb = this.y - pad - tam - k * tam * 1.25 + 1.5;
+          if (marcas[i] && k === 0) { this.marca(marcas[i], tx, yb, tam); this.pag.drawText(l, { x: tx + wm, y: yb, size: tam, font: f, color: this.cores.texto }); }
+          else this.pag.drawText(l, { x: tx, y: yb, size: tam, font: f, color: this.cores.texto });
         });
         x += ws[i];
       });
@@ -79,7 +112,7 @@ class Escritor {
       this.pag.drawLine({ start: { x: M, y: this.y }, end: { x: M + L, y: this.y }, thickness: 0.4, color: this.cores.linha });
     };
     desenharLinha(colunas.map(c => c.titulo), true);
-    for (const l of linhas) desenharLinha(l.map(v => v == null ? '' : String(v)), false);
+    for (const l of linhas) desenharLinha(l.map(v => v == null ? '' : typeof v === 'object' ? v : String(v)), false);
     this.y -= 10;
   }
 }
@@ -95,7 +128,8 @@ export async function gerarPDF({ partida, rel, historico, t, turmaNome, escola =
   doc.setProducer(t('app.nome'));
   const fonte = await doc.embedFont(StandardFonts.Helvetica);
   const negrito = await doc.embedFont(StandardFonts.HelveticaBold);
-  const C = { texto: cor(cores.texto || '#1d1d24'), titulo: cor(cores.titulo || '#3b2a6b'), linha: cor(cores.linha || '#b9b4c9'), fundoCab: cor(cores.fundoCab || '#ece8f6') };
+  const C = { texto: cor(cores.texto || '#1d1d24'), titulo: cor(cores.titulo || '#3b2a6b'), linha: cor(cores.linha || '#b9b4c9'), fundoCab: cor(cores.fundoCab || '#ece8f6'),
+    certo: cor(cores.certo || '#1f8a4c'), errado: cor(cores.errado || '#c0392b') };
   const w = new Escritor(doc, fonte, negrito, C);
   const comNomes = rel.alunos.some(a => a.nome);
   const quem = a => comNomes ? `${a.placa}. ${a.nome || '—'}` : String(a.placa);
@@ -131,7 +165,7 @@ export async function gerarPDF({ partida, rel, historico, t, turmaNome, escola =
     w.texto(t('relatorio.r1.pontosPorQuestao', { de: qs[0].n, ate: qs[qs.length - 1].n }), { tam: 9, negrito: true });
     const lq = 0.72 / qs.length;
     w.tabela([{ titulo: comNomes ? t('relatorio.col.placaNome') : t('relatorio.col.placa'), larg: 0.28 }, ...qs.map(q => ({ titulo: 'Q' + q.n, larg: lq, alinhar: 'centro' }))],
-      rel.alunos.map(a => [quem(a), ...qs.map(q => { const p = a.pontos[rel.questoes.indexOf(q)]; return p.letra == null ? '—' : `${p.letra}${p.duvida ? '?' : ''} ${p.delta > 0 ? '+' : ''}${p.delta}`; })]), { tam: 7.5 });
+      rel.alunos.map(a => [quem(a), ...qs.map(q => { const p = a.pontos[rel.questoes.indexOf(q)]; return p.letra == null ? '—' : { marca: p.correta ? 'certo' : 'errado', texto: `${p.letra}${p.duvida ? '?' : ''} ${p.delta > 0 ? '+' : ''}${p.delta}` }; })]), { tam: 7.5 });
   }
   w.texto(t('relatorio.r1.legenda'), { tam: 8, cor: C.linha });
 
@@ -144,8 +178,27 @@ export async function gerarPDF({ partida, rel, historico, t, turmaNome, escola =
     rel.questoes.map(q => [q.n, q.id, pct(q.taxa), ...['A', 'B', 'C', 'D'].map(L => { const c = q.contagem.find(x => x.letra === L); return c ? (L === q.gabarito ? `*${c.total}*` : c.total) : '—'; }),
       q.erradaMaisEscolhida || '—', q.nivelNestaPartida ? nivelTxt(q.nivelNestaPartida) : '—', num(q.P), minSeg(q.duracao_s)]));
   w.texto(t('relatorio.r2.legenda'), { tam: 8, cor: C.linha });
-  for (const q of rel.questoes) w.texto(`Q${q.n} (${q.id}): ${q.comando}`, { tam: 8, depois: 1 });
-  w.y -= 6;
+
+  // I4 (18/12): cada questão por escrito, com as alternativas e quem escolheu cada uma (nomes agrupados).
+  w.titulo(t('relatorio.questoes.titulo'));
+  w.texto(t('relatorio.questoes.legenda'), { tam: 8, cor: C.linha, depois: 6 });
+  const quemCurto = x => (comNomes ? (x.nome || String(x.placa)) : String(x.placa)) + (x.duvida ? '?' : '');
+  for (const q of rel.questoes) {
+    w.espaco(70);
+    const cab = [`Q${q.n}`, q.id, q.capacidade, t('relatorio.questoes.pontos', { n: num(q.P) }), t('relatorio.questoes.acerto', { p: pct(q.taxa) })].filter(Boolean).join(' · ');
+    w.texto(cab, { tam: 9.5, negrito: true, cor: C.titulo, depois: 2 });
+    if (q.contexto) w.texto(q.contexto, { tam: 8, depois: 2 });
+    w.texto(q.comando, { tam: 8, depois: 3 });
+    for (const a of q.alternativas) {
+      const nomes = a.quem.map(quemCurto).join(', ');
+      w.linhaMarcada(a.certa ? 'certo' : null, `${a.letra})`, `${a.texto} — ${a.total}${nomes ? ': ' + nomes : ''}`, { tam: 8.5, recuo: 6, depois: 1 });
+    }
+    if (q.semResposta.length) {
+      const sr = q.semResposta.map(pl => { const al = rel.alunos.find(x => x.placa === pl); return comNomes ? (al && al.nome) || String(pl) : String(pl); }).join(', ');
+      w.texto(t('relatorio.questoes.semResposta', { lista: sr }), { tam: 8, cor: C.linha, recuo: 6, depois: 1 });
+    }
+    w.y -= 8;
+  }
 
   // R3
   w.titulo(t('relatorio.r3.titulo'));

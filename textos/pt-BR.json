@@ -265,11 +265,18 @@
     "r1": {
       "titulo": "R1. Por estudante",
       "pontosPorQuestao": "Pontos em cada questão (Q{de} a Q{ate})",
-      "legenda": "Letra = resposta mostrada; \"?\" = face dúvida; \"—\" = placa não lida."
+      "legenda": "Marca verde = acertou; marca vermelha = errou; letra = resposta mostrada; \"?\" = face dúvida; \"—\" = placa não lida."
     },
     "r2": {
       "titulo": "R2. Por questão",
-      "legenda": "A, B, C, D = quantos escolheram cada letra (na ordem embaralhada do jogo); *n* = resposta certa. Comandos das questões:"
+      "legenda": "A, B, C, D = quantos escolheram cada letra (na ordem embaralhada do jogo); *n* = resposta certa. O texto de cada questão está na parte seguinte."
+    },
+    "questoes": {
+      "titulo": "Questões e escolhas",
+      "legenda": "Embaixo de cada alternativa: quantos escolheram e quem. Nome com \"?\" = respondeu com dúvida; sem \"?\" = com certeza. A alternativa certa tem a marca verde. As questões do SISBIA são de uso pessoal: não publique este relatório.",
+      "pontos": "{n} pts",
+      "acerto": "{p} de acerto",
+      "semResposta": "Sem resposta: {lista}"
     },
     "r3": {
       "titulo": "R3. Certeza x acerto",

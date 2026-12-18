@@ -51,6 +51,20 @@
   --cor-prorrogacao: #c0504a;
   --altura-prazo: 22px;
   --pulso-prorrogacao: 1.6s;   /* 1 piscada a cada 1,6 s: bem abaixo de 3 por segundo */
+  /* Barra em pavio (V2-4, decidido 17/12 e 18/12): fina; mais vermelha na prorrogação */
+  --pavio-questao: rgba(222, 208, 182, .65);
+  --pavio-prorrogacao: rgb(236, 72, 64);
+  --pavio-queimado: rgba(40, 30, 30, .7);
+  --altura-pavio: 30px;        /* altura da área do pavio (a linha tem 3,5 px; o resto é espaço para as faíscas) */
+
+  /* Hover nas alternativas (M3): borda sutil que brilha */
+  --hover-alternativa: rgba(217, 180, 74, .55);
+
+  /* Celular no escaneamento (V2-9, aprovado 17/12): cor do resultado sobre cada placa */
+  --cel-certa-certeza: #3a7bd5;   /* azul */
+  --cel-certa-duvida: #3fb67a;    /* verde */
+  --cel-errada-duvida: #f2c230;   /* amarelo */
+  --cel-errada-certeza: #e0605a;  /* vermelho */
 
   /* Selo de pontos e Apresentação: cor base; a intensidade cresce com o nível (1 a 5) */
   --cor-selo: #d9b44a;

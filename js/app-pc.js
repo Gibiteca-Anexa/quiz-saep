@@ -1,12 +1,17 @@
 // Tela do computador do professor (projeção + controles).
-// V1 (17/12): preparação guiada em 5 passos, estado Apresentação, barra de prazo e prorrogação,
-// escaneamento sem tempo, botões sincronizados com o celular, nomes por padrão e pódio no fim.
+// V1 (17/12): estado Apresentação, barra de prazo e prorrogação, escaneamento sem tempo,
+// botões sincronizados com o celular, nomes por padrão e pódio no fim.
+// V2 (18/12): preparação em 6 passos (banco, turma, já jogou?, resumo da turma, configuração, placas),
+// pop-up do celular, engrenagem na partida com a mesma configuração, pausar, +2 min, barra em pavio,
+// celular com nomes e cores durante o escaneamento.
 import { carregarTextos, t, aplicarTextos } from './textos.js';
 import { lerBanco, embaralhar } from './banco.js';
 import { somarHistorico, pontosDaQuestao } from './pontuacao.js';
 import { Partida } from './partida.js';
 import * as Turma from './turma.js';
 import { calcularRelatorios, csvPorAluno } from './relatorios.js';
+import { resumirTurma } from './resumo.js';
+import { Pavio } from './pavio.js';
 import { abrirConexao, novoCodigo } from './conexao.js';
 import qrcode from '../vendor/qrcode.mjs';
 
@@ -14,17 +19,19 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduzirMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 const params = new URLSearchParams(location.search);
-const PASSOS = ['banco', 'historico', 'turma', 'placas', 'celular'];
+// Ordem dos passos proposta em 17/12 (usuário pediu "uma tela por vez" com cuidado na ordem).
+const PASSOS = ['banco', 'turma', 'historico', 'resumo', 'config', 'placas'];
+const MAIS_MS = 120000; // botão +2 min
 
 const S = {
   cfg: {}, banco: null, historico: [], turmas: Turma.carregarTurmas(),
   partida: null, nomes: new Map(), turmaNome: '', conexao: null, pares: 0,
-  tempoAuto: true, placar: true, proj: { acertou: false, pct: true, ganhos: false },
-  nomesProj: true, modoTeste: false, timer: null, rankingAntes: null, historicoGravado: false,
+  placar: true, proj: { acertou: false, pct: true, ganhos: false },
+  nomesProj: true, modoTeste: false, timer: null, rankingAntes: null, historicoGravado: false, pavio: null,
   // Preparação guiada
   passo: 1, alcancado: 1, historicoPulado: false,
   turmaModo: 'nova',          // 'salva' | 'nova' | 'semLista'
-  editando: null,             // { nomeOriginal } quando "editar nomes" de uma turma salva
+  editando: null,             // { nomeOriginal } quando "editar turma selecionada"
 };
 
 // ---------- utilidades ----------
@@ -41,7 +48,13 @@ function baixar(nome, dados, tipo) {
   const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
-function nomeArquivoSeguro(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
+// Nome de arquivo sem acentos; se passar do limite, corta na última palavra inteira ("resumido").
+function nomeArquivoSeguro(s, max = 40) {
+  const x = String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '');
+  if (x.length <= max) return x;
+  const corte = x.slice(0, max + 1), i = corte.lastIndexOf('-');
+  return (i > 0 ? corte.slice(0, i) : x.slice(0, max)).replace(/-+$/, '');
+}
 // Botão que pede um segundo clique para confirmar (sem janelas de alerta).
 function confirmarDuplo(btn, acao) {
   btn.addEventListener('click', () => {
@@ -59,6 +72,8 @@ function rotuloPlaca(placa) {
 }
 // Nível de 1 a 5 pelos pontos (200 = 1 ... 1000 = 5; "sem nível" = 500 fica no meio).
 function nivelVisual(P) { return Math.max(1, Math.min(5, Math.round(P / 200))); }
+const pct = x => x == null ? '—' : Math.round(100 * x) + '%';
+const num = x => x == null ? '—' : Math.round(x).toLocaleString('pt-BR');
 
 // ---------- contadores animados ----------
 function animarContadores(raiz) {
@@ -81,7 +96,7 @@ function animarContadores(raiz) {
 }
 
 // =====================================================================
-// PREPARAÇÃO GUIADA (sugestão 5): fundo grande + uma janela por passo
+// PREPARAÇÃO GUIADA: fundo grande + uma janela por passo
 // =====================================================================
 function irPasso(n) {
   S.passo = n; S.alcancado = Math.max(S.alcancado, n);
@@ -90,15 +105,17 @@ function irPasso(n) {
   const foco = j.querySelector(`.passo[data-passo="${n}"] .btn.pri:not([hidden])`);
   if (foco) foco.focus({ preventScroll: true });
 }
+const nPartidas = () => new Set(S.historico.map(p => p.id)).size;
 
 function resumoPasso(n) {
   const b = S.banco, tu = turmaAtual();
   switch (PASSOS[n - 1]) {
     case 'banco': return b ? t('preparar.resumos.banco', { titulo: b.titulo }) : null;
-    case 'historico': { const np = new Set(S.historico.map(p => p.id)).size; return np ? t('preparar.resumos.historico', { n: np }) : (S.historicoPulado ? t('preparar.resumos.historicoPulado') : null); }
-    case 'turma': return S.alcancado > 3 ? (tu ? t('preparar.resumos.turma', { nome: tu.nome }) : t('preparar.resumos.semLista', { n: nSemLista() })) : null;
-    case 'placas': return S.alcancado > 4 ? t('preparar.resumos.placas', { n: Turma.placasDaPartida(tu, nSemLista()).length }) : null;
-    case 'celular': return S.pares ? t('preparar.resumos.celular') : null;
+    case 'turma': return S.alcancado > 2 ? (tu ? t('preparar.resumos.turma', { nome: tu.nome }) : t('preparar.resumos.semLista', { n: nSemLista() })) : null;
+    case 'historico': { const np = nPartidas(); return np ? t('preparar.resumos.historico', { n: np }) : (S.historicoPulado ? t('preparar.resumos.historicoPulado') : null); }
+    case 'resumo': return S.alcancado > 4 ? (nPartidas() ? t('preparar.resumos.resumo') : t('preparar.resumos.resumoVazio')) : null;
+    case 'config': return S.alcancado > 5 ? t('preparar.resumos.config', { n: $('n-questoes').value }) : null;
+    case 'placas': return null;
   }
   return null;
 }
@@ -115,9 +132,11 @@ function desenharPassos() {
 
 function desenharPreparar() {
   for (const el of document.querySelectorAll('#janela .passo')) el.hidden = +el.dataset.passo !== S.passo;
+  $('janela').classList.toggle('larga', PASSOS[S.passo - 1] === 'resumo');
+  $('janela').classList.toggle('destaque', PASSOS[S.passo - 1] === 'historico');
   $('janela-passo').textContent = t('preparar.passo', { n: S.passo, total: PASSOS.length });
   desenharPassos();
-  const f = { 1: desenharPassoBanco, 2: desenharPassoHistorico, 3: desenharPassoTurma, 4: desenharPassoPlacas, 5: desenharPassoCelular }[S.passo];
+  const f = { banco: desenharPassoBanco, turma: desenharPassoTurma, historico: desenharPassoHistorico, resumo: desenharResumo, config: desenharPassoConfig, placas: desenharPassoPlacas }[PASSOS[S.passo - 1]];
   f && f();
 }
 
@@ -145,33 +164,7 @@ function ajustarNumeroQuestoes() {
   if (!n.dataset.mexeu || +n.value > b.questoes.length) n.value = Math.min(b.questoes.length, S.cfg.questoes_por_partida || 10);
 }
 
-// ---- Passo 2: histórico ----
-function desenharPassoHistorico() {
-  const b = S.banco, h = somarHistorico(S.historico);
-  const nPart = new Set(S.historico.map(p => p.id)).size;
-  let comNivel = 0;
-  if (b) for (const q of b.questoes) if (pontosDaQuestao(h.get(q.id), b.pontos_por_nivel).nivel) comNivel++;
-  $('info-historico').innerHTML = nPart ? `<p>${esc(t('preparar.historico.resumo', { partidas: nPart }))} ${b ? esc(t('preparar.historico.comNivel', { n: comNivel, total: b.questoes.length })) : ''}</p>` : '';
-  const lab = $('f-historico').closest('label');
-  lab.classList.toggle('pri', !nPart); lab.classList.toggle('grande', !nPart);
-  lab.querySelector('span').textContent = t(nPart ? 'preparar.historico.abrirMais' : 'preparar.historico.abrir');
-  const seguir = $('b-historico-seguir');
-  seguir.textContent = t(nPart ? 'preparar.continuar' : 'preparar.historico.pular');
-  seguir.classList.toggle('pri', !!nPart); seguir.classList.toggle('grande', !!nPart);
-  $('b-limpar-historico').hidden = !nPart;
-}
-async function abrirHistorico(arquivos) {
-  const { lerAnexo } = await import('./pdf.js');
-  let ok = 0, falhas = 0;
-  for (const f of arquivos) {
-    try { const partidas = await lerAnexo(new Uint8Array(await f.arrayBuffer())); S.historico.push(...partidas); ok++; }
-    catch (e) { falhas++; }
-  }
-  toast(falhas ? t('preparar.historico.falhas', { ok, falhas }) : t('preparar.historico.abertos', { ok }), 6000);
-  desenharPreparar();
-}
-
-// ---- Passo 3: turma ----
+// ---- Passo 2: turma (M1: ao escolher a turma, mostra quem está nela; M2: "editar turma selecionada") ----
 function desenharPassoTurma() {
   const salvas = S.turmas.turmas, modo = S.turmaModo;
   $('turma-salvas').hidden = modo !== 'salva';
@@ -182,6 +175,7 @@ function desenharPassoTurma() {
     if (!salvas.find(x => x.nome === S.turmas.atual)) S.turmas.atual = salvas[0] ? salvas[0].nome : null;
     $('turma-lista-salvas').innerHTML = salvas.map(x => `<label class="opcao-turma"><input type="radio" name="turma" value="${esc(x.nome)}" ${x.nome === S.turmas.atual ? 'checked' : ''}>
       <span>${esc(t('preparar.turma.opcao', { nome: x.nome, n: x.alunos.length }))}</span></label>`).join('');
+    desenharMembros();
   }
   // Links secundários: só os caminhos que fazem sentido no modo atual.
   const outra = $('b-turma-outra'), sem = $('b-turma-sem-lista'), ed = $('b-turma-editar');
@@ -189,6 +183,11 @@ function desenharPassoTurma() {
   link(outra, modo === 'salva' ? 'nova' : (salvas.length ? 'salva' : null), modo === 'salva' ? 'preparar.turma.outra' : 'preparar.turma.usarSalva');
   link(sem, modo === 'semLista' ? 'nova' : 'semLista', modo === 'semLista' ? 'preparar.turma.comListaLink' : 'preparar.turma.semListaLink');
   ed.hidden = modo !== 'salva' || !salvas.length;
+}
+function desenharMembros() {
+  const tu = S.turmas.turmas.find(x => x.nome === S.turmas.atual);
+  $('turma-membros').innerHTML = tu ? `<p class="membros-titulo">${esc(t('preparar.turma.membros', { nome: tu.nome, n: tu.alunos.length }))}</p>
+    <p class="membros-nomes">${tu.alunos.map(a => esc(a.nome)).join(' · ')}</p>` : '';
 }
 function mudarModoTurma(modo) {
   S.turmaModo = modo; $('t-aviso').textContent = '';
@@ -198,9 +197,9 @@ function mudarModoTurma(modo) {
     S.editando = { nomeOriginal: tu.nome }; S.turmaModo = 'nova';
     $('t-nome').value = tu.nome; $('t-nomes').value = tu.alunos.map(a => a.nome).join('\n');
   }
-  S.alcancado = Math.min(S.alcancado, 3);
+  S.alcancado = Math.min(S.alcancado, 2);
   desenharPreparar();
-  if (modo === 'nova') $('t-nomes').focus();
+  if (modo === 'nova' || modo === 'editar') $('t-nomes').focus();
 }
 function seguirTurma() {
   $('t-aviso').textContent = '';
@@ -225,10 +224,132 @@ function seguirTurma() {
     if (!turmaAtual()) return;
     Turma.salvarTurmas(S.turmas);
   }
-  irPasso(4);
+  irPasso(3);
 }
 
-// ---- Passo 4: entrega das placas e "Confirmar lista" (sugestão 1) ----
+// ---- Passo 3: já jogou com esta turma? ----
+function desenharPassoHistorico() {
+  const b = S.banco, h = somarHistorico(S.historico), tu = turmaAtual();
+  $('historico-titulo').textContent = tu ? t('preparar.historico.tituloTurma', { turma: tu.nome }) : t('preparar.historico.titulo');
+  const nPart = nPartidas();
+  let comNivel = 0;
+  if (b) for (const q of b.questoes) if (pontosDaQuestao(h.get(q.id), b.pontos_por_nivel).nivel) comNivel++;
+  $('info-historico').innerHTML = nPart ? `<p>${esc(t('preparar.historico.resumo', { partidas: nPart }))} ${b ? esc(t('preparar.historico.comNivel', { n: comNivel, total: b.questoes.length })) : ''}</p>` : '';
+  const lab = $('f-historico').closest('label');
+  lab.classList.toggle('pri', !nPart); lab.classList.toggle('grande', !nPart);
+  lab.querySelector('span').textContent = t(nPart ? 'preparar.historico.abrirMais' : 'preparar.historico.abrir');
+  const seguir = $('b-historico-seguir');
+  seguir.textContent = t(nPart ? 'preparar.historico.verResumo' : 'preparar.historico.pular');
+  seguir.classList.toggle('pri', !!nPart); seguir.classList.toggle('grande', !!nPart);
+  $('b-limpar-historico').hidden = !nPart;
+}
+async function abrirHistorico(arquivos) {
+  const { lerAnexo } = await import('./pdf.js');
+  let ok = 0, falhas = 0;
+  for (const f of arquivos) {
+    try { const partidas = await lerAnexo(new Uint8Array(await f.arrayBuffer())); S.historico.push(...partidas); ok++; }
+    catch (e) { falhas++; }
+  }
+  toast(falhas ? t('preparar.historico.falhas', { ok, falhas }) : t('preparar.historico.abertos', { ok }), 6000);
+  desenharPreparar();
+}
+
+// ---- Passo 4: resumo da turma (todas as partidas + última partida) ----
+// Só entram as partidas desta turma (o anexo guarda o nome da turma desde a V2) e as antigas sem turma.
+function partidasDaTurma() {
+  const tu = turmaAtual();
+  if (!tu) return S.historico;
+  return S.historico.filter(p => !p.turma || p.turma === tu.nome);
+}
+const ICONES = {
+  mestre: 'M3 8l4 4 5-7 5 7 4-4-2 11H5z',
+  seqVitorias: 'M13 2L4 14h7l-1 8 9-12h-7z',
+  seqAcertos: 'M4 12l4 4L20 6M4 6l4 4',
+  precisao: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z',
+  ascendente: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+  engajada: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M17 11a3 3 0 1 0 0-6M21 20a6 6 0 0 0-4-5.6',
+};
+function textoMedalha(m, nome) {
+  const k = 'resumo.medalhas.' + m.tipo;
+  switch (m.tipo) {
+    case 'mestre': return t(k + (m.valor === 1 ? '.quem1' : '.quemN'), { nome, n: m.valor });
+    case 'seqVitorias': case 'seqAcertos': return t(k + '.quem', { nome, n: m.valor });
+    case 'precisao': return t(k + (m.partidas === 1 ? '.quem1' : '.quemN'), { nome, pct: pct(m.valor), n: m.partidas });
+    case 'ascendente': return t(k + '.quem', { nome, pts: num(m.valor) });
+    case 'engajada': return t(k + '.quem');
+  }
+  return '';
+}
+function graficoEvolucao(ev) {
+  const pts = ev.filter(e => e.taxa != null);
+  if (pts.length < 2) return '';
+  const W = 520, H = 150, mx = 34, my = 16;
+  const x = i => mx + (W - mx - 12) * (pts.length === 1 ? 0.5 : i / (pts.length - 1));
+  const y = v => my + (H - 2 * my - 14) * (1 - v);
+  const linha = pts.map((e, i) => `${x(i).toFixed(1)},${y(e.taxa).toFixed(1)}`).join(' ');
+  const desc = t('resumo.evolucaoAria', { lista: pts.map(e => `${e.n}: ${pct(e.taxa)}`).join(', ') });
+  return `<figure class="evolucao"><figcaption>${esc(t('resumo.evolucao'))}</figcaption>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(desc)}">
+      ${[0, .5, 1].map(v => `<line x1="${mx}" x2="${W - 12}" y1="${y(v)}" y2="${y(v)}" class="grade"/><text x="${mx - 6}" y="${y(v) + 4}" text-anchor="end">${v * 100}%</text>`).join('')}
+      <polyline points="${linha}" class="linha"/>
+      ${pts.map((e, i) => `<circle cx="${x(i)}" cy="${y(e.taxa)}" r="4.5" class="ponto"/><text x="${x(i)}" y="${H - 4}" text-anchor="middle">${e.n}</text>`).join('')}
+    </svg><p class="nota">${esc(t('resumo.evolucaoEixo'))}</p></figure>`;
+}
+function desenharResumo() {
+  const tu = turmaAtual(), nomes = Turma.nomesPorPlaca(tu);
+  const quem = p => p == null ? '' : (nomes.get(p) || t('geral.placaN', { n: p }));
+  const R = resumirTurma(partidasDaTurma(), { capacidades: S.banco ? S.banco.capacidades : {} });
+  const el = $('resumo');
+  if (!R.partidas) {
+    el.innerHTML = `<h2>${esc(t('resumo.titulo', { turma: tu ? tu.nome : '' }).trim())}</h2><p class="explica">${esc(t('resumo.vazio'))}</p>`;
+    return;
+  }
+  const medalhas = R.medalhas.length ? `<ul class="medalhas">${R.medalhas.map(m => `<li class="medalha m-${m.tipo}">
+      <span class="medalha-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${ICONES[m.tipo]}"/></svg></span>
+      <span><b>${esc(t('resumo.medalhas.' + m.tipo + '.titulo'))}</b><br><span class="medalha-quem">${esc(textoMedalha(m, quem(m.placa)))}</span></span></li>`).join('')}</ul>`
+    : `<p class="nota">${esc(t(R.partidasComPlacas ? 'resumo.semMedalhas' : 'resumo.semDadosPorEstudante'))}</p>`;
+  const linhaRk = (pos, nome, a, b, cls = '') => `<li class="${cls}"><span class="pos">${pos}º</span><span class="quem">${esc(nome)}</span><span class="pts">${a}</span><span class="prec">${b}</span></li>`;
+  const top = i => i < 3 ? 'top' + (i + 1) : '';
+  const rankGeral = R.rankingGeral.length ? `<h4>${esc(t('resumo.rankingGeral'))} <small>${esc(t('resumo.pontosPrecisao'))}</small></h4>
+    <ol class="rk">${R.rankingGeral.map((x, i) => linhaRk(x.posicao, quem(x.placa), num(x.pontos), pct(x.taxa), top(x.posicao - 1))).join('')}</ol>` : '';
+  const u = R.ultima;
+  const dataU = u && u.data ? new Date(u.data) : null;
+  const stats = u ? [
+    ['resumo.ultima.acertos', pct(u.taxa)],
+    ['resumo.ultima.maior', num(u.maior)],
+    ['resumo.ultima.menor', num(u.menor)],
+    ['resumo.ultima.certezasCertas', pct(u.certezasCertas)],
+    ['resumo.ultima.participacao', pct(u.participacao)],
+  ].filter(([, v]) => v !== '—') : [];
+  const rankU = u && u.ranking.length ? `<h4>${esc(t('resumo.ultima.ranking'))} <small>${esc(t('resumo.pontosPrecisao'))}</small></h4>
+    <ol class="rk">${u.ranking.map((x, i) => linhaRk(x.posicao, quem(x.placa), num(x.total), pct(x.taxa), top(x.posicao - 1))).join('')}</ol>` : '';
+  const dif = u && u.dificeis.length ? `<h4>${esc(t('resumo.ultima.dificeis'))}</h4><ul class="dificeis">${u.dificeis.map(q => `<li><b>${esc(q.id)}</b> · ${esc(t('resumo.ultima.acertoQuestao', { pct: pct(q.taxa) }))}${q.capacidade ? ` · <span class="suave">${esc(q.capacidade)}${q.textoCapacidade ? ': ' + esc(q.textoCapacidade) : ''}</span>` : ''}</li>`).join('')}</ul>` : '';
+  el.innerHTML = `<p class="janela-passo">${esc(t(R.partidas === 1 ? 'resumo.partidas1' : 'resumo.partidasN', { n: R.partidas }))}</p>
+    <h2>${esc(t('resumo.titulo', { turma: tu ? tu.nome : '' }).trim())}</h2>
+    <div class="resumo-zonas">
+      <section class="zona-resumo todas"><h3>${esc(t('resumo.todas'))}</h3>
+        <h4>${esc(t('resumo.medalhasTitulo'))}</h4>${medalhas}${rankGeral}${graficoEvolucao(R.evolucao)}</section>
+      <section class="zona-resumo ultima"><h3>${esc(dataU ? t('resumo.ultima.tituloData', { data: dataU.toLocaleDateString('pt-BR') }) : t('resumo.ultima.titulo'))}</h3>
+        ${stats.length ? `<dl class="numeros">${stats.map(([k, v]) => `<div><dt>${esc(t(k))}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
+        ${rankU}${dif}</section>
+    </div>`;
+}
+
+// ---- Passo 5: configuração do quiz (V2-5). A engrenagem da partida abre estes mesmos campos (V2-6). ----
+function desenharPassoConfig() {
+  $('n-questoes').disabled = false; $('k-embaralhar').disabled = false;
+}
+// Lê os campos da configuração. Na partida, vale na hora: o prazo da questão em andamento muda pela diferença.
+function lerConfiguracao() {
+  S.cfg.prazo_questao_s = Math.max(30, Math.round((+$('n-prazo').value || 5) * 60));
+  S.cfg.prorrogacao_s = Math.max(30, Math.round((+$('n-prorrogacao').value || 1) * 60));
+  S.placar = $('k-placar').checked;
+  S.proj = { acertou: $('k-proj-acertou').checked, pct: $('k-proj-pct').checked, ganhos: $('k-proj-ganhos').checked };
+  S.nomesProj = $('k-nomes').checked;
+  S.modoTeste = $('k-teste').checked;
+}
+
+// ---- Passo 6: entrega das placas e "Confirmar lista" (sugestão 1) ----
 function desenharPassoPlacas() {
   const tu = turmaAtual();
   $('t-titulo-impressao').textContent = t('turma.tituloImpressao', { turma: tu ? tu.nome : '' });
@@ -237,6 +358,7 @@ function desenharPassoPlacas() {
     const n = nSemLista();
     $('placas-ajuda').textContent = t('preparar.placas.ajudaSemLista', { n });
     $('t-lista').innerHTML = ''; $('placas-resumo').textContent = '';
+    $('b-confirmar-lista').disabled = false;
     return;
   }
   $('placas-ajuda').textContent = t('preparar.placas.ajuda');
@@ -253,13 +375,28 @@ function atualizarResumoPlacas() {
   $('b-confirmar-lista').disabled = !Turma.placasDaPartida(tu, 0).length;
 }
 
-// ---- Passo 5: celular ----
-function desenharPassoCelular() {
+// =====================================================================
+// POP-UP DO CELULAR (V2-2 e V2-3)
+// Na preparação: QR code e "Começar partida". Na partida: status da conexão; se o celular cair,
+// o pop-up abre sozinho com o QR code para reconectar, e a partida continua.
+// =====================================================================
+function abrirPopCelular() {
+  desenharPopCelular();
+  const d = $('pop-celular');
+  if (!d.open) d.showModal();
+}
+function desenharPopCelular() {
   mostrarConexao();
+  const naPartida = !!S.partida && S.partida.fase !== 'fim';
+  const podeComecar = !naPartida && S.alcancado >= PASSOS.length && document.body.dataset.tela === 'preparar';
   const ok = S.pares > 0;
+  $('pop-celular').classList.toggle('na-partida', naPartida);
+  $('pop-celular').classList.toggle('conectado', ok);
+  $('b-comecar').hidden = !podeComecar;
   $('b-comecar').disabled = !ok;
-  $('b-comecar-sem').hidden = ok || !$('k-teste').checked;
-  $('aviso-comecar').textContent = ok ? '' : t('preparar.avisoSemCelular');
+  $('b-comecar-sem').hidden = !podeComecar || ok || !$('k-teste').checked;
+  $('aviso-comecar').textContent = podeComecar && !ok ? t('preparar.avisoSemCelular') : (naPartida ? t(ok ? 'preparar.celular.partidaConectado' : 'preparar.celular.partidaCaiu') : '');
+  $('b-pop-fechar').textContent = t(naPartida ? 'preparar.celular.voltarPartida' : 'preparar.celular.fechar');
 }
 
 // =====================================================================
@@ -284,7 +421,12 @@ async function iniciarConexao() {
       aoReceberComando: receberComando,
       aoMudarPares: n => {
         const antes = S.pares; S.pares = n; mostrarConexao();
-        if (document.body.dataset.tela === 'preparar') desenharPreparar();
+        if (document.body.dataset.tela === 'preparar') desenharPassos();
+        const emJogo = S.partida && S.partida.fase !== 'fim';
+        if (emJogo && n === 0 && antes > 0) { abrirPopCelular(); toast(t('preparar.celular.partidaCaiu'), 6000); }
+        if ($('pop-celular').open) desenharPopCelular();
+        // Reconectou durante a partida: avisa e fecha o pop-up sozinho.
+        if (emJogo && n > 0 && antes === 0 && $('pop-celular').open) setTimeout(() => { if (S.pares > 0 && $('pop-celular').open) $('pop-celular').close(); }, 1500);
         if (n > antes) enviarEstado();
       },
     });
@@ -298,8 +440,10 @@ function mostrarConexao() {
   const txt = S.pares ? t(S.pares === 1 ? 'preparar.celular.conectado1' : 'preparar.celular.conectadoN', { n: S.pares }) : t('preparar.celular.aguardando');
   $('estado-conexao').textContent = txt;
   $('estado-conexao').classList.toggle('ok', S.pares > 0);
-  $('j-celulares').textContent = S.pares ? t('jogo.celulares', { n: S.pares }) : t('jogo.semCelular');
-  $('j-celulares').classList.toggle('ok', S.pares > 0);
+  for (const id of ['j-celulares', 'b-celular-prep']) {
+    $(id).textContent = S.pares ? t('jogo.celulares', { n: S.pares }) : t('jogo.semCelular');
+    $(id).classList.toggle('ok', S.pares > 0);
+  }
 }
 
 // Estado que o celular vê, incluindo o botão principal (o mesmo do PC) e o prazo, para desenhar a barra.
@@ -313,13 +457,23 @@ function enviarEstado() {
   if (!S.conexao) return;
   const p = S.partida, fase = faseNaTela();
   const pz = prazoAtual();
-  S.conexao.enviarEstado({
+  const esc_ = p && p.fase === 'escaneamento' && fase === 'escaneamento';
+  const estado = {
     fase, questao: p ? p.indice + 1 : 0, total: p ? p.rodadas.length : 0,
-    placas: p ? p.placas : [], lidas: p && p.fase === 'escaneamento' ? p.lidas() : [],
+    placas: p ? p.placas : [], lidas: esc_ ? p.lidas() : [],
     botao: p ? chaveBotaoPrincipal() : null,
     prorrogar: !!(p && p.fase === 'questao' && fase === 'questao'),
-    prazo: pz ? { tipo: pz.tipo, restMs: pz.fimEm - Date.now(), dur: pz.dur, aparece: pz.aparece } : null, // tempo relativo: o relógio do celular pode estar diferente
-  });
+    mais2: !!pz,
+    // Tempo relativo: o relógio do celular pode estar diferente do PC.
+    prazo: pz ? { tipo: pz.tipo, restMs: pz.restMs, durMs: pz.durMs, visivel: pz.visivel, pausado: pz.pausado } : null,
+  };
+  // V2-9 (aprovado 17/12): só o professor vê o celular. No escaneamento, o celular recebe a resposta certa
+  // e os nomes, para escrever o nome sobre cada placa e pintar a cor do resultado.
+  if (esc_) {
+    estado.gabarito = p.rodada.gabarito;
+    if (S.nomes.size) estado.nomes = Object.fromEntries(p.placas.filter(n => S.nomes.has(n)).map(n => [n, S.nomes.get(n)]));
+  }
+  S.conexao.enviarEstado(estado);
 }
 function receberLeituras(lista) {
   const p = S.partida;
@@ -335,6 +489,7 @@ function receberComando(c) {
   if (!p || !c || c.fase !== faseNaTela() || +c.questao !== p.indice + 1) return;
   if (c.acao === 'principal') acaoPrincipal();
   else if (c.acao === 'prorrogacao') prorrogar();
+  else if (c.acao === 'mais2') maisTempo();
 }
 
 // =====================================================================
@@ -351,17 +506,10 @@ function comecarPartida() {
   S.turmaNome = tu ? tu.nome : '';
   S.partida = new Partida({ banco: b, questoes: lista.slice(0, n), placas, historico: somarHistorico(S.historico) });
   S.historicoGravado = false;
-  S.proj = { acertou: !!S.cfg.projecao_quem_acertou, pct: !!S.cfg.projecao_porcentagem, ganhos: !!S.cfg.projecao_ganhos };
   S.partida.iniciar();
+  if ($('pop-celular').open) $('pop-celular').close();
   mostrarTela('jogo');
   entrarFase();
-}
-function lerConfiguracao() {
-  S.cfg.prazo_questao_s = Math.max(30, Math.round((+$('n-prazo').value || 5) * 60));
-  S.cfg.prorrogacao_s = Math.max(30, Math.round((+$('n-prorrogacao').value || 1) * 60));
-  S.tempoAuto = $('k-tempo-auto').checked;
-  S.nomesProj = $('k-nomes').checked;
-  S.modoTeste = $('k-teste').checked;
 }
 
 function desenharQuestao() {
@@ -402,21 +550,42 @@ function ajustarTamanho() {
   const certa = q.querySelector('li.certa'); if (certa) certa.scrollIntoView({ block: 'nearest' });
 }
 
-// ---------- prazo (sugestão 4): barra, sem segundos ----------
-// Questão: com tempo automático, a barra só aparece no último minuto do prazo e diminui da direita
-// para a esquerda. Ao acabar, a Questão passa para a Prorrogação (barra vermelha piscando de leve).
-// A prorrogação não encerra nada sozinha. O Escaneamento não tem tempo.
-function iniciarTimer() { S.timer = { fase: S.partida.fase, inicio: Date.now() }; }
+// ---------- prazo: barra em pavio, sem segundos ----------
+// Questão (M4, 17/12): a barra aparece depois de "barra_espera_s" (1 min) e dura o resto do prazo (4 min dos 5).
+// Ao acabar, a Questão passa para a Prorrogação (pavio mais vermelho). A prorrogação não encerra nada sozinha.
+// O Escaneamento não tem tempo. O tempo é sempre automático (V2): "tempo manual" virou Pausar (M6).
+// +2 min (M5): soma 2 minutos ao que falta; com a barra na tela, ela volta a ficar cheia.
+// Mudar o prazo na engrenagem durante a questão (V2-6) soma a diferença ao que falta.
+function iniciarTimer() { S.timer = { fase: S.partida.fase, inicio: Date.now(), extraMs: 0, pausadoEm: null, durMs: null }; document.body.classList.remove('pausado'); }
 function prazoAtual() {
-  const p = S.partida; if (!p || !S.timer || document.body.dataset.tela !== 'jogo') return null;
-  if (p.fase === 'questao' && S.tempoAuto) {
-    const dur = Math.min(S.cfg.barra_aparece_s || 60, S.cfg.prazo_questao_s);
-    return { tipo: 'questao', fimEm: S.timer.inicio + S.cfg.prazo_questao_s * 1000, dur, aparece: dur };
-  }
-  if (p.fase === 'prorrogacao') return { tipo: 'prorrogacao', fimEm: S.timer.inicio + S.cfg.prorrogacao_s * 1000, dur: S.cfg.prorrogacao_s, aparece: S.cfg.prorrogacao_s };
-  return null;
+  const p = S.partida, tm = S.timer;
+  if (!p || !tm || document.body.dataset.tela !== 'jogo' || tm.fase !== p.fase) return null;
+  if (p.fase !== 'questao' && p.fase !== 'prorrogacao') return null;
+  const agora = tm.pausadoEm ?? Date.now();
+  const totalS = p.fase === 'questao' ? S.cfg.prazo_questao_s : S.cfg.prorrogacao_s;
+  const fimEm = tm.inicio + totalS * 1000 + tm.extraMs;
+  const restMs = fimEm - agora;
+  let durMs = p.fase === 'questao' ? Math.max(1000, (totalS - Math.min(S.cfg.barra_espera_s ?? 60, totalS - 10)) * 1000) : totalS * 1000;
+  if (tm.durMs) durMs = Math.max(durMs, tm.durMs);
+  const visivel = p.fase === 'prorrogacao' || restMs <= durMs;
+  return { tipo: p.fase, restMs, durMs, visivel, pausado: tm.pausadoEm != null, fracao: Math.max(0, Math.min(1, restMs / durMs)) };
 }
-function restanteS(pz) { return (pz.fimEm - Date.now()) / 1000; }
+function maisTempo() {
+  const pz = prazoAtual(); if (!pz) return;
+  if (pz.restMs < 0) S.timer.extraMs -= pz.restMs; // prorrogação já acabou: conta a partir de agora
+  S.timer.extraMs += MAIS_MS;
+  const novo = prazoAtual();
+  if (pz.visivel) S.timer.durMs = Math.max(novo.durMs, novo.restMs); // barra volta a ficar cheia
+  atualizarPrazo(true); enviarEstado();
+  toast(t('jogo.botoes.mais2Feito'), 2500);
+}
+function alternarPausa() {
+  const tm = S.timer, p = S.partida; if (!tm || !p || (p.fase !== 'questao' && p.fase !== 'prorrogacao')) return;
+  if (tm.pausadoEm == null) tm.pausadoEm = Date.now();
+  else { tm.extraMs += Date.now() - tm.pausadoEm; tm.pausadoEm = null; }
+  document.body.classList.toggle('pausado', tm.pausadoEm != null);
+  desenharControles(); atualizarPrazo(true); enviarEstado();
+}
 
 function entrarFase() {
   const p = S.partida;
@@ -468,8 +637,10 @@ function prorrogar() {
 function desenharFaixa() {
   const p = S.partida, f = $('faixa'), r = p.rodada;
   f.dataset.fase = p.fase;
+  if (S.pavio) { S.pavio.parar(); S.pavio = null; }
   if (p.fase === 'questao' || p.fase === 'prorrogacao') {
-    f.innerHTML = `<p class="faixa-texto" id="faixa-texto"></p><div class="prazo" id="prazo" hidden><div class="prazo-barra" id="prazo-barra"></div></div>`;
+    f.innerHTML = `<p class="faixa-texto" id="faixa-texto"></p><div class="prazo" id="prazo" hidden><canvas class="pavio" id="pavio" aria-hidden="true"></canvas></div>`;
+    S.pavio = new Pavio($('pavio'));
     atualizarPrazo(true);
   } else if (p.fase === 'escaneamento') {
     f.innerHTML = `<div class="faixa-linha"><p class="faixa-texto forte">${esc(t('jogo.faixa.escaneamento'))}</p><span class="lidas" id="lidas"></span></div>
@@ -499,29 +670,29 @@ function desenharFaixa() {
   }
 }
 
-// Atualiza a barra do prazo. Devolve true se a barra apareceu ou sumiu agora.
+// Atualiza a barra do prazo. Avisa o celular quando a barra aparece ou some.
 function atualizarPrazo(forcar = false) {
-  const p = S.partida, barra = $('prazo-barra'), caixa = $('prazo'), txt = $('faixa-texto');
-  if (!barra) return;
+  const p = S.partida, caixa = $('prazo'), txt = $('faixa-texto');
+  if (!caixa) return;
   const pz = prazoAtual();
-  let visivel = false, pct = 100, chave = 'jogo.faixa.questao';
+  let visivel = false, fracao = 1, chave = 'jogo.faixa.questao';
   if (pz) {
-    const rest = restanteS(pz);
-    if (pz.tipo === 'questao' && rest <= pz.aparece) { visivel = true; pct = Math.max(0, 100 * rest / pz.dur); chave = 'jogo.faixa.barra'; }
-    if (pz.tipo === 'prorrogacao') { visivel = true; pct = Math.max(0, 100 * rest / pz.dur); chave = rest > 0 ? 'jogo.faixa.prorrogacao' : 'jogo.faixa.prorrogacaoFim'; }
-  } else if (p.fase === 'prorrogacao') { visivel = true; pct = 0; chave = 'jogo.faixa.prorrogacaoFim'; }
+    visivel = pz.visivel; fracao = pz.fracao;
+    if (pz.tipo === 'questao' && visivel) chave = 'jogo.faixa.barra';
+    if (pz.tipo === 'prorrogacao') chave = pz.restMs > 0 ? 'jogo.faixa.prorrogacao' : 'jogo.faixa.prorrogacaoFim';
+    if (pz.pausado) chave = 'jogo.faixa.pausado';
+  }
   const mudou = caixa.hidden === visivel;
   caixa.hidden = !visivel;
   caixa.classList.toggle('prorrogacao', p.fase === 'prorrogacao');
-  caixa.classList.toggle('acabou', p.fase === 'prorrogacao' && pct <= 0);
-  barra.style.width = pct + '%';
-  if (forcar || txt.dataset.chave !== chave) { txt.dataset.chave = chave; txt.textContent = t(chave); txt.classList.toggle('forte', visivel); }
+  caixa.classList.toggle('acabou', p.fase === 'prorrogacao' && fracao <= 0);
+  if (S.pavio) S.pavio.definir({ fracao, tipo: p.fase === 'prorrogacao' ? 'prorrogacao' : 'questao', pausado: !!(pz && pz.pausado) });
+  if (forcar || txt.dataset.chave !== chave) { txt.dataset.chave = chave; txt.textContent = t(chave); txt.classList.toggle('forte', visivel || chave === 'jogo.faixa.pausado'); }
   if (mudou && !forcar) enviarEstado();
   return mudou;
 }
 
-// Escaneamento sem tempo. ESCOLHA DE CLAUDE (V1, não decidida pelo usuário) para destacar quem falta:
-// cada estudante é um nome; lido fica verde, quem falta fica com borda de aviso (sem piscar);
+// Escaneamento sem tempo (aprovado 17/12): quem falta fica com borda tracejada;
 // quando faltam poucos (config "faltantes_em_lista"), a faixa escreve os nomes de quem falta.
 function atualizarGradeLeitura() {
   const p = S.partida, g = $('grade'); if (!g || p.fase !== 'escaneamento') return;
@@ -538,31 +709,22 @@ function tique() {
   if (p.fase === 'questao' || p.fase === 'prorrogacao') {
     atualizarPrazo();
     const pz = prazoAtual();
-    if (pz && pz.tipo === 'questao' && restanteS(pz) <= 0) prorrogar();
+    if (pz && pz.tipo === 'questao' && !pz.pausado && pz.restMs <= 0) prorrogar();
   }
 }
 
 function desenharControles() {
-  const p = S.partida;
+  const p = S.partida, comTempo = p.fase === 'questao' || p.fase === 'prorrogacao';
+  const pausado = !!(S.timer && S.timer.pausadoEm != null);
   $('b-principal').textContent = t(chaveBotaoPrincipal());
   $('b-prorrogar').hidden = p.fase !== 'questao';
-  $('proj-botoes').hidden = p.fase !== 'resultado';
+  $('b-pausar').hidden = !comTempo;
+  $('b-pausar').setAttribute('aria-pressed', pausado ? 'true' : 'false');
+  $('b-pausar').querySelector('.ico').textContent = pausado ? '▶' : '❚❚';
+  $('b-pausar').querySelector('.rot').textContent = t(pausado ? 'jogo.botoes.despausar' : 'jogo.botoes.pausar');
+  $('b-mais2').hidden = !comTempo;
   $('b-reabrir').hidden = p.fase !== 'resultado';
   $('b-simular').hidden = !(S.modoTeste && p.fase === 'escaneamento');
-  for (const [id, k] of [['p-acertou', 'acertou'], ['p-pct', 'pct'], ['p-ganhos', 'ganhos']]) $(id).setAttribute('aria-pressed', S.proj[k] ? 'true' : 'false');
-  desenharSwitches();
-}
-
-function desenharSwitches() {
-  const st = $('sw-tempo'), sp = $('sw-placar');
-  st.setAttribute('aria-checked', S.tempoAuto ? 'true' : 'false');
-  st.querySelector('img').src = S.tempoAuto ? 'tema/icones/ampulheta.svg' : 'tema/icones/relogio.svg';
-  st.querySelector('.sw-rotulo').textContent = t(S.tempoAuto ? 'jogo.switch.tempoAuto' : 'jogo.switch.tempoManual');
-  st.title = t('jogo.switch.tempoDica');
-  sp.setAttribute('aria-checked', S.placar ? 'true' : 'false');
-  sp.querySelector('img').src = S.placar ? 'tema/icones/podio.svg' : 'tema/icones/olho-fechado.svg';
-  sp.querySelector('.sw-rotulo').textContent = t(S.placar ? 'jogo.switch.placarLigado' : 'jogo.switch.placarDesligado');
-  sp.title = t('jogo.switch.placarDica');
 }
 
 function simularLeituras() {
@@ -575,6 +737,23 @@ function simularLeituras() {
       receberLeituras([{ placa, letra, duvida: Math.random() < 0.3 }]);
     }, Math.random() * 2500);
   }
+}
+
+// ---------- engrenagem na partida (V2-6): os mesmos campos do passo 5 ----------
+function abrirEngrenagem() {
+  $('lugar-config-dialogo').appendChild($('form-config'));
+  const naPartida = !!S.partida && S.partida.fase !== 'fim';
+  $('n-questoes').disabled = naPartida; $('k-embaralhar').disabled = naPartida;
+  $('config').showModal();
+}
+function aoMudarConfig() {
+  lerConfiguracao();
+  const p = S.partida;
+  if (!p || p.fase === 'fim' || document.body.dataset.tela !== 'jogo') { if (document.body.dataset.tela === 'placar') $('b-placar-seguir').textContent = t(chaveBotaoPrincipal()); return; }
+  if (p.fase === 'resultado') desenharFaixa();
+  if (p.fase === 'escaneamento') atualizarGradeLeitura();
+  if (p.fase === 'questao' || p.fase === 'prorrogacao') atualizarPrazo(true);
+  desenharControles(); enviarEstado();
 }
 
 // =====================================================================
@@ -628,17 +807,20 @@ function desenharPodio() {
 function mostrarFim() {
   const p = S.partida;
   mostrarTela('fim');
-  if (!S.historicoGravado) { S.historico.push(p.resumoParaHistorico()); S.historicoGravado = true; }
+  if (!S.historicoGravado) { S.historico.push(p.resumoParaHistorico(S.turmaNome)); S.historicoGravado = true; }
+  if (S.pavio) { S.pavio.parar(); S.pavio = null; }
+  document.body.classList.remove('pausado');
   const feitas = p.rodadas.filter(r => r.resultado).length;
   $('fim-resumo').textContent = t('fim.resumo', { questoes: feitas, total: p.totalTurma().toLocaleString('pt-BR') });
   desenharPodio();
   $('fim-aviso').textContent = t('fim.lembrete');
   enviarEstado();
 }
+// M8 (17/12): "relatório de fim de partida + banco resumido + turma resumida", com data, hora e minuto.
 function nomeBaseArquivo() {
-  const d = new Date(S.partida.inicio);
-  const data = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  return ['quiz-saep', nomeArquivoSeguro(S.turmaNome), data].filter(Boolean).join('-');
+  const d = new Date(S.partida.inicio), z = n => String(n).padStart(2, '0');
+  const quando = `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}h${z(d.getMinutes())}`;
+  return [nomeArquivoSeguro(t('fim.arquivo')), nomeArquivoSeguro(S.partida.banco.titulo, 24), nomeArquivoSeguro(S.turmaNome, 16), quando].filter(Boolean).join('_');
 }
 async function baixarPDF() {
   const btn = $('b-pdf'); btn.disabled = true; btn.textContent = t('fim.gerando');
@@ -665,22 +847,18 @@ function ligar() {
   // Barra de passos: volta para qualquer passo já alcançado.
   $('passos').addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b && !b.disabled) irPasso(+b.dataset.ir); });
 
-  // Passo 1
+  // Passo 1: banco
   $('f-banco').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) abrirBancoDeTexto(await f.text()); });
   $('b-exemplo').addEventListener('click', async () => abrirBancoDeTexto(await (await fetch('exemplo/banco-exemplo.json')).text()));
   $('b-banco-seguir').addEventListener('click', () => irPasso(2));
-  // Passo 2
-  $('f-historico').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) abrirHistorico(fs); });
-  $('b-historico-seguir').addEventListener('click', () => { if (!S.historico.length) S.historicoPulado = true; irPasso(3); });
-  confirmarDuplo($('b-limpar-historico'), () => { S.historico = []; desenharPreparar(); });
-  // Passo 3
-  $('turma-lista-salvas').addEventListener('change', e => { if (e.target.name === 'turma') { S.turmas.atual = e.target.value; S.alcancado = Math.min(S.alcancado, 3); desenharPassos(); } });
+  // Passo 2: turma
+  $('turma-lista-salvas').addEventListener('change', e => { if (e.target.name === 'turma') { S.turmas.atual = e.target.value; S.alcancado = Math.min(S.alcancado, 2); desenharMembros(); desenharPassos(); } });
   $('turma-lista-salvas').addEventListener('dblclick', e => { if (e.target.closest('.opcao-turma')) seguirTurma(); });
   $('b-turma-outra').addEventListener('click', e => mudarModoTurma(e.currentTarget.dataset.modo));
   $('b-turma-sem-lista').addEventListener('click', e => mudarModoTurma(e.currentTarget.dataset.modo));
   $('b-turma-editar').addEventListener('click', () => mudarModoTurma('editar'));
   $('b-turma-seguir').addEventListener('click', seguirTurma);
-  $('n-placas').addEventListener('input', () => { S.alcancado = Math.min(S.alcancado, 3); desenharPassos(); });
+  $('n-placas').addEventListener('input', () => { S.alcancado = Math.min(S.alcancado, 2); desenharPassos(); });
   confirmarDuplo($('t-apagar'), () => {
     S.turmas.turmas = S.turmas.turmas.filter(x => x.nome !== S.turmas.atual);
     S.turmas.atual = null; Turma.salvarTurmas(S.turmas); toast(t('turma.apagada'));
@@ -689,7 +867,21 @@ function ligar() {
   confirmarDuplo($('t-apagar-tudo'), () => {
     Turma.apagarTudo(); S.turmas = Turma.carregarTurmas(); toast(t('turma.tudoApagado')); mudarModoTurma('nova');
   });
-  // Passo 4
+  // Passo 3: já jogou? Sem relatório, pula o resumo e vai direto para a configuração.
+  $('f-historico').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) abrirHistorico(fs); });
+  $('b-historico-seguir').addEventListener('click', () => {
+    if (!S.historico.length) { S.historicoPulado = true; S.alcancado = Math.max(S.alcancado, 4); irPasso(5); }
+    else irPasso(4);
+  });
+  confirmarDuplo($('b-limpar-historico'), () => { S.historico = []; desenharPreparar(); });
+  // Passo 4: resumo
+  $('b-resumo-seguir').addEventListener('click', () => irPasso(5));
+  // Passo 5: configuração
+  $('b-config-seguir').addEventListener('click', () => { lerConfiguracao(); irPasso(6); });
+  $('n-questoes').addEventListener('input', e => { e.target.dataset.mexeu = '1'; });
+  $('form-config').addEventListener('change', aoMudarConfig);
+  $('form-config').addEventListener('input', e => { if (e.target.type === 'number') aoMudarConfig(); });
+  // Passo 6: entrega das placas
   $('t-lista').addEventListener('change', e => {
     const i = e.target.dataset.i, tu = turmaAtual(); if (i == null || !tu) return;
     tu.alunos[+i].recebeu = e.target.checked; Turma.salvarTurmas(S.turmas);
@@ -697,27 +889,26 @@ function ligar() {
     atualizarResumoPlacas();
   });
   $('t-imprimir').addEventListener('click', () => { document.body.classList.add('imprimindo-lista'); window.print(); document.body.classList.remove('imprimindo-lista'); });
-  $('b-confirmar-lista').addEventListener('click', () => irPasso(5));
-  // Passo 5
+  $('b-confirmar-lista').addEventListener('click', () => { lerConfiguracao(); S.alcancado = PASSOS.length; desenharPassos(); abrirPopCelular(); });
+  // Pop-up do celular
+  $('b-celular-prep').addEventListener('click', abrirPopCelular);
+  $('j-celulares').addEventListener('click', abrirPopCelular);
   $('b-comecar').addEventListener('click', comecarPartida);
   $('b-comecar-sem').addEventListener('click', comecarPartida);
-  // Engrenagem
-  $('b-config').addEventListener('click', () => $('config').showModal());
-  $('config').addEventListener('close', () => { lerConfiguracao(); if (document.body.dataset.tela === 'preparar') desenharPreparar(); });
-  $('n-questoes').addEventListener('input', e => { e.target.dataset.mexeu = '1'; });
+  // Engrenagem na partida
+  $('b-engrenagem').addEventListener('click', abrirEngrenagem);
+  $('config').addEventListener('close', () => {
+    $('lugar-config').appendChild($('form-config'));
+    $('n-questoes').disabled = false; $('k-embaralhar').disabled = false;
+    aoMudarConfig();
+  });
 
   // Jogo
   $('b-principal').addEventListener('click', acaoPrincipal);
   $('b-prorrogar').addEventListener('click', prorrogar);
+  $('b-pausar').addEventListener('click', alternarPausa);
+  $('b-mais2').addEventListener('click', maisTempo);
   $('b-placar-seguir').addEventListener('click', acaoPrincipal);
-  $('sw-tempo').addEventListener('click', () => {
-    S.tempoAuto = !S.tempoAuto; $('k-tempo-auto').checked = S.tempoAuto;
-    if (S.partida && S.partida.fase === 'questao') { iniciarTimer(); atualizarPrazo(true); }
-    desenharSwitches(); enviarEstado();
-  });
-  $('sw-placar').addEventListener('click', () => { S.placar = !S.placar; desenharControles(); enviarEstado(); });
-  for (const [id, k] of [['p-acertou', 'acertou'], ['p-pct', 'pct'], ['p-ganhos', 'ganhos']])
-    $(id).addEventListener('click', () => { S.proj[k] = !S.proj[k]; desenharControles(); desenharFaixa(); });
   $('b-reabrir').addEventListener('click', () => { if (S.partida.reabrirLeitura()) entrarFase(); });
   $('b-simular').addEventListener('click', simularLeituras);
   confirmarDuplo($('b-encerrar'), () => { S.partida.encerrarPartida(); entrarFase(); });
@@ -725,7 +916,10 @@ function ligar() {
   // Fim
   $('b-pdf').addEventListener('click', baixarPDF);
   $('b-csv').addEventListener('click', baixarCSV);
-  $('b-nova').addEventListener('click', () => { S.partida = null; mostrarTela('preparar'); irPasso(5); enviarEstado(); });
+  $('b-nova').addEventListener('click', () => {
+    S.partida = null; S.timer = null; mostrarTela('preparar');
+    irPasso(PASSOS.indexOf('resumo') + 1); enviarEstado();
+  });
 
   document.addEventListener('keydown', e => {
     if (e.target.closest('input, textarea, select, button, dialog')) return;
@@ -742,18 +936,18 @@ async function iniciar() {
   aplicarTextos();
   document.title = t('app.nome');
   S.cfg = await (await fetch('config/padrao.json', { cache: 'no-cache' })).json();
-  S.tempoAuto = !!S.cfg.tempo_automatico;
-  S.placar = !!S.cfg.placar_entre_questoes;
-  S.nomesProj = S.cfg.nomes_na_projecao !== false;
   $('n-prazo').value = (S.cfg.prazo_questao_s || 300) / 60;
   $('n-prorrogacao').value = (S.cfg.prorrogacao_s || 60) / 60;
   $('n-placas').max = S.cfg.tamanho_kit;
   $('n-questoes').value = S.cfg.questoes_por_partida || 10;
-  $('k-tempo-auto').checked = S.tempoAuto;
   $('k-embaralhar').checked = !!S.cfg.embaralhar_ordem_questoes;
-  $('k-nomes').checked = S.nomesProj;
+  $('k-placar').checked = S.cfg.placar_entre_questoes !== false;
+  $('k-proj-acertou').checked = !!S.cfg.projecao_quem_acertou;
+  $('k-proj-pct').checked = !!S.cfg.projecao_porcentagem;
+  $('k-proj-ganhos').checked = !!S.cfg.projecao_ganhos;
+  $('k-nomes').checked = S.cfg.nomes_na_projecao !== false;
   $('k-teste').checked = params.has('teste');
-  S.modoTeste = params.has('teste');
+  lerConfiguracao();
   S.turmaModo = S.turmas.turmas.length ? 'salva' : 'nova';
   $('t-nome').value = t('turma.nomePadrao', { n: S.turmas.turmas.length + 1 });
   ligar();

@@ -116,6 +116,74 @@ a { color: var(--cor-primaria); }
 .entrega li.sem-placa { color: #a4511a; }
 .so-imprimir { display: none; }
 
+/* V2: janela larga para o resumo e destaque para "Já jogou com esta turma?" */
+.janela.larga { width: min(1180px, 100%); }
+.janela.destaque { box-shadow: var(--janela-sombra), 0 0 0 4px var(--cor-primaria), 0 0 46px color-mix(in srgb, var(--cor-primaria) 45%, transparent); }
+.janela.destaque h2 { font-size: 34px; }
+.prep-topo .btn-icone.celulares { width: auto; padding: 0 12px; font: 600 15px var(--fonte-texto); }
+.prep-topo .btn-icone.celulares.ok { color: var(--cor-certo); border-color: var(--cor-certo); }
+
+/* Turma escolhida: quem está nela (M1) */
+.membros:empty { display: none; }
+.membros { border: 1px dashed var(--janela-linha); border-radius: var(--raio-pequeno); padding: 8px 12px; max-height: 22vh; overflow: auto; }
+.membros-titulo { margin: 0 0 4px; font-weight: 700; font-size: 14px; color: var(--janela-texto-suave); }
+.membros-nomes { margin: 0; font-size: 15px; line-height: 1.6; }
+
+/* Configuração do quiz (passo 5 e engrenagem) */
+.form-config { display: grid; gap: 10px; }
+.form-config fieldset { border: 1px solid var(--janela-linha); border-radius: var(--raio-pequeno); padding: 6px 14px 10px; margin: 0; }
+.form-config legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
+.form-config .check.suave { font-size: 14px; opacity: .8; }
+.config .form-config fieldset { border-color: var(--cor-linha); }
+.config .campo input { background: var(--cor-fundo); color: var(--cor-texto); }
+.config .explica { color: var(--cor-texto-suave); margin-bottom: 10px; }
+.campo input:disabled, .check input:disabled + span { opacity: .5; }
+
+/* Pop-up do celular (V2-2 e V2-3) */
+.config.pop-celular { width: min(640px, 94vw); }
+.pop-celular .link { color: var(--cor-texto-suave); }
+.pop-celular .aviso { color: var(--cor-aviso); }
+.pop-celular .linha.fim { align-items: center; }
+
+/* Resumo da turma (V2, passo 4): todas as partidas + última partida */
+.resumo h2 { margin-bottom: 4px; }
+.resumo-zonas { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; margin-top: 12px; }
+@media (max-width: 900px) { .resumo-zonas { grid-template-columns: 1fr; } }
+.zona-resumo { border: 1px solid var(--janela-linha); border-radius: var(--raio); padding: 14px 16px; background: rgba(255, 255, 255, .35); }
+.zona-resumo h3 { margin: 0 0 8px; font-size: 20px; font-family: var(--fonte-titulo); }
+.zona-resumo h4 { margin: 14px 0 6px; font-size: 15px; }
+.zona-resumo h4 small { font-weight: 500; color: var(--janela-texto-suave); }
+.zona-resumo .nota { margin: 4px 0; font-size: 13px; color: var(--janela-texto-suave); }
+.medalhas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.medalha { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--raio-pequeno); background: rgba(255, 255, 255, .6); border: 1px solid var(--janela-linha); font-size: 14px; line-height: 1.3; }
+.medalha-ico { flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--cor) 22%, transparent); color: color-mix(in srgb, var(--cor) 80%, #000); }
+.medalha-quem { color: var(--janela-texto-suave); }
+.m-mestre { --cor: #c99a1e; } .m-seqVitorias { --cor: #d0732c; } .m-seqAcertos { --cor: #2f9a5e; }
+.m-precisao { --cor: #3a6fd0; } .m-ascendente { --cor: #c24f9c; } .m-engajada { --cor: #6a5fc8; }
+.rk { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; max-height: 30vh; overflow: auto; }
+.rk li { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto 3.6em; gap: 8px; align-items: center; min-height: 30px; padding: 0 10px; border-radius: 6px; font-size: 15px; background: rgba(255, 255, 255, .45); }
+.rk .quem { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk .pos, .rk .pts, .rk .prec { font-family: var(--fonte-numeros); }
+.rk .pos { font-weight: 800; color: var(--janela-texto-suave); }
+.rk .pts { font-weight: 700; text-align: right; }
+.rk .prec { text-align: right; color: var(--janela-texto-suave); }
+.rk li.top1 { background: color-mix(in srgb, var(--cor-ouro) 30%, transparent); }
+.rk li.top2 { background: color-mix(in srgb, var(--cor-prata) 40%, transparent); }
+.rk li.top3 { background: color-mix(in srgb, var(--cor-bronze) 28%, transparent); }
+.numeros { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 0; }
+.numeros div { padding: 8px 10px; border-radius: var(--raio-pequeno); background: rgba(255, 255, 255, .6); border: 1px solid var(--janela-linha); }
+.numeros dt { font-size: 12px; color: var(--janela-texto-suave); }
+.numeros dd { margin: 0; font: 800 22px var(--fonte-numeros); }
+.dificeis { margin: 0; padding-left: 18px; font-size: 14px; display: grid; gap: 4px; }
+.dificeis .suave { color: var(--janela-texto-suave); }
+.evolucao { margin: 14px 0 0; }
+.evolucao figcaption { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+.evolucao svg { width: 100%; height: auto; display: block; }
+.evolucao text { font: 11px var(--fonte-texto); fill: var(--janela-texto-suave); }
+.evolucao .grade { stroke: var(--janela-linha); stroke-width: 1; }
+.evolucao .linha { fill: none; stroke: #6a4fc0; stroke-width: 2.5; stroke-linejoin: round; }
+.evolucao .ponto { fill: #6a4fc0; stroke: #fff; stroke-width: 2; }
+
 /* Engrenagem: configuração do quiz */
 .config { border: 0; border-radius: var(--raio); padding: 24px 28px; width: min(480px, 92vw); background: var(--cor-superficie); color: var(--cor-texto); box-shadow: var(--sombra); }
 .config::backdrop { background: rgba(0, 0, 0, .55); }
@@ -148,15 +216,17 @@ body.pc[data-tela="jogo"] { overflow: hidden; }
 .alternativas .texto { padding-top: .15em; }
 .alternativas li.certa { border-color: var(--destaque-certa); background: color-mix(in srgb, var(--destaque-certa) 14%, transparent); }
 .alternativas li.esmaecida { opacity: .4; }
+/* M3: hover com borda sutil que brilha (referência: cartas em jogos de cartas digitais) */
+.alternativas li:not(.certa):not(.esmaecida):hover { border-color: var(--hover-alternativa); box-shadow: 0 0 14px color-mix(in srgb, var(--hover-alternativa) 60%, transparent), inset 0 0 10px color-mix(in srgb, var(--hover-alternativa) 25%, transparent); }
 
 /* Faixa embaixo do quadro (muda conforme o estado; a questão nunca sai da tela) */
 .faixa { background: var(--cor-superficie); border-radius: var(--raio); padding: 10px 18px; min-height: 58px; display: grid; gap: 6px; max-height: 30vh; overflow: auto; }
-/* Barra do prazo (V1): sem números; diminui da direita para a esquerda */
-.prazo { height: var(--altura-prazo); border-radius: 999px; background: var(--cor-superficie-2); overflow: hidden; }
-.prazo-barra { height: 100%; width: 100%; background: var(--cor-prazo); border-radius: 999px; transition: width .25s linear; }
-.prazo.prorrogacao .prazo-barra { background: var(--cor-prorrogacao); animation: piscaSutil var(--pulso-prorrogacao) ease-in-out infinite; }
-.prazo.acabou { outline: 2px solid color-mix(in srgb, var(--cor-prorrogacao) 60%, transparent); }
+/* Barra do prazo em pavio (V2-4): sem números; diminui da direita para a esquerda (desenhada em js/pavio.js) */
+.prazo { height: var(--altura-pavio); position: relative; }
+.prazo .pavio { display: block; width: 100%; height: 100%; }
 @keyframes piscaSutil { 50% { opacity: .35; } }
+/* Pausar (M6): congela também as animações da tela */
+body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-state: paused !important; }
 .faixa[data-fase="prorrogacao"] { background: color-mix(in srgb, var(--cor-prorrogacao) 12%, var(--cor-superficie)); }
 .faltam { margin: 0; color: var(--cor-aviso); font-weight: 700; font-size: clamp(16px, 1.4vw, 20px); }
 .faltam:empty { display: none; }
@@ -217,10 +287,9 @@ body.pc[data-tela="jogo"] { overflow: hidden; }
 .controles .direita { justify-content: flex-end; }
 .celulares { font-size: 15px; color: var(--cor-texto-suave); }
 .celulares.ok { color: var(--cor-certo); }
-.proj-botoes { display: inline-flex; gap: 6px; flex-wrap: wrap; }
-.switch { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px 4px 6px; border-radius: 999px; border: 2px solid var(--cor-linha); background: var(--cor-superficie-2); color: var(--cor-texto); font: 600 14px var(--fonte-texto); cursor: pointer; }
-.switch .sw-icone { width: 30px; height: 30px; border-radius: 50%; background: var(--cor-primaria); padding: 4px; }
-.switch[aria-checked="false"] .sw-icone { border-radius: 6px; background: var(--cor-aviso); } /* PROPOSTO: knob redondo x quadrado em cor quente */
+.icone-texto .ico { font-size: 13px; letter-spacing: -1px; }
+#b-pausar[aria-pressed="true"] { border-color: var(--cor-primaria); color: var(--cor-primaria); }
+.btn.celulares { background: transparent; }
 
 /* Placar */
 .placar-titulo { text-align: center; margin-top: 8px; }
@@ -268,8 +337,17 @@ body.celular { min-height: 100vh; }
 .cel-status.ativo { background: color-mix(in srgb, var(--moldura-escaneamento) 30%, var(--cor-superficie)); }
 .cel-status.erro { background: color-mix(in srgb, var(--cor-perigo) 35%, var(--cor-superficie)); }
 .cel-aviso { padding: 12px; border-radius: var(--raio); background: var(--cor-aviso); color: #1b1530; font-weight: 700; }
-.cel-visor { background: #000; border-radius: var(--raio); overflow: hidden; min-height: 120px; }
+.cel-escanear { display: grid; gap: 10px; }
+.cel-visor { position: relative; background: #000; border-radius: var(--raio); overflow: hidden; min-height: 120px; }
+.cel-visor video { display: block; width: 100%; height: auto; }
 .cel-visor canvas { display: block; width: 100%; height: auto; }
+.cel-visor canvas.sobre-video { position: absolute; inset: 0; height: 100%; }
+.cel-legenda { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 14px; }
+.cel-legenda li { display: flex; align-items: center; gap: 6px; }
+.cel-legenda .leg { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+.leg.certa-certeza { background: var(--cel-certa-certeza); } .leg.certa-duvida { background: var(--cel-certa-duvida); }
+.leg.errada-duvida { background: var(--cel-errada-duvida); } .leg.errada-certeza { background: var(--cel-errada-certeza); }
+.cel-linha { display: flex; gap: 8px; } .cel-linha .btn { flex: 1 1 0; }
 .cel-botoes { display: flex; gap: 8px; flex-wrap: wrap; }
 .cel-botoes .btn { flex: 1 1 160px; }
 .cel-acoes { display: grid; gap: 10px; padding: 12px; border-radius: var(--raio); background: var(--cor-superficie); }

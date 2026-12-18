@@ -3,14 +3,17 @@
 // Modo "local" (BroadcastChannel): PC e "celular" em duas abas do mesmo navegador, para testar sem rede.
 //
 // Mensagens:
-//   PC -> celular  "estado":  { fase, questao, total, placas: [números], lidas: [números], fimEm }
-//   PC -> celular  "estado":  também leva { botao, prorrogar, prazo } para o celular mostrar os mesmos botões
+//   PC -> celular  "estado":  { fase, questao, total, placas: [números], lidas: [números] }
+//   PC -> celular  "estado":  também leva { botao, prorrogar, mais2, prazo } para o celular mostrar os mesmos botões e a barra
+//   PC -> celular  "estado":  SÓ no escaneamento (V2-9, aprovado 17/12), leva { gabarito, nomes: { placa: nome } }
+//                             para o celular do professor escrever o nome e pintar a cor do resultado sobre cada placa.
+//                             O celular não guarda nada: os nomes somem quando o escaneamento acaba.
 //   celular -> PC  "leit":    [ { placa, letra, duvida } ]
-//   celular -> PC  "cmd":     { acao: 'principal' | 'prorrogacao', fase, questao }
+//   celular -> PC  "cmd":     { acao: 'principal' | 'prorrogacao' | 'mais2', fase, questao }
 //     Botões sincronizados (V1): apertar no celular vale como apertar no PC.
 //     "fase" e "questao" dizem em que estado o botão foi apertado; o PC ignora o comando
 //     se o estado já mudou (evita pular duas etapas quando PC e celular apertam juntos).
-// Nenhum nome de estudante passa por aqui.
+// A conexão é cifrada (WebRTC) e protegida pela chave do QR code, que só o professor lê.
 
 const APP_ID = 'gibiteca-anexa/quiz-saep/v1';
 

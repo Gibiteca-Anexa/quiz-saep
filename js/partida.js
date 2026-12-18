@@ -133,9 +133,20 @@ export class Partida {
   totalTurma() { let s = 0; for (const v of this.totais.values()) s += v; return s; }
 
   // Dados sem nomes, para o anexo do relatório (somam nos níveis das próximas partidas).
-  resumoParaHistorico() {
-    const questoes = {};
-    for (const r of this.rodadas) if (r.resultado) questoes[r.q.id] = { respostas: r.resultado.respostas, acertos: r.resultado.acertos };
-    return { id: this.id, data: this.inicio, banco: this.banco.titulo, questoes };
+  // V2: também guarda, por número de placa, o que cada um respondeu em cada questão
+  // ("C" certa com certeza, "c" certa com dúvida, "E" errada com certeza, "e" errada com dúvida, "-" sem resposta)
+  // e o total final. Com isso o resumo da turma calcula ranking geral, sequências e medalhas.
+  // Continua sem nomes: só números de placa.
+  resumoParaHistorico(turma = '') {
+    const questoes = {}, respostasPorPlaca = {}, totais = {};
+    for (const placa of this.placas) { respostasPorPlaca[placa] = ''; totais[placa] = this.totais.get(placa); }
+    for (const r of this.rodadas) {
+      if (!r.resultado) continue;
+      questoes[r.q.id] = { respostas: r.resultado.respostas, acertos: r.resultado.acertos, capacidade: r.q.capacidade || null };
+      for (const l of r.resultado.linhas) {
+        respostasPorPlaca[l.placa] += l.letra == null ? '-' : l.correta ? (l.duvida ? 'c' : 'C') : (l.duvida ? 'e' : 'E');
+      }
+    }
+    return { id: this.id, data: this.inicio, banco: this.banco.titulo, turma: turma || null, questoes, placas: respostasPorPlaca, totais };
   }
 }

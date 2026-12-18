@@ -10,18 +10,24 @@
   },
   "preparar": {
     "banco": {
-      "titulo": "Carregue o banco de questões",
-      "ajuda": "O banco é o arquivo (.json) com as questões do quiz. As questões do SAEP ficam no SISBIA (sisbia.senai.br, com o seu login do SENAI): baixe o PDF da avaliação com o gabarito e converta no gerador de bancos. O arquivo fica só neste navegador enquanto a página estiver aberta.",
-      "abrir": "Escolher arquivo do banco",
-      "exemplo": "usar banco de exemplo",
+      "titulo": "Abra a avaliação do SISBIA",
+      "ajuda": "Coloque aqui o PDF da avaliação e a planilha da matriz SAEP do curso. O app monta as questões sozinho. Tudo é lido só neste navegador; nada vai para a internet.",
+      "pdf": "PDF da avaliação",
+      "matriz": "Planilha da matriz SAEP",
+      "pdfArrastar": "ou arraste o PDF para cá",
+      "pdfLendo": "Lendo {arquivo}…",
+      "pdfLido": "{arquivo}: {n} questões",
+      "matrizArrastar": "ou arraste a planilha (.xls) para cá",
+      "matrizGuardada": "Já guardada neste navegador: {lista}. Só precisa abrir de novo se mudar.",
+      "faltaMatriz": "Agora abra a planilha da matriz SAEP de {curso}.",
+      "faltaMatrizSemCurso": "Agora abra a planilha da matriz SAEP do curso.",
+      "faltaPdf": "Matriz guardada. Agora abra o PDF da avaliação.",
+      "ondeFica": "A matriz é a planilha que vem do SISBIA (.xls). Abra uma vez: o navegador guarda para as próximas partidas.",
+      "exemplo": "experimentar com questões de exemplo",
       "resumo": "{n} questões prontas para jogar.",
       "problemas": "{n} questões foram puladas por problema no arquivo:",
-      "nenhum": "Nenhum banco aberto.",
-      "aberto": "Banco aberto.",
-      "trocar": "Escolher outro arquivo",
-      "gerador": "Abrir o gerador de bancos",
-      "omitidas": "{n} questões do PDF ficaram fora deste banco (o relatório da partida lista quais).",
-      "usoPessoal": "Uso pessoal: banco com questões do SISBIA. Não compartilhe nem publique este arquivo."
+      "omitidas": "{n} questões do PDF ficaram fora do quiz (o relatório da partida lista quais).",
+      "usoPessoal": "As questões são do SISBIA: uso pessoal, em sala."
     },
     "historico": {
       "titulo": "Já jogou com esta turma?",
@@ -518,7 +524,7 @@
       "usoPessoal": "Uso pessoal: as questões são do SISBIA. Não compartilhe nem publique este arquivo. Guarde no repositório privado.",
       "baixar": "Baixar banco (.json)",
       "baixado": "Arquivo baixado: {arquivo}",
-      "depois": "Depois, abra o arquivo no quiz, no passo 1 (Banco).",
+      "depois": "O quiz não precisa deste arquivo: no passo 1 dele basta abrir o PDF. Baixe só se quiser guardar o banco no repositório privado.",
       "semPalavras": "O gerador ainda não tem palavras-chave para este curso. A capacidade foi tirada só dos textos da planilha, com uma regra mais rígida: mais questões ficam de fora e algumas capacidades podem sair erradas."
     },
     "motivos": {

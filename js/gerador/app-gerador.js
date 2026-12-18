@@ -1,18 +1,10 @@
 // Tela do gerador de bancos (gerador/index.html). Textos em textos/pt-BR.json, seção "gerador".
-import * as pdfjs from '../../vendor/pdfjs/pdf.min.mjs';
 import { carregarTextos, aplicarTextos, t } from '../textos.js';
-import { extrairPaginas } from './extrair.js';
-import { lerSisbia } from './sisbia.js';
-import { lerMatriz, normalizar } from './capacidade.js';
-import { montarBanco, nomeDoCurso } from './montar.js';
-import { lerBanco } from '../banco.js';
-import { matrizDaPlanilha, juntarPalavras, arquivoDePalavras } from './planilha.js';
-
-pdfjs.GlobalWorkerOptions.workerSrc = new URL('../../vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
+import { nomeDoCurso } from './montar.js';
+import { guardarMatriz as guardar, nomesDasMatrizes, esquecerMatrizes, cursosConhecidos, lerArquivoDeMatriz, lerPdfSisbia, gerarBanco } from './gerar.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const CHAVE_MATRIZES = 'quiz-saep.gerador.matrizes';
 const S = { arquivo: null, leitura: null, resultado: null, cursos: [] };
 
 function toast(msg, ms = 4000) { const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms); }
@@ -24,24 +16,10 @@ function mostrar(passo) {
   const j = document.querySelector('.janela'); j.classList.remove('entrando'); void j.offsetWidth; j.classList.add('entrando');
 }
 
-// ---- Matrizes guardadas neste navegador (a matriz é do professor; o site não traz nenhuma) ----
-function matrizesGuardadas() { try { return JSON.parse(localStorage.getItem(CHAVE_MATRIZES)) || {}; } catch { return {}; } }
-function guardarMatriz(m) {
-  const todas = matrizesGuardadas();
-  todas[normalizar(nomeDoCurso(m.curso, S.cursos)).trim()] = m.original;
-  try { localStorage.setItem(CHAVE_MATRIZES, JSON.stringify(todas)); } catch { /* sem espaço: segue só na memória */ }
-  desenharRodape();
-}
-function matrizDoCurso(curso) {
-  const todas = matrizesGuardadas();
-  const chaves = Object.keys(todas);
-  let d = curso ? todas[normalizar(curso).trim()] : null;
-  if (!d && !curso && chaves.length === 1) d = todas[chaves[0]]; // PDF sem o curso escrito: usa a única matriz guardada
-  try { return d ? lerMatriz(d) : null; } catch { return null; }
-}
+// ---- Matrizes guardadas neste navegador (js/gerador/gerar.js) ----
+function guardarMatriz(m) { guardar(m, S.cursos); desenharRodape(); }
 function desenharRodape() {
-  const todas = matrizesGuardadas();
-  const nomes = Object.values(todas).map(d => nomeDoCurso(d.curso, S.cursos)).filter(Boolean);
+  const nomes = nomesDasMatrizes(S.cursos);
   $('matrizes-guardadas').textContent = nomes.length ? t('gerador.matriz.guardadas', { lista: nomes.join(', ') }) : t('gerador.matriz.nenhumaGuardada');
   $('b-esquecer-matrizes').hidden = !nomes.length;
 }
@@ -50,48 +28,32 @@ function desenharRodape() {
 async function abrirPdf(arquivo) {
   if (!arquivo) return;
   $('pdf-erro').textContent = '';
-  if (!/\.pdf$/i.test(arquivo.name) && arquivo.type !== 'application/pdf') { $('pdf-erro').textContent = t('gerador.erros.naoEPdf'); return; }
   S.arquivo = arquivo.name;
   $('lendo-arquivo').textContent = arquivo.name;
   $('lendo-progresso').value = 0;
   mostrar('lendo');
   try {
-    const dados = new Uint8Array(await arquivo.arrayBuffer());
-    const paginas = await extrairPaginas(pdfjs, dados, (n, total) => { $('lendo-progresso').max = total; $('lendo-progresso').value = n; });
-    S.leitura = lerSisbia(paginas);
+    S.leitura = await lerPdfSisbia(arquivo, (n, total) => { $('lendo-progresso').max = total; $('lendo-progresso').value = n; });
   } catch (e) {
-    console.error(e);
-    mostrar('pdf'); $('pdf-erro').textContent = t('gerador.erros.pdfIlegivel'); return;
+    S.leitura = null; mostrar('pdf'); $('pdf-erro').textContent = t(e.chave || 'gerador.erros.pdfIlegivel', e.vars); return;
   }
-  const L = S.leitura;
-  if (!L.questoes.length) { mostrar('pdf'); $('pdf-erro').textContent = t('gerador.erros.naoESisbia'); return; }
-  // Decidido 18/12: avisar logo quando o PDF vem sem gabarito (opção esquecida no SISBIA), em vez de omitir tudo.
-  if (!L.temGabarito) { mostrar('pdf'); $('pdf-erro').textContent = t('gerador.erros.semGabarito', { n: L.questoes.length }); return; }
   seguirComMatriz();
 }
 
 function seguirComMatriz(matriz = null) {
-  const curso = nomeDoCurso(S.leitura.dados.curso, S.cursos);
-  const m = matriz || matrizDoCurso(curso);
-  if (!m) {
-    $('matriz-ajuda').textContent = curso ? t('gerador.matriz.ajuda', { curso }) : t('gerador.matriz.ajudaSemCurso');
+  const r = gerarBanco(S.leitura, { arquivo: S.arquivo, cursos: S.cursos, matriz });
+  if (r.precisaMatriz) {
+    $('matriz-ajuda').textContent = r.curso ? t('gerador.matriz.ajuda', { curso: r.curso }) : t('gerador.matriz.ajudaSemCurso');
     $('matriz-erro').textContent = '';
     mostrar('matriz');
     return;
   }
-  const r = montarBanco(S.leitura, m, { arquivo: S.arquivo, cursosConhecidos: S.cursos });
   if (r.erro === 'matrizOutroCurso') {
-    $('matriz-ajuda').textContent = t('gerador.matriz.ajuda', { curso });
-    $('matriz-erro').textContent = t('gerador.erros.matrizOutroCurso', { matriz: r.resumo.cursoMatriz, curso });
+    $('matriz-ajuda').textContent = t('gerador.matriz.ajuda', { curso: r.curso });
+    $('matriz-erro').textContent = t('gerador.erros.matrizOutroCurso', { matriz: r.resumo.cursoMatriz, curso: r.curso });
     mostrar('matriz');
     return;
   }
-  if (r.ok) {
-    // O gerador nunca entrega um arquivo que o quiz recuse: confere com o mesmo código que o quiz usa.
-    try { const lb = lerBanco(JSON.stringify(r.banco)); if (lb.problemas.length) console.warn(lb.problemas); }
-    catch (e) { console.error(e); r.ok = false; r.erro = 'nenhumaQuestao'; }
-  }
-  r.semPalavras = !!(m.original && m.original.sem_palavras_do_gerador);
   S.resultado = r;
   desenharResumo();
   mostrar('resumo');
@@ -102,36 +64,11 @@ async function abrirMatriz(arquivo, seguir = true) {
   if (!arquivo) return;
   $('matriz-erro').textContent = '';
   let m;
-  try { m = lerMatriz(/\.(xlsx?|ods)$/i.test(arquivo.name) ? await lerPlanilha(arquivo) : await arquivo.text()); }
+  try { m = await lerArquivoDeMatriz(arquivo, S.cursos); }
   catch (e) { const msg = t(e.chave || 'gerador.erros.matrizFormato'); if (seguir) $('matriz-erro').textContent = msg; else toast(msg, 6000); return; }
   guardarMatriz(m);
   toast(t('gerador.matriz.guardada', { curso: nomeDoCurso(m.curso, S.cursos) || arquivo.name }));
   if (seguir && S.leitura) seguirComMatriz(m);
-}
-
-// Planilha da matriz SAEP (.xls do SISBIA, .xlsx ou .ods): lida com o SheetJS, carregado só quando precisa.
-async function lerPlanilha(arquivo) {
-  if (!window.XLSX) await new Promise((ok, erro) => {
-    const sc = document.createElement('script');
-    sc.src = new URL('../../vendor/xlsx/xlsx.core.min.js', import.meta.url).href; sc.onload = ok; sc.onerror = erro;
-    document.head.appendChild(sc);
-  });
-  const wb = window.XLSX.read(new Uint8Array(await arquivo.arrayBuffer()), { type: 'array' });
-  const abas = {};
-  for (const n of wb.SheetNames) abas[n] = window.XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '' });
-  const d = matrizDaPlanilha(abas);
-  if (!d) throw Object.assign(new Error('planilha'), { chave: 'gerador.erros.planilhaSemMatriz' });
-  // Palavras-chave do gerador para o curso (escolhido 18/12). Sem elas, só as palavras tiradas da planilha,
-  // com a regra mais rígida (omite mais, erra menos) e um aviso no resumo.
-  try {
-    const r = await fetch(new URL(`../../config/palavras-chave/${arquivoDePalavras(nomeDoCurso(d.curso, S.cursos))}.json`, import.meta.url), { cache: 'no-cache' });
-    if (!r.ok) throw new Error('sem palavras');
-    return juntarPalavras(d, await r.json());
-  } catch {
-    d.regra = { minimo: 2, vantagem: 2 };
-    d.sem_palavras_do_gerador = true;
-    return d;
-  }
 }
 
 // ---- Passo 3: resumo (sem o texto das perguntas, decidido 17/12) ----
@@ -190,10 +127,7 @@ async function iniciar() {
   await carregarTextos('pt-BR', '../');
   aplicarTextos();
   document.title = t('gerador.tituloPagina');
-  try {
-    const escolas = await (await fetch('../config/escolas.json', { cache: 'no-cache' })).json();
-    S.cursos = [...new Set((escolas.colegios || []).flatMap(c => c.cursos || []))];
-  } catch { S.cursos = []; }
+  S.cursos = await cursosConhecidos();
   $('f-pdf').addEventListener('change', e => abrirPdf(e.target.files[0]));
   $('f-matriz').addEventListener('change', e => { abrirMatriz(e.target.files[0]); e.target.value = ''; });
   $('f-matriz-extra').addEventListener('change', e => { abrirMatriz(e.target.files[0], false); e.target.value = ''; });
@@ -202,7 +136,7 @@ async function iniciar() {
   $('b-baixar').addEventListener('click', baixar);
   $('b-outro').addEventListener('click', reiniciar);
   $('b-matriz-voltar').addEventListener('click', reiniciar);
-  $('b-esquecer-matrizes').addEventListener('click', () => { localStorage.removeItem(CHAVE_MATRIZES); desenharRodape(); toast(t('gerador.matriz.esquecidas')); });
+  $('b-esquecer-matrizes').addEventListener('click', () => { esquecerMatrizes(); desenharRodape(); toast(t('gerador.matriz.esquecidas')); });
   desenharRodape();
   mostrar('pdf');
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});

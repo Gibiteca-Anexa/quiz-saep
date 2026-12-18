@@ -21,6 +21,7 @@ import * as Som from './som.js';
 import { carregarFontes, sortearFontes } from './fontes.js';
 import { calcularInsignias, insigniasDe, novasInsignias, TEMPORARIAS } from './insignias.js';
 import { escolhasHistoricas, temEscolhas, fracao } from './escolhas.js';
+import * as Gerador from './gerador/gerar.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -169,19 +170,66 @@ function desenharPreparar() {
   enviarEstado();
 }
 
-// ---- Passo 1: banco ----
+// ---- Passo 1: banco (I1, 18/12): PDF da avaliação do SISBIA + planilha da matriz → banco montado aqui, sem JSON ----
+const G = { leitura: null, arquivo: null, matrizNova: null, cursos: null, lendo: false };
 function desenharPassoBanco() {
   const b = S.banco;
   $('info-banco').innerHTML = b ? `<p><b>${esc(b.titulo)}</b> · ${esc(t('preparar.banco.resumo', { n: b.questoes.length }))}</p>` +
     (b.omitidas && b.omitidas.length ? `<p>${esc(t('preparar.banco.omitidas', { n: b.omitidas.length }))}</p>` : '') +
-    (b.uso_pessoal ? `<p class="aviso">${esc(t('preparar.banco.usoPessoal'))}</p>` : '') +
+    (b.uso_pessoal ? `<p class="suave">${esc(t('preparar.banco.usoPessoal'))}</p>` : '') +
+    (S.bancoSemPalavras ? `<p class="aviso">${esc(t('gerador.resumo.semPalavras'))}</p>` : '') +
     (b.problemas.length ? `<p class="aviso">${esc(t('preparar.banco.problemas', { n: b.problemas.length }))}</p><ul class="problemas">${b.problemas.slice(0, 5).map(p => `<li>${esc(t(p.chave, p.vars))}</li>`).join('')}</ul>` : '') : '';
-  const lab = $('f-banco').closest('label');
-  lab.classList.toggle('pri', !b); lab.classList.toggle('grande', !b);
-  lab.querySelector('span').textContent = t(b ? 'preparar.banco.trocar' : 'preparar.banco.abrir');
+  $('pdf-estado').textContent = G.lendo ? t('preparar.banco.pdfLendo', { arquivo: G.arquivo })
+    : G.leitura ? t('preparar.banco.pdfLido', { arquivo: G.arquivo, n: G.leitura.questoes.length }) : t('preparar.banco.pdfArrastar');
+  $('zona-pdf').classList.toggle('pronta', !!G.leitura && !G.lendo);
+  const nomes = Gerador.nomesDasMatrizes(G.cursos || []);
+  $('matriz-estado').textContent = nomes.length ? t('preparar.banco.matrizGuardada', { lista: nomes.join(', ') }) : t('preparar.banco.matrizArrastar');
+  $('zona-matriz').classList.toggle('pronta', nomes.length > 0);
   $('b-exemplo').hidden = !!b;
-  $('b-gerador').hidden = !!b;
   $('b-banco-seguir').hidden = !b;
+}
+async function cursosDoGerador() { if (!G.cursos) G.cursos = await Gerador.cursosConhecidos(); return G.cursos; }
+function erroBanco(chave, vars) { $('banco-erro').textContent = chave ? t(chave, vars) : ''; }
+async function abrirPdfDoSisbia(arquivo) {
+  if (!arquivo || G.lendo) return;
+  erroBanco(); $('zona-matriz').classList.remove('falta');
+  G.lendo = true; G.arquivo = arquivo.name; G.leitura = null;
+  const pr = $('banco-progresso'); pr.value = 0; pr.hidden = false;
+  desenharPassoBanco();
+  try {
+    await cursosDoGerador();
+    G.leitura = await Gerador.lerPdfSisbia(arquivo, (n, total) => { pr.max = total; pr.value = n; });
+  } catch (e) { G.leitura = null; erroBanco(e.chave || 'gerador.erros.pdfIlegivel', e.vars); }
+  G.lendo = false; pr.hidden = true;
+  desenharPassoBanco();
+  if (G.leitura) montarBancoDoPdf();
+}
+async function abrirMatrizDoCurso(arquivo) {
+  if (!arquivo) return;
+  erroBanco();
+  let m;
+  try { m = await Gerador.lerArquivoDeMatriz(arquivo, await cursosDoGerador()); }
+  catch (e) { erroBanco(e.chave || 'gerador.erros.matrizFormato'); return; }
+  Gerador.guardarMatriz(m, G.cursos);
+  G.matrizNova = m;
+  $('zona-matriz').classList.remove('falta');
+  desenharPassoBanco();
+  if (G.leitura) montarBancoDoPdf();
+  else if (!G.lendo) erroBanco('preparar.banco.faltaPdf');
+}
+function montarBancoDoPdf() {
+  let r = Gerador.gerarBanco(G.leitura, { arquivo: G.arquivo, cursos: G.cursos });
+  // PDF sem o curso escrito e várias matrizes guardadas: usa a matriz que acabou de ser aberta.
+  if (r.precisaMatriz && G.matrizNova) r = Gerador.gerarBanco(G.leitura, { arquivo: G.arquivo, cursos: G.cursos, matriz: G.matrizNova });
+  if (r.precisaMatriz) {
+    $('zona-matriz').classList.add('falta');
+    erroBanco(r.curso ? 'preparar.banco.faltaMatriz' : 'preparar.banco.faltaMatrizSemCurso', { curso: r.curso });
+    return;
+  }
+  if (r.erro === 'matrizOutroCurso') { $('zona-matriz').classList.add('falta'); erroBanco('gerador.erros.matrizOutroCurso', { matriz: r.resumo.cursoMatriz, curso: r.curso }); return; }
+  if (!r.ok) { erroBanco('gerador.erros.nenhumaQuestao'); return; }
+  S.bancoSemPalavras = r.semPalavras;
+  abrirBancoDeTexto(JSON.stringify(r.banco));
 }
 async function abrirBancoDeTexto(texto) {
   try { S.banco = lerBanco(texto); }
@@ -1004,8 +1052,15 @@ function ligar() {
   $('passos').addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b && !b.disabled) irPasso(+b.dataset.ir); });
 
   // Passo 1: banco
-  $('f-banco').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) abrirBancoDeTexto(await f.text()); });
-  $('b-exemplo').addEventListener('click', async () => abrirBancoDeTexto(await (await fetch('exemplo/banco-exemplo.json')).text()));
+  $('f-pdf').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; abrirPdfDoSisbia(f); });
+  $('f-matriz').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; abrirMatrizDoCurso(f); });
+  for (const [zona, abrir] of [['zona-pdf', abrirPdfDoSisbia], ['zona-matriz', abrirMatrizDoCurso]]) {
+    const z = $(zona);
+    z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('sobre'); });
+    z.addEventListener('dragleave', () => z.classList.remove('sobre'));
+    z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('sobre'); abrir(e.dataTransfer.files[0]); });
+  }
+  $('b-exemplo').addEventListener('click', async () => { S.bancoSemPalavras = false; abrirBancoDeTexto(await (await fetch('exemplo/banco-exemplo.json')).text()); });
   $('b-banco-seguir').addEventListener('click', () => irPasso(2));
   // Passo 2: turma
   $('turma-lista-salvas').addEventListener('change', e => { if (e.target.name === 'turma') { S.turmas.atual = e.target.value; S.alcancado = Math.min(S.alcancado, 2); desenharMembros(); desenharPassos(); } });

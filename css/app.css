@@ -492,3 +492,16 @@ body.celular { min-height: 100vh; }
   .degrau, .placar-lista.resto { opacity: 1; transform: none; }
   .faiscas { display: none; }
 }
+
+/* Passo 1 (I1): PDF da avaliação + planilha da matriz, lado a lado. */
+.banco-arquivos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 640px) { .banco-arquivos { grid-template-columns: 1fr; } }
+.lista-passos { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.zona-soltar { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 18px 14px; border: 2px dashed var(--janela-linha); border-radius: var(--raio); cursor: pointer; text-align: center; }
+.zona-soltar.sobre, .zona-soltar.falta { border-color: var(--cor-primaria); background: color-mix(in srgb, var(--cor-primaria) 10%, transparent); }
+.zona-soltar.pronta { border-style: solid; }
+.zona-soltar .zona-rotulo { font-weight: 700; }
+.zona-soltar .suave { color: var(--janela-texto-suave); font-size: 14px; }
+.zona-soltar.pronta .suave::before { content: '✓ '; color: var(--cor-certo); font-weight: 700; }
+.janela progress { width: 100%; height: 14px; accent-color: var(--cor-primaria); }
+#banco-erro:empty { display: none; }

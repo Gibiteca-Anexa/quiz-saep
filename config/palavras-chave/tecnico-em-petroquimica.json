@@ -1,0 +1,230 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Petroquímica",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "setor petroquimico|3",
+   "contexto|2"
+  ],
+  "C2": [
+   "fisica|3"
+  ],
+  "C3": [
+   "quimica|3"
+  ],
+  "C4": [
+   "operac* unitaria*|3"
+  ],
+  "C5": [
+   "simbologia*|3",
+   "malha* de controle|3",
+   "instrumento*|2"
+  ],
+  "C6": [
+   "equipamento*|2",
+   "maquina*|2",
+   "acessorio*|3"
+  ],
+  "C7": [
+   "utilidade*|3"
+  ],
+  "C8": [
+   "analise* laboratoria*|3"
+  ],
+  "C9": [
+   "residuo*|3",
+   "tratamento*|2"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "qsms|3",
+   "seguranca|2",
+   "meio ambiente|2",
+   "saude|2",
+   "qualidade|2"
+  ],
+  "2": [
+   "industria do petroleo|3",
+   "petroquimica|3",
+   "mercado|3",
+   "refinaria*|3",
+   "nafta|3"
+  ],
+  "3": [
+   "cadeia petroquimica|3",
+   "primeira geracao|3",
+   "segunda geracao|3",
+   "terceira geracao|3",
+   "eteno|3",
+   "propeno|3",
+   "polimero*|2"
+  ],
+  "4": [
+   "sistema* de unidade*|3",
+   "si|3",
+   "conversao|3",
+   "unidade*|2"
+  ],
+  "5": [
+   "calor|3",
+   "temperatura|3",
+   "dilatac*|3",
+   "calor especifico|3",
+   "calor latente|3",
+   "conducao|3",
+   "conveccao|3",
+   "radiacao|3"
+  ],
+  "6": [
+   "hidrostatic*|3",
+   "pressao|3",
+   "empuxo|3",
+   "stevin|3",
+   "pascal|3",
+   "densidade|3",
+   "manometr*|3"
+  ],
+  "7": [
+   "quimica geral|3",
+   "inorganic*|3",
+   "ph|3",
+   "acido*|3",
+   "base*|2",
+   "sal|2",
+   "oxido*|3",
+   "reacao|3",
+   "reacoes|3",
+   "mol|3",
+   "ligac*|2"
+  ],
+  "8": [
+   "organic*|3",
+   "hidrocarboneto*|3",
+   "alcano*|3",
+   "alceno*|3",
+   "aromatic*|3",
+   "benzeno|3",
+   "isomer*|3"
+  ],
+  "9": [
+   "fisico-quimic*|3",
+   "pressao de vapor|3",
+   "ponto de ebulicao|3",
+   "equilibrio|3",
+   "cinetic*|3",
+   "gases|3"
+  ],
+  "10": [
+   "rolamento*|3",
+   "engrenage*|3",
+   "eixo*|3",
+   "polia*|3",
+   "correia*|3",
+   "acoplamento*|3",
+   "mancal|3",
+   "mancais|3",
+   "parafuso*|2",
+   "chaveta*|3"
+  ],
+  "11": [
+   "propriedade* dos materiais|3",
+   "resistencia|2",
+   "corros*|3",
+   "aco inox|3"
+  ],
+  "12": [
+   "fluxograma*|3",
+   "simbologia*|3",
+   "p&id|3",
+   "isa|3"
+  ],
+  "13": [
+   "efluente*|3",
+   "ete|3",
+   "tratamento de efluente*|3",
+   "lodo|3",
+   "dbo|3",
+   "dqo|3"
+  ],
+  "14": [
+   "residuo*|3",
+   "classe i|3",
+   "descarte|3",
+   "coprocessamento|3"
+  ],
+  "15": [
+   "amostrage*|3",
+   "amostra*|3",
+   "coleta|3"
+  ],
+  "16": [
+   "instrumento* de analise|3",
+   "resultado*|2",
+   "densimetro|3",
+   "viscosimetr*|3",
+   "cromatograf*|3"
+  ],
+  "17": [
+   "calibra*|3",
+   "padrao|2",
+   "rastreabilidade|3"
+  ],
+  "18": [
+   "destilac*|3",
+   "coluna*|3",
+   "prato*|3",
+   "refluxo|3",
+   "adsorc*|3",
+   "absorc*|3"
+  ],
+  "19": [
+   "instrumentac*|3",
+   "controle|2",
+   "transmissor*|3",
+   "4 a 20 ma|3",
+   "4 ma|3",
+   "20 ma|2",
+   "malha de controle|3",
+   "pid|3",
+   "setpoint|3",
+   "p&id|3",
+   "isa|3",
+   "vazao|3",
+   "nivel|2",
+   "pressao|2",
+   "temperatura|2",
+   "pt100|3",
+   "termopar|3"
+  ],
+  "20": [
+   "bomba*|3",
+   "compressor*|3",
+   "trocador* de calor|3",
+   "vaso*|2",
+   "reator*|3",
+   "forno*|3",
+   "valvula*|2"
+  ],
+  "21": [
+   "caldeira*|3",
+   "torre de resfriamento|3",
+   "vapor|3",
+   "ar comprimido|3",
+   "nitrogenio|2"
+  ],
+  "22": [
+   "tratamento de agua|3",
+   "desmineraliza*|3",
+   "abrandamento|3",
+   "osmose reversa|3",
+   "clarificac*|3",
+   "dureza|3"
+  ]
+ }
+}

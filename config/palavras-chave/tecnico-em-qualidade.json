@@ -1,0 +1,185 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Qualidade",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "conceito*|2",
+   "ferramenta* da qualidade|3"
+  ],
+  "C2": [
+   "informac* documentada*|3",
+   "documento*|2"
+  ],
+  "C3": [
+   "tecnologia da informacao|3"
+  ],
+  "C4": [
+   "mapeamento|3"
+  ],
+  "C5": [
+   "requisito* normativo*|3",
+   "requisito* lega*|3"
+  ],
+  "C6": [
+   "nao conformidade*|3",
+   "desvio*|3",
+   "erro*|2"
+  ],
+  "C7": [
+   "requisito*|2",
+   "legisla*|2"
+  ],
+  "C8": [
+   "indicador*|3",
+   "meta*|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "qualidade|2",
+   "deming|3",
+   "juran|3",
+   "crosby|3",
+   "ishikawa|2",
+   "qualidade total|3",
+   "tqm|3"
+  ],
+  "2": [
+   "estrutura organizacional|3",
+   "organograma|3",
+   "macroprocesso*|3",
+   "departamento*|2",
+   "hierarquia|2"
+  ],
+  "3": [
+   "sistema de gestao da qualidade|3",
+   "sgq|3",
+   "iso 9001|3",
+   "manual da qualidade|3"
+  ],
+  "4": [
+   "fluxograma*|3",
+   "organograma*|3",
+   "diagrama*|2",
+   "mapeamento|3",
+   "sipoc|3",
+   "bpmn|3"
+  ],
+  "5": [
+   "pdca|3",
+   "5s|3",
+   "ishikawa|3",
+   "pareto|3",
+   "5w2h|3",
+   "masp|3",
+   "brainstorming|3",
+   "histograma|3",
+   "folha de verificacao|3",
+   "diagrama de dispersao|3",
+   "cep|3"
+  ],
+  "6": [
+   "iso 14001|3",
+   "iso 45001|3",
+   "legislac*|3",
+   "norma*|2",
+   "meio ambiente|2",
+   "saude|2",
+   "seguranca|2"
+  ],
+  "7": [
+   "requisito* do cliente|3",
+   "iatf|3",
+   "norma* especifica*|3",
+   "ppap|3",
+   "apqp|3"
+  ],
+  "8": [
+   "indicador*|3",
+   "kpi*|3",
+   "desempenho|2",
+   "meta*|2",
+   "oee|3"
+  ],
+  "9": [
+   "comunicacao|3",
+   "documento* tecnico*|3",
+   "dados|2",
+   "informac*|2"
+  ],
+  "10": [
+   "eficiencia|3",
+   "eficacia|3",
+   "efetividade|3"
+  ],
+  "11": [
+   "planilha*|3",
+   "editor de texto*|3",
+   "excel|3",
+   "grafico*|2",
+   "software*|2"
+  ],
+  "12": [
+   "procedimento*|2",
+   "instruc* de trabalho|3",
+   "registro*|3",
+   "controle de documento*|3",
+   "revisao|2"
+  ],
+  "13": [
+   "auditoria*|3",
+   "auditor*|3",
+   "1a parte|3",
+   "2a parte|3",
+   "3a parte|3",
+   "primeira parte|3",
+   "terceira parte|3",
+   "certificac*|3"
+  ],
+  "14": [
+   "inspecao|3",
+   "amostrage*|3",
+   "nqa|3",
+   "lote*|2",
+   "aprovado|2",
+   "reprovado|2"
+  ],
+  "15": [
+   "melhoria continua|3",
+   "kaizen|3",
+   "pdca|2",
+   "acao corretiva|3",
+   "acao preventiva|3"
+  ],
+  "16": [
+   "calibra*|3",
+   "afericao|3",
+   "ajuste|3",
+   "rastreabilidade|3",
+   "incerteza|3",
+   "padrao|2"
+  ],
+  "17": [
+   "procedimento* interno*|3",
+   "requisito* de controle|3",
+   "plano de controle|3"
+  ],
+  "18": [
+   "padrao* de referencia|3",
+   "especificac*|3",
+   "tolerancia*|3",
+   "limite*|2"
+  ],
+  "19": [
+   "padroniza*|3",
+   "padrao|2",
+   "pop|3",
+   "procedimento operacional padrao|3"
+  ]
+ }
+}

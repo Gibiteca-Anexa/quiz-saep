@@ -1,0 +1,184 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Telecomunicações",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "matematica|3",
+   "grandeza* eletrica*|3"
+  ],
+  "C2": [
+   "ferramenta* informatizada*|3",
+   "software*|2"
+  ],
+  "C3": [
+   "norma*|2",
+   "projeto*|2",
+   "documentacao|3"
+  ],
+  "C4": [
+   "instalacao|3"
+  ],
+  "C5": [
+   "parametro*|2",
+   "manutencao|2"
+  ],
+  "C6": [
+   "parametriza*|3",
+   "teste*|2"
+  ],
+  "C7": [
+   "dimensiona*|3",
+   "equipe|2",
+   "cronograma|3"
+  ],
+  "C8": [
+   "monitoramento|3",
+   "seguranca da informacao|3"
+  ],
+  "C9": [
+   "cloud|3",
+   "nuvem|3"
+  ],
+  "C10": [
+   "norma* tecnica*|3",
+   "anatel|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "calculo*|2",
+   "porcentagem|2",
+   "logaritmo*|3",
+   "decibe*|3",
+   "db|3",
+   "dbm|3",
+   "raciocinio logico|3"
+  ],
+  "2": [
+   "tensao|3",
+   "corrente|3",
+   "resistencia|3",
+   "potencia|3",
+   "lei de ohm|3",
+   "ohm*|2",
+   "volt*|2",
+   "ampere*|2",
+   "watt*|2",
+   "circuito* serie|3",
+   "circuito* paralelo|3"
+  ],
+  "3": [
+   "planilha*|3",
+   "editor de texto*|3",
+   "software*|2",
+   "online|2",
+   "offline|2",
+   "simulador*|3"
+  ],
+  "4": [
+   "transmissor*|3",
+   "receptor*|3",
+   "antena*|3",
+   "canal|2",
+   "modulacao|3",
+   "sinal|2",
+   "ruido|3"
+  ],
+  "5": [
+   "meio* de transmissao|3",
+   "fibra optica|3",
+   "cabo coaxial|3",
+   "par metalico|3",
+   "radio|2",
+   "satelite|3"
+  ],
+  "6": [
+   "topologia*|3",
+   "estrela|3",
+   "anel|3",
+   "barramento|3",
+   "malha|3"
+  ],
+  "7": [
+   "tecnologia* de transmissao|3",
+   "4g|3",
+   "5g|3",
+   "lte|3",
+   "wi-fi|3",
+   "gpon|3",
+   "xdsl|3",
+   "ftth|3",
+   "micro-ondas|3",
+   "multiplexa*|3"
+  ],
+  "8": [
+   "otdr|3",
+   "power meter|3",
+   "fusao|3",
+   "emenda*|3",
+   "atenuacao|3",
+   "conector*|2",
+   "manutencao|2",
+   "rf|3"
+  ],
+  "9": [
+   "epi|3",
+   "epc|3",
+   "cinto|2",
+   "nr 35|3",
+   "nr35|3",
+   "trabalho em altura|3",
+   "nr10|3",
+   "escada|2"
+  ],
+  "10": [
+   "gestao de equipe|3",
+   "equipe*|2",
+   "lideranca|3",
+   "delegar|3"
+  ],
+  "11": [
+   "instalacao|3",
+   "ont|3",
+   "olt|3",
+   "rack|3",
+   "antena*|2",
+   "equipamento*|1"
+  ],
+  "12": [
+   "anatel|3",
+   "nbr|3",
+   "norma* tecnica*|3",
+   "itu|3",
+   "abnt|3"
+  ],
+  "13": [
+   "seguranca da informacao|3",
+   "criptografia|3",
+   "firewall|3",
+   "senha*|2",
+   "lgpd|3"
+  ],
+  "14": [
+   "cloud|3",
+   "nuvem|3",
+   "iaas|3",
+   "saas|3",
+   "paas|3",
+   "virtualiza*|3"
+  ],
+  "15": [
+   "gestao de projeto*|3",
+   "cronograma|3",
+   "gantt|3",
+   "escopo|3",
+   "pmbok|3",
+   "scrum|3"
+  ]
+ }
+}

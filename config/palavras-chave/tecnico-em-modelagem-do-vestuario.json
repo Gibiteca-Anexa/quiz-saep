@@ -1,0 +1,246 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Modelagem do Vestuário",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "criacao|3",
+   "design|2"
+  ],
+  "C2": [
+   "nomenclatura*|3",
+   "materia*-prima*|3"
+  ],
+  "C3": [
+   "ficha tecnica|3"
+  ],
+  "C4": [
+   "documentac* tecnica|3"
+  ],
+  "C5": [
+   "ergonomia|3",
+   "vestibilidade|3",
+   "biotipo|3"
+  ],
+  "C6": [
+   "malha|3"
+  ],
+  "C7": [
+   "tecido plano|3"
+  ],
+  "C8": [
+   "moulage|3"
+  ],
+  "C9": [
+   "gradac*|3"
+  ],
+  "C10": [
+   "recurso* materia*|3",
+   "viabilidade|3"
+  ],
+  "C11": [
+   "desempenho|3",
+   "produtividade|3"
+  ],
+  "C12": [
+   "software*|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "principio* do design|3",
+   "equilibrio|3",
+   "ritmo|3",
+   "proporc*|3",
+   "harmonia|3",
+   "contraste|2"
+  ],
+  "2": [
+   "elemento* do design|3",
+   "linha|2",
+   "forma|2",
+   "cor|2",
+   "textura|3",
+   "silhueta|3"
+  ],
+  "3": [
+   "elemento* de estilo|3",
+   "estilo|3",
+   "detalhe*|2",
+   "gola*|2",
+   "decote*|3"
+  ],
+  "4": [
+   "terminologia|3",
+   "simbologia*|3",
+   "simbolo*|2"
+  ],
+  "5": [
+   "tecido*|3",
+   "malha*|3",
+   "tecido plano|3",
+   "fibra*|3",
+   "algodao|3",
+   "poliester|3",
+   "viscose|3",
+   "elastano|3",
+   "aviamento*|3",
+   "botao|3",
+   "botoes|3",
+   "ziper|3",
+   "linha*|2",
+   "entretela|3",
+   "gramatura|3"
+  ],
+  "6": [
+   "processo produtivo|3",
+   "confecc*|3"
+  ],
+  "7": [
+   "representac* grafica*|3",
+   "desenho tecnico|3",
+   "croqui*|3"
+  ],
+  "8": [
+   "maquina reta|3",
+   "overloque|3",
+   "galoneira|3",
+   "interloque|3",
+   "ponto*|2",
+   "agulha*|3",
+   "calcador|3",
+   "costura|3"
+  ],
+  "9": [
+   "processo* de costura|3",
+   "costura|3"
+  ],
+  "10": [
+   "sequencia operacional|3",
+   "operac*|2",
+   "tempo padrao|3",
+   "cronoanalise|3",
+   "balanceamento|3"
+  ],
+  "11": [
+   "materia prima|3",
+   "tecido*|2"
+  ],
+  "12": [
+   "ficha tecnica|3",
+   "ficha de modelagem|3",
+   "ficha de produc*|3"
+  ],
+  "13": [
+   "diagrama|3",
+   "tabela de medida*|3"
+  ],
+  "14": [
+   "caracteristica* do tecido|3",
+   "fio reto|3",
+   "ourela|3",
+   "trama|3",
+   "urdume|3",
+   "elasticidade|3",
+   "caimento|3"
+  ],
+  "15": [
+   "antropometria|3",
+   "medida* do corpo|3",
+   "biotipo|3",
+   "circunferencia|3",
+   "busto|3",
+   "cintura|3",
+   "quadril|3"
+  ],
+  "16": [
+   "nbr|3",
+   "abnt|3",
+   "norma*|3",
+   "nbr 16060|3",
+   "tabela de medida* padrao|3"
+  ],
+  "17": [
+   "tabela* de medida*|3",
+   "manequim|3",
+   "numeracao|3"
+  ],
+  "18": [
+   "diagrama*|3",
+   "tracado|3"
+  ],
+  "19": [
+   "interpretac* de base|3",
+   "base*|3",
+   "modelo|2"
+  ],
+  "20": [
+   "pence*|3",
+   "transferencia*|3",
+   "pivotamento|3"
+  ],
+  "21": [
+   "planificac*|3",
+   "molde*|3"
+  ],
+  "22": [
+   "correc* de molde*|3",
+   "prova|3",
+   "ajuste*|3",
+   "peca piloto|3"
+  ],
+  "23": [
+   "calculo*|2",
+   "regra de tres|3",
+   "porcentagem|3",
+   "fracao|2"
+  ],
+  "24": [
+   "ampliac*|3",
+   "reduc*|3",
+   "gradac*|3",
+   "graduac*|3",
+   "escala|2"
+  ],
+  "25": [
+   "prototip*|3",
+   "peca piloto|3",
+   "toile|3"
+  ],
+  "26": [
+   "gestao de pessoas|3",
+   "equipe*|2"
+  ],
+  "27": [
+   "fluxo operacional|3",
+   "fluxograma|3"
+  ],
+  "28": [
+   "gestao da producao|3",
+   "pcp|3"
+  ],
+  "29": [
+   "gestao da qualidade|3",
+   "pdca|3",
+   "5s|3",
+   "ishikawa|3",
+   "pareto|3",
+   "5w2h|3",
+   "masp|3",
+   "ferramenta* da qualidade|3",
+   "qualidade|2",
+   "iso 9001|3"
+  ],
+  "30": [
+   "cad|3",
+   "audaces|3",
+   "lectra|3",
+   "software*|2",
+   "encaixe automatico|3"
+  ]
+ }
+}

@@ -1,0 +1,254 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Plástico",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "desenho tecnico|3",
+   "metrologia|3",
+   "matematica|3"
+  ],
+  "C2": [
+   "polimero*|3",
+   "propriedade*|2"
+  ],
+  "C3": [
+   "maquina*|2",
+   "equipamento*|2",
+   "funcionamento|3"
+  ],
+  "C4": [
+   "molde*|3",
+   "matriz*|3"
+  ],
+  "C5": [
+   "parametro*|3"
+  ],
+  "C6": [
+   "norma*|3"
+  ],
+  "C7": [
+   "ensaio*|3",
+   "caracterizac*|3"
+  ],
+  "C8": [
+   "especifica*|3",
+   "etapa*|2"
+  ],
+  "C9": [
+   "gerenciamento|3",
+   "processo produtivo|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "calculo*|2",
+   "porcentagem|2",
+   "regra de tres|3",
+   "densidade|2",
+   "area|2",
+   "volume|2"
+  ],
+  "2": [
+   "paquimetro|3",
+   "micrometro|3",
+   "balanca|3",
+   "calibrador*|3",
+   "escala|2",
+   "metrologia|3",
+   "relogio comparador|3",
+   "incerteza|3",
+   "tolerancia*|3",
+   "resolucao|2",
+   "calibra*|2"
+  ],
+  "3": [
+   "polimeriza*|3",
+   "adicao|2",
+   "condensacao|3",
+   "monomero*|3",
+   "termoplastic*|3",
+   "termofixo*|3",
+   "elastomero*|3",
+   "cristalin*|3",
+   "amorfo*|3",
+   "massa molar|3"
+  ],
+  "4": [
+   "pp|3",
+   "pe|3",
+   "pead|3",
+   "pebd|3",
+   "pvc|3",
+   "pet|3",
+   "ps|3",
+   "abs|3",
+   "pa|2",
+   "policarbonato|3",
+   "polipropileno|3",
+   "polietileno|3",
+   "nomenclatura|3"
+  ],
+  "5": [
+   "desenho tecnico|3",
+   "vista*|2",
+   "cota*|3",
+   "escala|2",
+   "perspectiva|3",
+   "corte*|2",
+   "projecao|3",
+   "cad|3",
+   "autocad|3",
+   "solidworks|3"
+  ],
+  "6": [
+   "reciclage*|3",
+   "reciclad*|3",
+   "simbolo de reciclagem|3",
+   "reprocessa*|3",
+   "moagem|3",
+   "aglutinac*|3"
+  ],
+  "7": [
+   "extrus*|3",
+   "extrusora|3",
+   "rosca|3",
+   "cilindro|2",
+   "matriz|2",
+   "perfil*|2",
+   "filme*|2",
+   "granulac*|3"
+  ],
+  "8": [
+   "injec*|3",
+   "injetora|3",
+   "fechamento|2",
+   "dosagem|3",
+   "recalque|3",
+   "pressao de injecao|3",
+   "ciclo|2"
+  ],
+  "9": [
+   "sopro|3",
+   "termoformage*|3",
+   "rotomoldage*|3",
+   "calandrage*|3",
+   "processo* especia*|3"
+  ],
+  "10": [
+   "molde* de injec*|3",
+   "cavidade*|3",
+   "canal de alimentacao|3",
+   "ponto de injecao|3",
+   "extrator*|3",
+   "camara quente|3",
+   "refrigeracao do molde|3"
+  ],
+  "11": [
+   "molde* de sopro|3",
+   "parison|3",
+   "pre-forma*|3",
+   "garrafa*|3",
+   "frasco*|3"
+  ],
+  "12": [
+   "cabecote*|3",
+   "coextrus*|3",
+   "matriz plana|3",
+   "matriz anelar|3",
+   "balao|3"
+  ],
+  "13": [
+   "calculo* de operac*|3",
+   "forca de fechamento|3",
+   "area projetada|3",
+   "tempo de ciclo|3",
+   "produtividade|3"
+  ],
+  "14": [
+   "parametro* de injec*|3",
+   "temperatura do molde|3",
+   "contrapressao|3",
+   "velocidade de injecao|3",
+   "tempo de resfriamento|3",
+   "rechupe*|3",
+   "rebarba*|3",
+   "chupagem|3"
+  ],
+  "15": [
+   "parametro* de extrus*|3",
+   "rotacao da rosca|3",
+   "perfil de temperatura|3",
+   "puxador|3",
+   "taxa de estiramento|3"
+  ],
+  "16": [
+   "nr 12|3",
+   "nr12|3",
+   "norma* regulamentadora*|3",
+   "nr*|2"
+  ],
+  "17": [
+   "nr10|3",
+   "nr-10|3",
+   "nr12|3",
+   "nr-12|3",
+   "epi|3",
+   "epc|3",
+   "seguranca do trabalho|3",
+   "risco*|2",
+   "bloqueio|2",
+   "acidente*|3"
+  ],
+  "18": [
+   "dsc|3",
+   "tga|3",
+   "analise* termica*|3",
+   "hdt|3",
+   "vicat|3",
+   "ensaio* mecanico*|3",
+   "tracao|3",
+   "impacto|3",
+   "izod|3"
+  ],
+  "19": [
+   "astm|3",
+   "iso|2",
+   "norma* tecnica* de ensaio|3",
+   "abnt|3"
+  ],
+  "20": [
+   "indice de fluidez|3",
+   "mfi|3",
+   "densidade|3",
+   "dureza shore|3",
+   "caracterizac*|3",
+   "ftir|3"
+  ],
+  "21": [
+   "layout|3",
+   "lay-out|3",
+   "arranjo fisico|3",
+   "planejamento do processo|3"
+  ],
+  "22": [
+   "setup|3",
+   "set-up|3",
+   "smed|3",
+   "troca de molde|3",
+   "preparac*|3"
+  ],
+  "23": [
+   "gestao da producao|3",
+   "pcp|3",
+   "oee|3",
+   "indicador*|2",
+   "refugo*|3",
+   "produtividade|2"
+  ]
+ }
+}

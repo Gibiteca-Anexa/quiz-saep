@@ -955,7 +955,7 @@ function desenharControles() {
   const pausado = !!(S.timer && S.timer.pausadoEm != null);
   $('b-principal').textContent = t(chaveBotaoPrincipal());
   $('b-prorrogar').hidden = p.fase !== 'questao';
-  $('b-pausar').hidden = !comTempo;
+  $('b-pausar').hidden = true; // escondido a pedido do usuário (18/12): o +2 min já cobre o caso; o código da pausa fica para voltar se precisar
   $('b-pausar').setAttribute('aria-pressed', pausado ? 'true' : 'false');
   $('b-pausar').querySelector('.ico').textContent = pausado ? '▶' : '❚❚';
   $('b-pausar').querySelector('.rot').textContent = t(pausado ? 'jogo.botoes.despausar' : 'jogo.botoes.pausar');

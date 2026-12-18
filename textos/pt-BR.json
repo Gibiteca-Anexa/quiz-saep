@@ -489,8 +489,8 @@
       "titulo": "Abra a matriz do curso",
       "ajuda": "Para descobrir a capacidade de cada questão, o gerador precisa do arquivo da matriz do curso {curso}. Abra uma vez: o navegador guarda para as próximas.",
       "ajudaSemCurso": "Para descobrir a capacidade de cada questão, o gerador precisa do arquivo da matriz do curso. Abra uma vez: o navegador guarda para as próximas.",
-      "ondeFica": "A matriz é um arquivo .json que fica no repositório privado dos bancos, junto dos bancos do curso. Ela não vem no site porque a matriz do SAEP não pode ser publicada.",
-      "abrir": "Escolher o arquivo da matriz",
+      "ondeFica": "A matriz é a planilha da matriz SAEP do curso, a mesma que vem do SISBIA (.xls). Ela fica com você, no repositório privado, e não vem no site porque não pode ser publicada. Também aceita a matriz em .json.",
+      "abrir": "Escolher a planilha da matriz",
       "arrastar": "ou arraste o arquivo para cá",
       "trocar": "Abrir ou atualizar uma matriz",
       "guardada": "Matriz guardada neste navegador: {curso}.",
@@ -518,7 +518,8 @@
       "usoPessoal": "Uso pessoal: as questões são do SISBIA. Não compartilhe nem publique este arquivo. Guarde no repositório privado.",
       "baixar": "Baixar banco (.json)",
       "baixado": "Arquivo baixado: {arquivo}",
-      "depois": "Depois, abra o arquivo no quiz, no passo 1 (Banco)."
+      "depois": "Depois, abra o arquivo no quiz, no passo 1 (Banco).",
+      "semPalavras": "O gerador ainda não tem palavras-chave para este curso. A capacidade foi tirada só dos textos da planilha, com uma regra mais rígida: mais questões ficam de fora e algumas capacidades podem sair erradas."
     },
     "motivos": {
       "imagem": "Tem imagem (fica para a V2)",
@@ -535,7 +536,8 @@
       "matrizNaoEJson": "Esse arquivo não é uma matriz válida (JSON).",
       "matrizFormato": "Esse arquivo não é uma matriz do curso para o gerador (formato \"quiz-saep-matriz\").",
       "matrizOutroCurso": "Esta matriz é do curso {matriz}, mas o PDF é do curso {curso}. Abra a matriz de {curso}.",
-      "nenhumaQuestao": "Todas as questões ficaram de fora. Veja os motivos abaixo. Se o motivo for \"capacidade incerta\", a matriz do curso precisa de mais palavras-chave."
+      "nenhumaQuestao": "Todas as questões ficaram de fora. Veja os motivos abaixo. Se o motivo for \"capacidade incerta\", a matriz do curso precisa de mais palavras-chave.",
+      "planilhaSemMatriz": "Não achei as capacidades nessa planilha. Abra a planilha da matriz SAEP do curso (com as abas Visualização e Detalhamento)."
     }
   }
 }

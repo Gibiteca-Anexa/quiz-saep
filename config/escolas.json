@@ -1,0 +1,16 @@
+{
+  "_leia": "Lista de fábrica (P6, decidida 18/12): colégios, cursos e séries que o professor escolhe ao criar a turma. Para incluir um colégio ou curso, edite este arquivo. Fonte da primeira lista: Seduc-GO, 'EPT Parceria com o SENAI' (Rio Verde), confirmada pelo professor.",
+  "series": ["1ª série", "2ª série", "3ª série"],
+  "colegios": [
+    { "nome": "Colégio Estadual Alvino Pereira Rocha", "cursos": ["Técnico em Mecânica", "Técnico em Programação de Jogos Digitais", "Técnico em Química"] },
+    { "nome": "Colégio Estadual Dr. Luiz Bras da Silva", "cursos": ["Técnico em Eletrotécnica", "Técnico em Automação Industrial", "Técnico em Mecânica"] },
+    { "nome": "Colégio Estadual Eurico Veloso do Carmo", "cursos": ["Técnico em Automação Industrial", "Técnico em Eletrotécnica", "Técnico em Química"] },
+    { "nome": "Colégio Estadual Filhinho Portilho", "cursos": ["Técnico em Desenvolvimento de Sistemas", "Técnico em Eletrotécnica"] },
+    { "nome": "Colégio Estadual Martins Borges", "cursos": ["Técnico em Programação de Jogos Digitais", "Técnico em Química", "Técnico em Mecânica", "Técnico em Automação Industrial"] },
+    { "nome": "Colégio Estadual Miltes Furquim de Oliveira", "cursos": ["Técnico em Desenvolvimento de Sistemas", "Técnico em Mecânica", "Técnico em Química", "Técnico em Automação Industrial"] },
+    { "nome": "Colégio Estadual Professor Quintiliano Leão Neto", "cursos": ["Técnico em Desenvolvimento de Sistemas", "Técnico em Mecânica", "Técnico em Eletrotécnica", "Técnico em Programação de Jogos Digitais"] },
+    { "nome": "Centro de Ensino em Período Integral Maria Ribeiro Carneiro", "cursos": ["Técnico em Desenvolvimento de Sistemas"] },
+    { "nome": "Colégio Estadual Frederico Jayme", "cursos": ["Técnico em Mecânica", "Técnico em Desenvolvimento de Sistemas"] },
+    { "nome": "Colégio Estadual Manoel Ayres", "cursos": ["Técnico em Mecânica"] }
+  ]
+}

@@ -1,0 +1,77 @@
+/* =====================================================================
+   TEMA #ESCOLAR (V3) — PROVISÓRIO
+   Decidido 18/12: primeiro tema por curso = #Escolar, cartunizado, tudo de escola.
+   Traços das referências do professor: papel creme quadriculado, azul + laranja,
+   dourado só nas premiações, títulos azuis com sombra laranja.
+   Arte simples de propósito: a arte final entra na V4. Só troca variáveis e
+   alguns fundos; o layout continua em css/app.css.
+   Liga com <html data-tema="escolar"> (escolha "Tema visual" na configuração).
+   ===================================================================== */
+[data-tema="escolar"] {
+  --cor-fundo: #f6efdc;
+  --cor-superficie: #fffaf0;
+  --cor-superficie-2: #f1e6cc;
+  --cor-texto: #1d2f5c;
+  --cor-texto-suave: #5a6787;
+  --cor-linha: #c9d4ea;
+  --cor-primaria: #f07c22;
+  --cor-texto-primaria: #ffffff;
+  --cor-perigo: #d8432f;
+  --cor-certo: #2f9a5a;
+  --cor-aviso: #f0a030;
+
+  --quadro-fundo: #fffdf6;
+  --moldura-questao: #2b57a8;
+  --moldura-escaneamento: #f07c22;
+  --moldura-resultado: #d9a520;
+  --brilho-moldura-ativo: 0 0 0 4px rgba(240, 124, 34, .18);
+  --destaque-certa: #d9a520;
+  --hover-alternativa: rgba(43, 87, 168, .45);
+
+  --prep-fundo: #f6efdc;
+  --janela-fundo: #fffaf0;
+  --janela-texto: #1d2f5c;
+  --janela-texto-suave: #5a6787;
+  --janela-linha: #c9d4ea;
+
+  --pavio-questao: rgba(43, 87, 168, .6);
+  --cor-selo: #f07c22;
+  --cor-ouro: #d9a520;
+
+  /* Fontes "de escola" do próprio sistema (provisórias; as 100 fontes sorteadas entram em config/fontes.json) */
+  --fonte-titulo: "Comic Sans MS", "Chalkboard SE", "Comic Neue", "Segoe Print", cursive;
+  --fonte-texto: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --fonte-numeros: "Comic Sans MS", "Chalkboard SE", ui-rounded, sans-serif;
+
+  --raio: 10px;
+  --sombra: 3px 4px 0 rgba(29, 47, 92, .25);
+}
+/* Papel quadriculado no fundo das telas */
+[data-tema="escolar"] body,
+[data-tema="escolar"] .janela,
+[data-tema="escolar"] .quadro {
+  background-image:
+    linear-gradient(rgba(43, 87, 168, .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(43, 87, 168, .08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+[data-tema="escolar"] body { background-color: var(--cor-fundo); }
+[data-tema="escolar"] .janela { background-color: var(--janela-fundo); }
+[data-tema="escolar"] .quadro { background-color: var(--quadro-fundo); }
+[data-tema="escolar"] #tela-preparar { background-color: var(--prep-fundo); background-image: inherit; }
+/* Títulos azuis com sombra laranja */
+[data-tema="escolar"] h1, [data-tema="escolar"] h2, [data-tema="escolar"] .placar-titulo, [data-tema="escolar"] .dobro-titulo {
+  font-family: var(--fonte-titulo); color: var(--moldura-questao); text-shadow: 2px 2px 0 var(--cor-primaria);
+}
+/* Pop-up da entrega = prancheta de chamada (aproximada) */
+[data-tema="escolar"] .config.pop-entrega {
+  border: 10px solid #b27a43; border-top-width: 34px; border-radius: 14px;
+  background-color: #fffdf6; position: relative;
+  background-image: repeating-linear-gradient(transparent 0 39px, rgba(43, 87, 168, .25) 39px 40px);
+}
+[data-tema="escolar"] .config.pop-entrega::before {
+  content: ""; position: absolute; top: -28px; left: 50%; transform: translateX(-50%); width: 120px; height: 22px;
+  border-radius: 6px; background: linear-gradient(#d7dbe0, #9aa2ac); box-shadow: 0 2px 0 rgba(0, 0, 0, .25);
+}
+[data-tema="escolar"] .switch-placa { font-family: var(--fonte-numeros); }
+[data-tema="escolar"] .btn.pri { box-shadow: 3px 3px 0 var(--moldura-questao); }

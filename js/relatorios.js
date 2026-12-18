@@ -32,7 +32,8 @@ export function calcularRelatorios(partida, nomes = new Map()) {
       gabarito: r.gabarito, respostas: res.respostas, acertos: res.acertos, taxa: res.taxa, contagem: cont,
       erradaMaisEscolhida: erradas[0] ? erradas[0].letra : null, P: r.P, nivelUsado: r.nivel,
       nivelNestaPartida: res.respostas ? nivelPorTaxa(res.taxa) : null,
-      semResposta: res.linhas.filter(l => l.letra == null).map(l => l.placa) };
+      semResposta: res.linhas.filter(l => l.letra == null).map(l => l.placa),
+      duracao_s: r.inicioEm && r.fimEm ? Math.round((r.fimEm - r.inicioEm) / 1000) : null };
   });
 
   // R3: turma

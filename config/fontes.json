@@ -1,0 +1,5 @@
+{
+  "_leia": "Fontes dos nomes dos estudantes (V3, decidido 18/12): cada estudante recebe uma fonte sorteada deste conjunto e fica com ela a partida inteira. O professor vai enviar as 100 fontes: coloque os arquivos em tema/fontes/ e liste aqui { \"nome\": \"Nome da fonte\", \"arquivo\": \"tema/fontes/arquivo.woff2\" }. Com a lista vazia, os nomes usam a fonte do tema.",
+  "escolar": [],
+  "padrao": []
+}

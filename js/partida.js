@@ -107,7 +107,8 @@ export class Partida {
       const antes = this.totais.get(placa);
       let { total, piscar } = aplicarAoTotal(antes, delta);
       // "O dobro ou nada" (decidido 18/12): acertou dobra os pontos acumulados na partida; errou zera o total.
-      // Escolha provisória: vale com certeza e com dúvida; quem não respondeu fica como está.
+      // Escolha provisória: os pontos da questão entram como sempre (a placa de certeza dobra os da questão) e depois
+      // o total acumulado dobra; vale com certeza e com dúvida; quem não respondeu fica como está.
       if (r.dobro && resp) { total = correta ? total * 2 : 0; delta = total - antes; piscar = false; }
       this.totais.set(placa, total);
       if (resp) { respostas++; porLetra[resp.letra][resp.duvida ? 'duvida' : 'certeza']++; if (correta) acertos++; }

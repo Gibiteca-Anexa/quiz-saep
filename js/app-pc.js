@@ -1128,6 +1128,11 @@ async function iniciar() {
   ligar();
   mostrarTela('preparar');
   irPasso(1);
+  // Banco que acabou de sair do gerador ("Jogar com este banco"): abre direto, sem baixar e escolher o arquivo.
+  try {
+    const doGerador = sessionStorage.getItem('quiz-saep.bancoDoGerador');
+    if (doGerador) { sessionStorage.removeItem('quiz-saep.bancoDoGerador'); await abrirBancoDeTexto(doGerador); }
+  } catch (e) { /* sem armazenamento: o professor escolhe o arquivo */ }
   iniciarConexao();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }

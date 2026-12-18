@@ -516,10 +516,11 @@
       "quantidadeConfere": "O PDF informa {n} itens, e o gerador achou todos.",
       "quantidadeNaoConfere": "Atenção: o PDF informa {esperada} itens, mas o gerador achou {achadas}.",
       "usoPessoal": "Uso pessoal: as questões são do SISBIA. Não compartilhe nem publique este arquivo. Guarde no repositório privado.",
-      "baixar": "Baixar banco (.json)",
+      "baixar": "Baixar uma cópia (.json)",
       "baixado": "Arquivo baixado: {arquivo}",
-      "depois": "Depois, abra o arquivo no quiz, no passo 1 (Banco).",
-      "semPalavras": "O gerador ainda não tem palavras-chave para este curso. A capacidade foi tirada só dos textos da planilha, com uma regra mais rígida: mais questões ficam de fora e algumas capacidades podem sair erradas."
+      "depois": "\"Jogar com este banco\" abre o quiz com o banco já carregado. A cópia em .json serve para guardar no repositório privado e usar de novo sem o PDF.",
+      "semPalavras": "O gerador ainda não tem palavras-chave para este curso. A capacidade foi tirada só dos textos da planilha, com uma regra mais rígida: mais questões ficam de fora e algumas capacidades podem sair erradas.",
+      "jogar": "Jogar com este banco"
     },
     "motivos": {
       "imagem": "Tem imagem (fica para a V2)",
@@ -537,7 +538,8 @@
       "matrizFormato": "Esse arquivo não é uma matriz do curso para o gerador (formato \"quiz-saep-matriz\").",
       "matrizOutroCurso": "Esta matriz é do curso {matriz}, mas o PDF é do curso {curso}. Abra a matriz de {curso}.",
       "nenhumaQuestao": "Todas as questões ficaram de fora. Veja os motivos abaixo. Se o motivo for \"capacidade incerta\", a matriz do curso precisa de mais palavras-chave.",
-      "planilhaSemMatriz": "Não achei as capacidades nessa planilha. Abra a planilha da matriz SAEP do curso (com as abas Visualização e Detalhamento)."
+      "planilhaSemMatriz": "Não achei as capacidades nessa planilha. Abra a planilha da matriz SAEP do curso (com as abas Visualização e Detalhamento).",
+      "semEspaco": "Não foi possível passar o banco para o quiz neste navegador. Baixe a cópia e abra no quiz, no passo 1."
     }
   }
 }

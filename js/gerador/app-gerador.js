@@ -165,7 +165,7 @@ function desenharResumo() {
 
   const alerta = $('resumo-alerta');
   alerta.hidden = r.ok; alerta.textContent = r.ok ? '' : t('gerador.erros.nenhumaQuestao');
-  $('b-baixar').hidden = !r.ok; $('resumo-selo').hidden = !r.ok; $('resumo-depois').hidden = !r.ok;
+  $('b-baixar').hidden = !r.ok; $('b-jogar').hidden = !r.ok; $('resumo-selo').hidden = !r.ok; $('resumo-depois').hidden = !r.ok;
 }
 
 function baixar() {
@@ -176,6 +176,14 @@ function baixar() {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   toast(t('gerador.resumo.baixado', { arquivo: r.nomeArquivo }), 6000);
+}
+
+// Abre o banco direto no quiz (mesmo site): passa pelo sessionStorage desta aba e some quando o quiz lê.
+function jogar() {
+  const r = S.resultado; if (!r || !r.ok) return;
+  try { sessionStorage.setItem('quiz-saep.bancoDoGerador', JSON.stringify(r.banco)); }
+  catch { toast(t('gerador.erros.semEspaco'), 7000); return; }
+  location.href = new URL('../../', import.meta.url).href;
 }
 
 function reiniciar() { S.leitura = null; S.resultado = null; S.arquivo = null; $('f-pdf').value = ''; $('pdf-erro').textContent = ''; mostrar('pdf'); }
@@ -200,6 +208,7 @@ async function iniciar() {
   soltar($('zona-pdf'), abrirPdf);
   soltar($('zona-matriz'), f => abrirMatriz(f));
   $('b-baixar').addEventListener('click', baixar);
+  $('b-jogar').addEventListener('click', jogar);
   $('b-outro').addEventListener('click', reiniciar);
   $('b-matriz-voltar').addEventListener('click', reiniciar);
   $('b-esquecer-matrizes').addEventListener('click', () => { localStorage.removeItem(CHAVE_MATRIZES); desenharRodape(); toast(t('gerador.matriz.esquecidas')); });

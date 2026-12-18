@@ -17,3 +17,4 @@
 .rodape-gerador { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; font-size: 14px; }
 .rodape-gerador p { margin: 0; }
 .rodape-gerador .link { display: inline-flex; align-items: center; color: var(--cor-texto-suave); }
+.links-sisbia { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }

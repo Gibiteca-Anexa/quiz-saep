@@ -23,9 +23,6 @@
       "faltaMatrizSemCurso": "Agora abra a planilha da matriz SAEP do curso.",
       "faltaPdf": "Matriz guardada. Agora abra o PDF da avaliação.",
       "ondeFica": "A matriz é a planilha que vem do SISBIA (.xls). Abra uma vez: o navegador guarda para as próximas partidas.",
-      "baixarAvaliacao": "Baixar avaliação do SISBIA",
-      "baixarMatriz": "Baixar matriz SAEP do SISBIA",
-      "abreNovaAba": "Abre o SISBIA em outra aba. Precisa do login do SENAI.",
       "exemplo": "experimentar com questões de exemplo",
       "resumo": "{n} questões prontas para jogar.",
       "problemas": "{n} questões foram puladas por problema no arquivo:",
@@ -687,5 +684,10 @@
       "jsonSisbia": "Este banco veio do SISBIA. Aqui só se abrem bancos de perguntas próprias.",
       "imagem": "Não consegui abrir essa imagem."
     }
+  },
+  "sisbia": {
+    "baixarMatriz": "Baixar matriz SAEP do SISBIA",
+    "baixarAvaliacao": "Baixar avaliação do SISBIA",
+    "abreNovaAba": "Abre o SISBIA em outra aba. Precisa do login do SENAI."
   }
 }

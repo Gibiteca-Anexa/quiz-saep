@@ -27,15 +27,35 @@
   <div class="janela" id="janela" aria-live="polite">
     <p class="janela-passo nao-imprimir" id="janela-passo"></p>
 
-    <!-- Passo 1: banco -->
+    <!-- Passo 1: banco. I1 (18/12): o professor põe o PDF da avaliação do SISBIA + a planilha da matriz SAEP
+         e o banco é montado aqui mesmo (js/gerador/gerar.js), sem arquivo JSON. Depois segue para a Turma. -->
     <div class="passo" data-passo="1">
       <h2 data-t="preparar.banco.titulo"></h2>
       <p class="explica" data-t="preparar.banco.ajuda"></p>
+      <ol class="explica lista-passos">
+        <li data-t="gerador.pdf.passo1"></li>
+        <li data-t="gerador.pdf.passo2"></li>
+      </ol>
+      <div class="banco-arquivos">
+        <label class="zona-soltar" id="zona-pdf">
+          <span class="zona-rotulo" data-t="preparar.banco.pdf"></span>
+          <span class="btn pri" data-t="gerador.pdf.abrir"></span>
+          <span class="suave" id="pdf-estado"></span>
+          <input type="file" id="f-pdf" accept=".pdf,application/pdf" hidden>
+        </label>
+        <label class="zona-soltar" id="zona-matriz">
+          <span class="zona-rotulo" data-t="preparar.banco.matriz"></span>
+          <span class="btn pri" data-t="gerador.matriz.abrir"></span>
+          <span class="suave" id="matriz-estado"></span>
+          <input type="file" id="f-matriz" accept=".xls,.xlsx,.ods,.json,application/json,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+        </label>
+      </div>
+      <p class="explica suave" data-t="preparar.banco.ondeFica"></p>
+      <progress id="banco-progresso" max="1" value="0" hidden></progress>
+      <p class="aviso" id="banco-erro" role="alert"></p>
       <div id="info-banco" class="info"></div>
-      <label class="btn pri grande"><span data-t="preparar.banco.abrir"></span><input type="file" id="f-banco" accept=".json,application/json" hidden></label>
-      <button class="link" id="b-exemplo" data-t="preparar.banco.exemplo"></button>
-      <a class="link" id="b-gerador" href="gerador/" data-t="preparar.banco.gerador"></a>
       <button class="btn pri grande" id="b-banco-seguir" data-t="preparar.continuar" hidden></button>
+      <button class="link" id="b-exemplo" data-t="preparar.banco.exemplo"></button>
     </div>
 
     <!-- Passo 2: turma -->

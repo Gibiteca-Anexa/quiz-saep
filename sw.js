@@ -1,6 +1,6 @@
 // Guarda os arquivos do app no aparelho para abrir sem internet depois da primeira visita.
 // Ao publicar uma versão nova, mude VERSAO para o navegador baixar tudo de novo.
-const VERSAO = 'quiz-saep-v3.3-planilha-2026-12-18';
+const VERSAO = 'quiz-saep-v3.4-pdf-no-passo1-2026-12-18';
 const ARQUIVOS = [
   './', 'index.html', 'celular.html', 'manifest.webmanifest',
   'css/app.css', 'tema/tema.css', 'tema/tema-escolar.css', 'textos/pt-BR.json', 'config/padrao.json',
@@ -12,7 +12,7 @@ const ARQUIVOS = [
   'tema/icones/ampulheta.svg', 'tema/icones/relogio.svg', 'tema/icones/podio.svg', 'tema/icones/olho-fechado.svg', 'tema/icones/icone.svg',
   'exemplo/banco-exemplo.json',
   'gerador/', 'gerador/index.html', 'css/gerador.css',
-  'js/gerador/app-gerador.js', 'js/gerador/extrair.js', 'js/gerador/sisbia.js', 'js/gerador/capacidade.js', 'js/gerador/montar.js', 'js/gerador/planilha.js',
+  'js/gerador/app-gerador.js', 'js/gerador/extrair.js', 'js/gerador/sisbia.js', 'js/gerador/capacidade.js', 'js/gerador/montar.js', 'js/gerador/planilha.js', 'js/gerador/gerar.js',
   'vendor/xlsx/xlsx.core.min.js', 'config/palavras-chave/tecnico-em-programacao-de-jogos-digitais.json',
   'vendor/pdfjs/pdf.min.mjs', 'vendor/pdfjs/pdf.worker.min.mjs',
 ];

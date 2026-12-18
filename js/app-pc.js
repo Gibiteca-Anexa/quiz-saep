@@ -138,6 +138,7 @@ function desenharPreparar() {
   desenharPassos();
   const f = { banco: desenharPassoBanco, turma: desenharPassoTurma, historico: desenharPassoHistorico, resumo: desenharResumo, config: desenharPassoConfig, placas: desenharPassoPlacas }[PASSOS[S.passo - 1]];
   f && f();
+  enviarEstado();
 }
 
 // ---- Passo 1: banco ----
@@ -385,10 +386,14 @@ function abrirPopCelular() {
   const d = $('pop-celular');
   if (!d.open) d.showModal();
 }
+// A preparação terminou ("Confirmar lista") e ainda não há partida: o botão "Começar partida" vale no PC e no celular.
+function podeComecarAgora(semCelular = false) {
+  return !S.partida && !!S.banco && S.alcancado >= PASSOS.length && document.body.dataset.tela === 'preparar' && (semCelular || S.pares > 0);
+}
 function desenharPopCelular() {
   mostrarConexao();
   const naPartida = !!S.partida && S.partida.fase !== 'fim';
-  const podeComecar = !naPartida && S.alcancado >= PASSOS.length && document.body.dataset.tela === 'preparar';
+  const podeComecar = !naPartida && podeComecarAgora(true);
   const ok = S.pares > 0;
   $('pop-celular').classList.toggle('na-partida', naPartida);
   $('pop-celular').classList.toggle('conectado', ok);
@@ -461,7 +466,8 @@ function enviarEstado() {
   const estado = {
     fase, questao: p ? p.indice + 1 : 0, total: p ? p.rodadas.length : 0,
     placas: p ? p.placas : [], lidas: esc_ ? p.lidas() : [],
-    botao: p ? chaveBotaoPrincipal() : null,
+    // Pedido de 18/12: "Começar partida" também no celular, quando a preparação terminou.
+    botao: p ? chaveBotaoPrincipal() : (podeComecarAgora() ? 'preparar.comecar' : null),
     prorrogar: !!(p && p.fase === 'questao' && fase === 'questao'),
     mais2: !!pz,
     // Tempo relativo: o relógio do celular pode estar diferente do PC.
@@ -486,7 +492,8 @@ function receberLeituras(lista) {
 // O comando só vale se o PC ainda estiver no estado em que o celular apertou.
 function receberComando(c) {
   const p = S.partida;
-  if (!p || !c || c.fase !== faseNaTela() || +c.questao !== p.indice + 1) return;
+  if (!p) { if (c && c.acao === 'principal' && c.fase === 'preparando' && podeComecarAgora()) comecarPartida(); return; }
+  if (!c || c.fase !== faseNaTela() || +c.questao !== p.indice + 1) return;
   if (c.acao === 'principal') acaoPrincipal();
   else if (c.acao === 'prorrogacao') prorrogar();
   else if (c.acao === 'mais2') maisTempo();
@@ -889,7 +896,7 @@ function ligar() {
     atualizarResumoPlacas();
   });
   $('t-imprimir').addEventListener('click', () => { document.body.classList.add('imprimindo-lista'); window.print(); document.body.classList.remove('imprimindo-lista'); });
-  $('b-confirmar-lista').addEventListener('click', () => { lerConfiguracao(); S.alcancado = PASSOS.length; desenharPassos(); abrirPopCelular(); });
+  $('b-confirmar-lista').addEventListener('click', () => { lerConfiguracao(); S.alcancado = PASSOS.length; desenharPassos(); abrirPopCelular(); enviarEstado(); });
   // Pop-up do celular
   $('b-celular-prep').addEventListener('click', abrirPopCelular);
   $('j-celulares').addEventListener('click', abrirPopCelular);

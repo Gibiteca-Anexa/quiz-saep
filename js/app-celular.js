@@ -1,7 +1,12 @@
 // Celular do professor: lê as placas pela câmera e manda só NÚMERO + LETRA + certeza/dúvida para o PC.
-// O celular não recebe nomes de estudantes nem as respostas certas.
+// V2-3: a câmera só liga para escanear (liga sozinha no escaneamento e desliga quando ele acaba).
+// V2-9 (aprovado 17/12): só o professor vê o celular. No escaneamento, o vídeo fica ao vivo por baixo e,
+// por cima de cada placa, aparece o nome do estudante e a cor do resultado:
+//   azul = certa com certeza · verde = certa com dúvida · amarelo = errada com dúvida · vermelho = errada com certeza.
+// Para isso o PC manda, só durante o escaneamento, a resposta certa e os nomes. Nada fica salvo no celular.
 import { carregarTextos, t, aplicarTextos } from './textos.js';
 import { abrirConexao } from './conexao.js';
+import { Pavio } from './pavio.js';
 
 const $ = id => document.getElementById(id);
 const MAXLADO = 1920;          // maior lado analisado por quadro (câmera ao vivo)
@@ -11,12 +16,13 @@ const REENVIO_MS = 3000;       // reenvia as leituras confirmadas, caso alguma m
 const hash = new URLSearchParams(location.hash.slice(1));
 const C = {
   cfg: {}, cv: null, leitor: null, conexao: null, pares: 0,
-  estado: { fase: 'preparando', questao: 0, total: 0, placas: [], lidas: [], botao: null, prorrogar: false, prazo: null },
+  estado: { fase: 'preparando', questao: 0, total: 0, placas: [], lidas: [], botao: null, prorrogar: false, mais2: false, prazo: null, gabarito: null, nomes: {} },
   candidatos: new Map(), // placa -> { chave, n }
   enviadas: new Map(),   // placa -> { placa, letra, duvida }
-  camera: null, chaveQuestao: null,
+  camera: null, chaveQuestao: null, pavio: null, cameraFalhou: false,
 };
 
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function toast(msg, ms = 4000) { const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), ms); }
 function status(txt, tipo = '') { const s = $('c-status'); s.textContent = txt; s.className = 'cel-status ' + tipo; }
 
@@ -41,6 +47,7 @@ function leitorPronto() {
   $('c-camera').disabled = false;
   $('c-foto-btn').removeAttribute('aria-disabled');
   atualizarTela();
+  sincronizarCamera();
 }
 
 function lerImagem(fonte, w, h, maxLado) {
@@ -55,22 +62,36 @@ function lerImagem(fonte, w, h, maxLado) {
   return r;
 }
 
-function desenhar(fonte, w, h, leituras) {
+// Cor de cada placa lida (V2-9). Sem resposta certa conhecida, ou placa fora da turma: cinza.
+function corDaLeitura(r, cs) {
+  const e = C.estado;
+  if (!e.placas.includes(r.aluno) || !e.gabarito) return cs.getPropertyValue('--cor-texto-suave').trim() || '#999';
+  const certa = r.letra === e.gabarito;
+  const v = certa ? (r.duvida ? '--cel-certa-duvida' : '--cel-certa-certeza') : (r.duvida ? '--cel-errada-duvida' : '--cel-errada-certeza');
+  return cs.getPropertyValue(v).trim() || '#999';
+}
+function rotulo(placa) { return C.estado.nomes[placa] || String(placa); }
+
+// Ao vivo (video): o canvas fica por cima do vídeo e recebe só as marcações.
+// Foto: o canvas desenha a foto e as marcações.
+function desenhar(fonte, w, h, leituras, aoVivo) {
   const cnv = $('c-canvas');
   const k = Math.min(1, 1280 / Math.max(w, h));
-  cnv.width = Math.round(w * k); cnv.height = Math.round(h * k);
-  const g = cnv.getContext('2d'); g.drawImage(fonte, 0, 0, cnv.width, cnv.height);
+  const W = Math.round(w * k), H = Math.round(h * k);
+  if (cnv.width !== W || cnv.height !== H) { cnv.width = W; cnv.height = H; }
+  cnv.classList.toggle('sobre-video', !!aoVivo);
+  $('c-video').hidden = !aoVivo;
+  const g = cnv.getContext('2d');
+  g.clearRect(0, 0, W, H);
+  if (!aoVivo) g.drawImage(fonte, 0, 0, W, H);
   const cs = getComputedStyle(document.documentElement);
-  const corOk = cs.getPropertyValue('--cor-certo').trim() || '#2e9e5b', corFora = cs.getPropertyValue('--cor-texto-suave').trim() || '#999';
-  const fs = Math.max(16, cnv.width / 30);
-  const turma = new Set(C.estado.placas);
+  const fs = Math.max(16, W / 30);
   for (const r of leituras) {
     const p = r.pts.map(([x, y]) => [x * k, y * k]);
-    const cor = turma.has(r.aluno) ? corOk : corFora;
+    const cor = corDaLeitura(r, cs);
     g.lineWidth = Math.max(3, fs / 6); g.strokeStyle = cor; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke();
-    // Só o número (o celular não mostra a letra para não influenciar ninguém)
-    const txt = String(r.aluno); g.font = `800 ${fs}px system-ui, sans-serif`;
-    const tw = g.measureText(txt).width + 12, x = r.cx * k - tw / 2, y = Math.max(0, Math.min(...p.map(q => q[1])) - fs * 1.4);
+    const txt = rotulo(r.aluno); g.font = `800 ${fs}px system-ui, sans-serif`;
+    const tw = g.measureText(txt).width + 12, x = Math.max(0, Math.min(W - tw, r.cx * k - tw / 2)), y = Math.max(0, Math.min(...p.map(q => q[1])) - fs * 1.4);
     g.fillStyle = cor; g.fillRect(x, y, tw, fs * 1.3); g.fillStyle = '#fff'; g.fillText(txt, x + 6, y + fs * 1.05);
   }
 }
@@ -96,25 +117,28 @@ function somar(leituras, quadrosParaConfirmar) {
   if (novas.length) { C.conexao && C.conexao.enviarLeituras(novas); desenharGrade(); }
 }
 
-// ---------- câmera ----------
+// ---------- câmera (V2-3: só liga para escanear) ----------
 async function ligarCamera() {
-  if (C.camera) return desligarCamera();
+  if (C.camera || C.ligando) return;
+  C.ligando = true;
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
-  catch (e) { toast(t('celular.cameraNegada'), 7000); return; }
-  const v = $('c-video'); v.srcObject = stream; await v.play();
+  catch (e) { C.ligando = false; C.cameraFalhou = true; toast(t('celular.cameraNegada'), 7000); atualizarTela(); return; }
+  C.ligando = false;
+  if (C.estado.fase !== 'escaneamento') { stream.getTracks().forEach(tr => tr.stop()); return; } // o escaneamento acabou enquanto abria
+  C.cameraFalhou = false;
+  const v = $('c-video'); v.srcObject = stream; v.hidden = false;
+  try { await v.play(); } catch (e) { /* alguns navegadores pedem toque: o botão continua na tela */ }
   let wake = null; try { wake = await navigator.wakeLock?.request('screen'); } catch (e) { /* sem wake lock */ }
   C.camera = { stream, ativo: true, wake };
-  $('c-camera').textContent = t('celular.desligarCamera');
   const passo = () => {
     if (!C.camera || !C.camera.ativo) return;
     if (v.videoWidth) {
-      const ativo = C.estado.fase === 'escaneamento';
-      const leit = ativo ? lerImagem(v, v.videoWidth, v.videoHeight, MAXLADO) : [];
-      desenhar(v, v.videoWidth, v.videoHeight, leit);
+      const leit = lerImagem(v, v.videoWidth, v.videoHeight, MAXLADO);
+      desenhar(v, v.videoWidth, v.videoHeight, leit, true);
       somar(leit, C.cfg.leitura_quadros_para_confirmar || 2);
     }
-    setTimeout(passo, C.estado.fase === 'escaneamento' ? 40 : 250);
+    setTimeout(passo, 40);
   };
   passo();
   atualizarTela();
@@ -123,8 +147,19 @@ function desligarCamera() {
   if (!C.camera) return;
   C.camera.ativo = false; C.camera.stream.getTracks().forEach(tr => tr.stop());
   try { C.camera.wake && C.camera.wake.release(); } catch (e) { /* ok */ }
-  C.camera = null; $('c-camera').textContent = t('celular.ligarCamera');
+  C.camera = null;
+  const v = $('c-video'); v.srcObject = null; v.hidden = true;
+  const cnv = $('c-canvas'); cnv.getContext('2d').clearRect(0, 0, cnv.width, cnv.height); cnv.classList.remove('sobre-video');
   atualizarTela();
+}
+// Liga no escaneamento, desliga fora dele.
+function sincronizarCamera() {
+  if (!C.leitor) return;
+  if (C.estado.fase === 'escaneamento') { if (!C.camera && !C.cameraFalhou) ligarCamera(); }
+  else {
+    C.cameraFalhou = false; desligarCamera();
+    const cnv = $('c-canvas'); cnv.getContext('2d').clearRect(0, 0, cnv.width, cnv.height);
+  }
 }
 async function lerFoto(file) {
   if (!C.leitor) return;
@@ -132,7 +167,7 @@ async function lerFoto(file) {
   status(t('celular.lendoFoto'));
   let bmp; try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { try { bmp = await createImageBitmap(file); } catch (e2) { status(t('celular.fotoInvalida'), 'erro'); return; } }
   const leit = lerImagem(bmp, bmp.width, bmp.height, MAXLADO_FOTO);
-  desenhar(bmp, bmp.width, bmp.height, leit);
+  desenhar(bmp, bmp.width, bmp.height, leit, false);
   somar(leit, 1); // foto: um quadro basta (como no leitor aprovado)
   toast(t('celular.fotoLida', { n: leit.filter(r => C.estado.placas.includes(r.aluno)).length }));
   atualizarTela();
@@ -143,10 +178,15 @@ function receberEstado(e) {
   if (!e || typeof e !== 'object') return;
   const chave = e.questao + ':' + (e.fase === 'escaneamento' ? 'esc' : 'outro');
   if (chave !== C.chaveQuestao) { C.candidatos.clear(); C.enviadas.clear(); C.chaveQuestao = chave; }
-  $('c-principal').disabled = false; $('c-prorrogar').disabled = false;
+  for (const id of ['c-principal', 'c-prorrogar', 'c-mais2']) $(id).disabled = false;
+  const nomes = {};
+  if (e.nomes && typeof e.nomes === 'object') for (const [k, v] of Object.entries(e.nomes)) nomes[+k] = String(v);
   C.estado = { fase: e.fase, questao: e.questao | 0, total: e.total | 0, placas: (e.placas || []).map(Number), lidas: (e.lidas || []).map(Number),
-    botao: typeof e.botao === 'string' ? e.botao : null, prorrogar: !!e.prorrogar, prazo: e.prazo && typeof e.prazo === 'object' ? { ...e.prazo, fimEm: Date.now() + (+e.prazo.restMs || 0) } : null };
+    botao: typeof e.botao === 'string' ? e.botao : null, prorrogar: !!e.prorrogar, mais2: !!e.mais2,
+    gabarito: typeof e.gabarito === 'string' ? e.gabarito : null, nomes,
+    prazo: e.prazo && typeof e.prazo === 'object' ? { ...e.prazo, fimEm: Date.now() + (+e.prazo.restMs || 0) } : null };
   document.body.dataset.fase = C.estado.fase;
+  sincronizarCamera();
   atualizarTela();
 }
 
@@ -154,7 +194,8 @@ function desenharGrade() {
   const g = $('c-grade'), e = C.estado;
   if (e.fase !== 'escaneamento') { g.innerHTML = ''; return; }
   const lidas = new Set(e.lidas);
-  g.innerHTML = e.placas.map(n => `<span class="placa-num ${lidas.has(n) ? 'lida' : C.enviadas.has(n) ? 'enviada' : 'falta'}">${n}</span>`).join('');
+  g.classList.toggle('nomes', Object.keys(e.nomes).length > 0);
+  g.innerHTML = e.placas.map(n => `<span class="placa-num ${lidas.has(n) ? 'lida' : C.enviadas.has(n) ? 'enviada' : 'falta'}">${esc(rotulo(n))}</span>`).join('');
 }
 
 function atualizarTela() {
@@ -169,7 +210,11 @@ function atualizarTela() {
   else if (e.fase === 'preparando' || !e.questao) status(t('celular.aguardandoPartida'));
   else if (['apresentacao', 'questao', 'prorrogacao', 'resultado', 'placar'].includes(e.fase)) status(t('celular.' + e.fase, { questao: e.questao, total: e.total }));
   else status(t('celular.aguardandoPartida'));
-  if (!C.camera && C.leitor && e.fase === 'escaneamento') status(t('celular.ligueACamera'), 'ativo');
+  if (!C.camera && C.leitor && e.fase === 'escaneamento' && C.cameraFalhou) status(t('celular.ligueACamera'), 'ativo');
+  const esc_ = e.fase === 'escaneamento';
+  $('c-escanear').hidden = !esc_;
+  $('c-camera').hidden = !esc_ || !!C.camera || !C.cameraFalhou;
+  $('c-legenda').hidden = !esc_ || !e.gabarito;
   desenharGrade();
   desenharBotoes();
 }
@@ -182,25 +227,28 @@ function desenharBotoes() {
   if (!on) return;
   $('c-principal').textContent = t(e.botao);
   $('c-prorrogar').hidden = !e.prorrogar;
+  $('c-mais2').hidden = !e.mais2;
 }
 function comando(acao) {
   const e = C.estado;
   if (!C.conexao || !C.conexao.enviarComando({ acao, fase: e.fase, questao: e.questao })) { toast(t('celular.procurandoPC')); return; }
   if (navigator.vibrate) navigator.vibrate(20);
   // Evita apertar duas vezes antes de o PC responder: o botão volta quando chega o novo estado.
-  $('c-principal').disabled = true; $('c-prorrogar').disabled = true;
-  setTimeout(() => { $('c-principal').disabled = false; $('c-prorrogar').disabled = false; }, 1500);
+  const ids = ['c-principal', 'c-prorrogar', 'c-mais2'];
+  for (const id of ids) $(id).disabled = true;
+  setTimeout(() => { for (const id of ids) $(id).disabled = false; }, 1500);
 }
 
-// Barra do prazo (mesma regra do PC, sem segundos). O PC manda quanto falta; o celular conta a partir da chegada.
+// Barra do prazo em pavio (mesma regra do PC, sem segundos). O PC manda quanto falta; o celular conta a partir da chegada.
 function tique() {
   const pz = C.estado.prazo, caixa = $('c-prazo');
   if (!pz) { caixa.hidden = true; return; }
-  const rest = (pz.fimEm - Date.now()) / 1000;
-  const vis = pz.tipo === 'prorrogacao' || rest <= pz.aparece;
+  const rest = pz.pausado ? +pz.restMs : pz.fimEm - Date.now();
+  const vis = pz.tipo === 'prorrogacao' || rest <= pz.durMs;
   caixa.hidden = !vis;
   caixa.classList.toggle('prorrogacao', pz.tipo === 'prorrogacao');
-  $('c-prazo-barra').style.width = Math.max(0, Math.min(100, 100 * rest / pz.dur)) + '%';
+  if (!C.pavio) C.pavio = new Pavio($('c-pavio'));
+  C.pavio.definir({ fracao: rest / pz.durMs, tipo: pz.tipo === 'prorrogacao' ? 'prorrogacao' : 'questao', pausado: !!pz.pausado });
 }
 
 async function iniciar() {
@@ -208,9 +256,10 @@ async function iniciar() {
   aplicarTextos();
   document.title = t('celular.tituloPagina');
   C.cfg = await (await fetch('config/padrao.json', { cache: 'no-cache' })).json();
-  $('c-camera').addEventListener('click', ligarCamera);
+  $('c-camera').addEventListener('click', () => { C.cameraFalhou = false; ligarCamera(); });
   $('c-principal').addEventListener('click', () => comando('principal'));
   $('c-prorrogar').addEventListener('click', () => comando('prorrogacao'));
+  $('c-mais2').addEventListener('click', () => comando('mais2'));
   $('c-foto').addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) lerFoto(f); });
   setInterval(tique, 250);
   setInterval(() => { if (C.estado.fase === 'escaneamento' && C.enviadas.size && C.conexao) C.conexao.enviarLeituras([...C.enviadas.values()]); }, REENVIO_MS);

@@ -12,13 +12,13 @@
 </head>
 <body class="pc" data-tela="carregando">
 
-<!-- ============ PREPARAR (V1: fundo grande + uma janela por passo) ============ -->
+<!-- ============ PREPARAR (V2): fundo grande + uma janela por passo, na ordem aprovada em 17/12 ============
+     1 banco · 2 turma · 3 já jogou? (relatórios) · 4 resumo da turma · 5 configuração · 6 entrega das placas
+     Depois: pop-up do celular (QR code) e Começar partida. -->
 <section class="tela" id="tela-preparar" hidden>
   <header class="prep-topo nao-imprimir">
     <div class="marca"><h1 data-t="app.nome"></h1><p class="sub" data-t="app.slogan"></p></div>
-    <button class="btn-icone" id="b-config" data-t-aria="config.abrir" data-t-title="config.abrir">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
-    </button>
+    <button class="btn-icone celulares" id="b-celular-prep" data-t-title="jogo.celularesTitulo"></button>
   </header>
 
   <nav class="passos nao-imprimir" id="passos" data-t-aria="preparar.passosAria"></nav>
@@ -36,22 +36,13 @@
       <button class="btn pri grande" id="b-banco-seguir" data-t="preparar.continuar" hidden></button>
     </div>
 
-    <!-- Passo 2: histórico (opcional) -->
+    <!-- Passo 2: turma -->
     <div class="passo" data-passo="2">
-      <h2 data-t="preparar.historico.titulo"></h2>
-      <p class="explica" data-t="preparar.historico.ajuda"></p>
-      <div id="info-historico" class="info"></div>
-      <label class="btn pri grande"><span data-t="preparar.historico.abrir"></span><input type="file" id="f-historico" accept=".pdf,application/pdf" multiple hidden></label>
-      <button class="btn" id="b-historico-seguir" data-t="preparar.historico.pular"></button>
-      <button class="link perigo" id="b-limpar-historico" data-t="preparar.historico.limpar" hidden></button>
-    </div>
-
-    <!-- Passo 3: turma -->
-    <div class="passo" data-passo="3">
       <h2 data-t="preparar.turma.titulo"></h2>
       <div id="turma-salvas" hidden>
         <p class="explica" data-t="preparar.turma.ajudaSalvas"></p>
         <div id="turma-lista-salvas" class="opcoes-turma" role="radiogroup"></div>
+        <div id="turma-membros" class="membros" aria-live="polite"></div>
       </div>
       <div id="turma-nova">
         <p class="explica" data-t="preparar.turma.ajuda"></p>
@@ -75,8 +66,54 @@
       </div>
     </div>
 
-    <!-- Passo 4: entrega das placas -->
+    <!-- Passo 3: já jogou com esta turma? (relatórios anteriores) -->
+    <div class="passo" data-passo="3">
+      <h2 id="historico-titulo"></h2>
+      <p class="explica" data-t="preparar.historico.ajuda"></p>
+      <div id="info-historico" class="info"></div>
+      <label class="btn pri grande"><span data-t="preparar.historico.abrir"></span><input type="file" id="f-historico" accept=".pdf,application/pdf" multiple hidden></label>
+      <button class="btn" id="b-historico-seguir" data-t="preparar.historico.pular"></button>
+      <button class="link perigo" id="b-limpar-historico" data-t="preparar.historico.limpar" hidden></button>
+    </div>
+
+    <!-- Passo 4: resumo da turma (todas as partidas + última partida) -->
     <div class="passo" data-passo="4">
+      <div id="resumo" class="resumo"></div>
+      <button class="btn pri grande" id="b-resumo-seguir" data-t="preparar.continuar"></button>
+    </div>
+
+    <!-- Passo 5: configuração do quiz (V2-5). Os mesmos campos abrem na engrenagem durante a partida (V2-6). -->
+    <div class="passo" data-passo="5">
+      <h2 data-t="config.titulo"></h2>
+      <p class="explica" data-t="config.ajuda"></p>
+      <div id="lugar-config">
+        <div id="form-config" class="form-config">
+          <fieldset>
+            <legend data-t="config.grupoPartida"></legend>
+            <label class="campo"><span data-t="config.quantas"></span><input type="number" id="n-questoes" min="1" value="10"></label>
+            <label class="check"><input type="checkbox" id="k-embaralhar"><span data-t="config.embaralhar"></span></label>
+          </fieldset>
+          <fieldset>
+            <legend data-t="config.grupoTempo"></legend>
+            <label class="campo"><span data-t="config.prazo"></span><input type="number" id="n-prazo" min="1" max="30" step="0.5"></label>
+            <label class="campo"><span data-t="config.prorrogacao"></span><input type="number" id="n-prorrogacao" min="0.5" max="10" step="0.5"></label>
+          </fieldset>
+          <fieldset>
+            <legend data-t="config.grupoProjecao"></legend>
+            <label class="check"><input type="checkbox" id="k-placar"><span data-t="config.placar"></span></label>
+            <label class="check"><input type="checkbox" id="k-proj-acertou"><span data-t="config.quemAcertou"></span></label>
+            <label class="check"><input type="checkbox" id="k-proj-pct"><span data-t="config.porcentagem"></span></label>
+            <label class="check"><input type="checkbox" id="k-proj-ganhos"><span data-t="config.ganhos"></span></label>
+            <label class="check"><input type="checkbox" id="k-nomes"><span data-t="config.nomesProjecao"></span></label>
+          </fieldset>
+          <label class="check suave"><input type="checkbox" id="k-teste"><span data-t="config.modoTeste"></span></label>
+        </div>
+      </div>
+      <button class="btn pri grande" id="b-config-seguir" data-t="preparar.continuar"></button>
+    </div>
+
+    <!-- Passo 6: entrega das placas e "Confirmar lista" -->
+    <div class="passo" data-passo="6">
       <h2 class="nao-imprimir" data-t="preparar.placas.titulo"></h2>
       <h2 class="so-imprimir" id="t-titulo-impressao"></h2>
       <p class="explica nao-imprimir" id="placas-ajuda"></p>
@@ -85,36 +122,37 @@
       <button class="btn pri grande nao-imprimir" id="b-confirmar-lista" data-t="preparar.placas.confirmar"></button>
       <button class="link nao-imprimir" id="t-imprimir" data-t="turma.imprimir"></button>
     </div>
-
-    <!-- Passo 5: celular -->
-    <div class="passo" data-passo="5">
-      <h2 data-t="preparar.celular.titulo"></h2>
-      <div class="qr-area">
-        <div id="qr" class="qr" role="img" data-t-aria="preparar.celular.qrAria"></div>
-        <div>
-          <p class="explica" data-t="preparar.celular.ajuda"></p>
-          <p id="estado-conexao" class="conexao" aria-live="polite"></p>
-          <a id="link-celular" class="link-pequeno" target="_blank" rel="noopener" data-t="preparar.celular.abrirAqui"></a>
-        </div>
-      </div>
-      <p id="aviso-comecar" class="aviso"></p>
-      <button class="btn pri grande" id="b-comecar" data-t="preparar.comecar" disabled></button>
-      <button class="link" id="b-comecar-sem" data-t="preparar.comecarSemCelular" hidden></button>
-    </div>
   </div>
 </section>
 
-<!-- ============ CONFIGURAÇÃO (engrenagem) ============ -->
+<!-- ============ POP-UP DO CELULAR (V2-2 e V2-3) ============
+     Na preparação: QR code + Começar partida. Na partida: status da conexão; se o celular cair, o QR volta para reconectar. -->
+<dialog id="pop-celular" class="config pop-celular">
+  <form method="dialog">
+    <h2 data-t="preparar.celular.titulo"></h2>
+    <div class="qr-area">
+      <div id="qr" class="qr" role="img" data-t-aria="preparar.celular.qrAria"></div>
+      <div>
+        <p class="explica" data-t="preparar.celular.ajuda"></p>
+        <p id="estado-conexao" class="conexao" aria-live="polite"></p>
+        <a id="link-celular" class="link-pequeno" target="_blank" rel="noopener" data-t="preparar.celular.abrirAqui"></a>
+      </div>
+    </div>
+    <p id="aviso-comecar" class="aviso"></p>
+    <div class="linha fim">
+      <button class="btn" value="fechar" id="b-pop-fechar" data-t="preparar.celular.fechar"></button>
+      <button class="link" type="button" id="b-comecar-sem" data-t="preparar.comecarSemCelular" hidden></button>
+      <button class="btn pri grande" type="button" id="b-comecar" data-t="preparar.comecar" disabled></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============ ENGRENAGEM NA PARTIDA (V2-6): os mesmos campos do passo 5 ============ -->
 <dialog id="config" class="config">
   <form method="dialog">
     <h2 data-t="config.titulo"></h2>
-    <label class="campo"><span data-t="config.quantas"></span><input type="number" id="n-questoes" min="1" value="10"></label>
-    <label class="campo"><span data-t="config.prazo"></span><input type="number" id="n-prazo" min="0.5" max="30" step="0.5"></label>
-    <label class="campo"><span data-t="config.prorrogacao"></span><input type="number" id="n-prorrogacao" min="0.5" max="10" step="0.5"></label>
-    <label class="check"><input type="checkbox" id="k-tempo-auto"><span data-t="config.tempoAuto"></span></label>
-    <label class="check"><input type="checkbox" id="k-embaralhar"><span data-t="config.embaralhar"></span></label>
-    <label class="check"><input type="checkbox" id="k-nomes"><span data-t="config.nomesProjecao"></span></label>
-    <label class="check"><input type="checkbox" id="k-teste"><span data-t="config.modoTeste"></span></label>
+    <p class="explica" data-t="config.ajudaPartida"></p>
+    <div id="lugar-config-dialogo"></div>
     <div class="linha fim"><button class="btn pri" value="ok" data-t="config.fechar"></button></div>
   </form>
 </dialog>
@@ -148,11 +186,10 @@
 
   <nav class="controles" data-t-aria="jogo.controlesAria">
     <div class="grupo">
-      <button class="switch" id="sw-tempo" role="switch" aria-checked="true">
-        <img class="sw-icone" alt=""><span class="sw-rotulo"></span>
-      </button>
-      <button class="switch" id="sw-placar" role="switch" aria-checked="true">
-        <img class="sw-icone" alt=""><span class="sw-rotulo"></span>
+      <button class="btn icone-texto" id="b-pausar" aria-pressed="false"><span class="ico" aria-hidden="true"></span><span class="rot"></span></button>
+      <button class="btn icone-texto" id="b-mais2" data-t-aria="jogo.botoes.mais2Aria" data-t-title="jogo.botoes.mais2Aria" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="14" r="7"></circle><path d="M11 14v-3.5M11 14l2.5 1.5M9 4h4M11 4v3"></path><text x="16.2" y="8.2" font-size="7.5" font-weight="700" fill="currentColor" stroke="none" font-family="system-ui, sans-serif">+2</text></svg>
+        <span data-t="jogo.botoes.mais2"></span>
       </button>
       <button class="btn prorrogar" id="b-prorrogar" data-t="jogo.botoes.prorrogacao" hidden></button>
     </div>
@@ -160,14 +197,12 @@
       <button class="btn pri grande" id="b-principal"></button>
     </div>
     <div class="grupo direita">
-      <span id="proj-botoes" class="proj-botoes" hidden>
-        <button class="btn toggle" id="p-acertou" aria-pressed="false" data-t="jogo.projecao.quemAcertou"></button>
-        <button class="btn toggle" id="p-pct" aria-pressed="false" data-t="jogo.projecao.porcentagem"></button>
-        <button class="btn toggle" id="p-ganhos" aria-pressed="false" data-t="jogo.projecao.ganhos"></button>
-      </span>
       <button class="btn fino" id="b-reabrir" data-t="jogo.botoes.reabrir" hidden></button>
       <button class="btn fino" id="b-simular" data-t="jogo.botoes.simular" hidden></button>
-      <span id="j-celulares" class="celulares" data-t-title="jogo.celularesTitulo"></span>
+      <button class="btn fino celulares" id="j-celulares" data-t-title="jogo.celularesTitulo"></button>
+      <button class="btn-icone" id="b-engrenagem" data-t-aria="config.abrir" data-t-title="config.abrir">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+      </button>
       <button class="btn fino perigo" id="b-encerrar" data-t="jogo.botoes.encerrar"></button>
     </div>
   </nav>

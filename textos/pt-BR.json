@@ -22,7 +22,7 @@
     },
     "historico": {
       "titulo": "Já jogou com esta turma?",
-      "ajuda": "Abra o PDF da última partida (pode abrir vários). Assim o app sabe a dificuldade de cada questão. Se é a primeira vez, pule este passo.",
+      "ajuda": "Abra o PDF do relatório da última partida desta turma (pode abrir vários). O app mostra o resumo da turma e já sabe a dificuldade de cada questão. Se é a primeira vez, pule este passo.",
       "abrir": "Abrir relatório anterior",
       "limpar": "esquecer relatórios abertos",
       "resumo": "{partidas} partidas somadas.",
@@ -31,7 +31,9 @@
       "abertos": "{ok} relatórios lidos.",
       "falhas": "{ok} relatórios lidos, {falhas} não puderam ser lidos (não são relatórios do Quiz SAEP).",
       "abrirMais": "Abrir mais relatórios",
-      "pular": "Pular"
+      "pular": "Pular",
+      "tituloTurma": "Já jogou com a turma {turma}?",
+      "verResumo": "Ver resumo da turma"
     },
     "turma": {
       "titulo": "Monte a turma",
@@ -46,17 +48,22 @@
       "semListaLink": "jogar sem lista (só números de placa)",
       "comListaLink": "colar uma lista de nomes",
       "ajudaSemLista": "Sem lista, o resultado sai por número de placa.",
-      "editar": "editar os nomes desta turma"
+      "editar": "editar turma selecionada",
+      "membros": "{nome}: {n} estudantes"
     },
     "celular": {
       "titulo": "Conecte o celular",
-      "ajuda": "Abra a câmera do celular e leia o código. O celular recebe só números de placa.",
+      "ajuda": "Abra a câmera do celular e leia o código. O celular é só do professor: no escaneamento ele mostra o nome e a cor do resultado de cada placa.",
       "qrAria": "QR code para conectar o celular",
       "abrirAqui": "Abrir o leitor nesta máquina (teste)",
       "aguardando": "Nenhum celular conectado ainda.",
       "conectado1": "1 celular conectado.",
       "conectadoN": "{n} celulares conectados.",
-      "semInternet": "Sem internet: a conexão com o celular não está disponível agora."
+      "semInternet": "Sem internet: a conexão com o celular não está disponível agora.",
+      "fechar": "Voltar",
+      "voltarPartida": "Voltar para a partida",
+      "partidaCaiu": "O celular desconectou. Leia o código de novo com o celular; a partida continua de onde parou.",
+      "partidaConectado": "Celular conectado. A partida continua."
     },
     "comecar": "Começar partida",
     "avisoSemBanco": "Abra um banco de questões para começar.",
@@ -66,10 +73,11 @@
     "continuar": "Continuar",
     "passos": {
       "banco": "Banco",
-      "historico": "Histórico",
       "turma": "Turma",
-      "placas": "Placas",
-      "celular": "Celular"
+      "historico": "Já jogou?",
+      "resumo": "Resumo da turma",
+      "config": "Configuração",
+      "placas": "Placas"
     },
     "resumos": {
       "banco": "Banco: {titulo}",
@@ -78,7 +86,10 @@
       "turma": "Turma: {nome}",
       "semLista": "Sem lista: {n} placas",
       "placas": "Placas: {n} entregues",
-      "celular": "Celular conectado"
+      "celular": "Celular conectado",
+      "resumo": "Resumo visto",
+      "resumoVazio": "Resumo: primeira partida",
+      "config": "Configuração: {n} questões"
     },
     "placas": {
       "titulo": "Entregue as placas",
@@ -89,7 +100,7 @@
       "recebeu": "recebeu a placa {n}"
     },
     "comecarSemCelular": "começar sem celular (modo de teste)",
-    "avisoSemCelular": "O botão acende quando o celular conectar."
+    "avisoSemCelular": "O botão \"Começar partida\" acende quando o celular conectar."
   },
   "turma": {
     "nome": "Nome da turma",
@@ -128,20 +139,12 @@
       "simular": "Leitura simulada",
       "encerrar": "Encerrar partida",
       "mostrarQuestao": "Mostrar questão",
-      "prorrogacao": "Prorrogação"
-    },
-    "projecao": {
-      "quemAcertou": "Quem acertou",
-      "porcentagem": "% de acertos",
-      "ganhos": "Quem ganhou pontos"
-    },
-    "switch": {
-      "tempoAuto": "Tempo automático",
-      "tempoManual": "Tempo manual",
-      "tempoDica": "Automático: a barra aparece no último minuto e a questão passa sozinha para a prorrogação. Manual: sem barra; só os botões mudam a etapa.",
-      "placarLigado": "Placar entre questões",
-      "placarDesligado": "Placar escondido",
-      "placarDica": "Mostrar ou não o placar depois de cada questão"
+      "prorrogacao": "Prorrogação",
+      "pausar": "Pausar",
+      "despausar": "Continuar",
+      "mais2": "+2 min",
+      "mais2Aria": "Mais 2 minutos no tempo",
+      "mais2Feito": "Mais 2 minutos."
     },
     "faixa": {
       "questao": "Leia a questão com atenção.",
@@ -156,7 +159,8 @@
       "barra": "Escolha a sua resposta",
       "prorrogacao": "Prazo de prorrogação",
       "prorrogacaoFim": "Fim da prorrogação: mostre a sua placa quando o professor mandar",
-      "faltam": "Faltam: {nomes}"
+      "faltam": "Faltam: {nomes}",
+      "pausado": "Tempo pausado"
     },
     "apresentacao": {
       "questaoDe": "Questão {n} de {total}",
@@ -179,7 +183,8 @@
     "novaPartida": "Nova partida",
     "gerando": "Gerando PDF…",
     "lembrete": "O app não guarda nada: baixe o relatório para usar os níveis de dificuldade nas próximas partidas.",
-    "lugar": "{n}º lugar"
+    "lugar": "{n}º lugar",
+    "arquivo": "relatorio-de-fim-de-partida"
   },
   "niveis": {
     "muito_facil": "Muito fácil",
@@ -267,25 +272,30 @@
     "semInternet": "Sem internet: não foi possível conectar ao computador.",
     "carregandoLeitor": "Carregando o leitor de placas (só demora na primeira vez)…",
     "erroLeitor": "Não consegui carregar o leitor. Confira a internet e recarregue a página.",
-    "ligarCamera": "Ligar câmera",
-    "desligarCamera": "Desligar câmera",
+    "ligarCamera": "Abrir a câmera",
     "tirarFoto": "Tirar foto da turma",
     "cameraNegada": "A câmera não abriu. Permita o uso da câmera para este site ou use \"Tirar foto da turma\".",
     "aguardandoPartida": "Aguardando o computador começar a partida.",
     "aguardeEscaneamento": "Espere o computador entrar no escaneamento.",
-    "ligueACamera": "Escaneamento aberto: ligue a câmera.",
+    "ligueACamera": "A câmera não abriu sozinha: toque em \"Abrir a câmera\".",
     "escaneando": "Questão {questao}: {lidas} de {total} placas lidas.",
     "lendoFoto": "Lendo a foto…",
     "fotoInvalida": "Não consegui abrir essa imagem.",
     "fotoLida": "{n} placas da turma nesta foto.",
     "fim": "Partida encerrada.",
-    "dica": "Passe o celular devagar pela sala. Número verde = placa lida. A letra não aparece aqui.",
+    "dica": "Passe o celular devagar pela sala. Sobre cada placa aparece o nome e a cor do resultado.",
     "apresentacao": "Questão {questao} de {total}: apresentação no computador.",
     "questao": "Questão {questao} de {total} na tela.",
     "prorrogacao": "Questão {questao}: prazo de prorrogação.",
     "resultado": "Questão {questao}: resultado na tela.",
     "placar": "Placar na tela.",
-    "botaoIgual": "Os botões abaixo são os mesmos do computador."
+    "botaoIgual": "Os botões abaixo são os mesmos do computador.",
+    "legendaTitulo": "Cores",
+    "legCertoCerteza": "certa com certeza",
+    "legCertoDuvida": "certa com dúvida",
+    "legErradoDuvida": "errada com dúvida",
+    "legErradoCerteza": "errada com certeza",
+    "cameraAuto": "A câmera liga sozinha no escaneamento e desliga quando ele acaba."
   },
   "erros": {
     "bancoNaoEJson": "Esse arquivo não é um banco de questões válido (JSON).",
@@ -301,12 +311,75 @@
     "abrir": "Configuração do quiz",
     "titulo": "Configuração do quiz",
     "quantas": "Número de questões da partida",
-    "prazo": "Prazo de cada questão (minutos)",
+    "prazo": "Prazo de cada questão (minutos). A barra aparece depois do 1º minuto.",
     "prorrogacao": "Prorrogação (minutos)",
-    "tempoAuto": "Tempo automático (a barra aparece no último minuto do prazo)",
     "embaralhar": "Sortear a ordem das questões",
     "nomesProjecao": "Mostrar os nomes dos estudantes (em vez do número da placa)",
     "modoTeste": "Modo de teste (botão de leitura simulada)",
-    "fechar": "Pronto"
+    "fechar": "Pronto",
+    "ajuda": "Estas escolhas valem para a partida inteira. Durante a partida, a engrenagem abre esta mesma configuração.",
+    "ajudaPartida": "As mudanças valem na hora. Se mudar o prazo durante uma questão, a diferença entra no tempo que falta.",
+    "grupoPartida": "Partida",
+    "grupoTempo": "Tempo",
+    "grupoProjecao": "O que aparece na projeção",
+    "placar": "Placar entre questões",
+    "quemAcertou": "Quem acertou (no resultado)",
+    "porcentagem": "% de acertos da turma (no resultado)",
+    "ganhos": "Quem ganhou ou perdeu pontos (no resultado)"
+  },
+  "resumo": {
+    "titulo": "Resumo da turma {turma}",
+    "vazio": "Nenhuma partida desta turma nos relatórios abertos.",
+    "partidas1": "1 partida jogada",
+    "partidasN": "{n} partidas jogadas",
+    "todas": "Todas as partidas",
+    "medalhasTitulo": "Medalhas e insígnias",
+    "semMedalhas": "Ainda sem medalhas.",
+    "semDadosPorEstudante": "Os relatórios abertos são da V1 e não têm dados por estudante. Medalhas e ranking geral aparecem a partir das próximas partidas.",
+    "rankingGeral": "Ranking geral",
+    "pontosPrecisao": "pontos · precisão",
+    "evolucao": "Evolução da turma (acertos por partida)",
+    "evolucaoEixo": "Eixo de baixo: número da partida.",
+    "evolucaoAria": "Acertos da turma por partida: {lista}",
+    "medalhas": {
+      "mestre": {
+        "titulo": "Mestre do quiz",
+        "quem1": "{nome} · 1 vez em 1º",
+        "quemN": "{nome} · {n} vezes em 1º"
+      },
+      "seqVitorias": {
+        "titulo": "Maior sequência de vitórias",
+        "quem": "{nome} · {n} partidas seguidas"
+      },
+      "seqAcertos": {
+        "titulo": "Maior sequência de acertos",
+        "quem": "{nome} · {n} certas seguidas"
+      },
+      "precisao": {
+        "titulo": "Melhor precisão",
+        "quem1": "{nome} · {pct} em 1 partida",
+        "quemN": "{nome} · {pct} em {n} partidas"
+      },
+      "ascendente": {
+        "titulo": "Estrela ascendente",
+        "quem": "{nome} · +{pts} pts na última"
+      },
+      "engajada": {
+        "titulo": "Turma engajada",
+        "quem": "Todos responderam todas as questões da última"
+      }
+    },
+    "ultima": {
+      "titulo": "Última partida",
+      "tituloData": "Última partida · {data}",
+      "acertos": "Acertos da turma",
+      "maior": "Maior pontuação",
+      "menor": "Menor pontuação",
+      "certezasCertas": "Certezas certas",
+      "participacao": "Participação",
+      "ranking": "Ranking",
+      "dificeis": "Questões em que a turma mais errou",
+      "acertoQuestao": "{pct} de acerto"
+    }
   }
 }

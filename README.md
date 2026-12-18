@@ -10,7 +10,7 @@ Quiz de sala para o SAEP do SENAI. O estudante responde com uma placa impressa e
 
 **Relatórios.** No fim da partida, o app gera um PDF com resultados por estudante, por questão, por capacidade SAEP, certeza x acerto, participação e ranking, além de uma planilha CSV. O PDF guarda dentro dele os dados da partida, sem nomes, e pode ser reaberto nas próximas aulas para acompanhar o progresso.
 
-**Privacidade em primeiro lugar.** Sem login, sem cadastro, sem servidor. A lista de nomes fica só no navegador do computador do professor e nunca vai para o celular nem para a internet. O celular trabalha apenas com números de placa. O app não guarda histórico: ele fica nos arquivos, com o professor.
+**Privacidade em primeiro lugar.** Sem login, sem cadastro, sem servidor. A lista de nomes fica só no navegador do computador do professor. Durante o escaneamento, o celular do professor recebe os nomes pela conexão cifrada com o computador, só para escrever o nome sobre cada placa; o celular não guarda nada. O app não guarda histórico: ele fica nos arquivos, com o professor.
 
 **Questões à parte.** O app não traz questões. Cada professor abre o próprio banco de questões (arquivo JSON), e o mesmo app serve para qualquer curso ou banco.
 
@@ -21,17 +21,18 @@ Um projeto do selo **Gibiteca Anexa**, de fomento à cultura e à educação.
 A preparação é guiada: uma janela por passo, com a barra de passos no alto (dá para voltar a qualquer passo já feito).
 
 1. **Banco**: escolha o arquivo `.json` do banco de questões (ou use o banco de exemplo).
-2. **Histórico** (opcional): abra os PDFs de partidas anteriores, para o app saber a dificuldade de cada questão. Ou pule.
-3. **Turma**: cole os nomes (um por linha) ou continue com uma turma salva neste computador. Também dá para jogar sem lista, só com números de placa.
-4. **Placas**: o app mostra "Placa 1 → nome". Desmarque quem não recebeu e clique em **Confirmar lista**.
-5. **Celular**: leia o QR code com o celular. **Começar partida** acende quando o celular conecta.
+2. **Turma**: escolha uma turma salva neste computador (o app mostra quem está nela) ou cole os nomes, um por linha. "Editar turma selecionada" muda os nomes. Também dá para jogar sem lista, só com números de placa.
+3. **Já jogou com esta turma?**: abra os PDFs das partidas anteriores, para o app saber a dificuldade de cada questão e montar o resumo. Na primeira vez, pule.
+4. **Resumo da turma** (só aparece com relatório aberto): todas as partidas (medalhas e insígnias, ranking geral com precisão, evolução dos acertos) e a última partida (números, ranking e as questões em que a turma mais errou).
+5. **Configuração do quiz**: número de questões, ordem, prazo, prorrogação e o que aparece na projeção (placar entre questões, quem acertou, % de acertos, quem ganhou pontos, nomes).
+6. **Placas**: o app mostra "Placa 1 → nome". Desmarque quem não recebeu e clique em **Confirmar lista**. Abre o pop-up do celular: leia o QR code; **Começar partida** acende quando o celular conecta.
 
 Na partida, cada questão passa por: **Apresentação** (pontos, dificuldade e capacidade) → **Questão** → **Prorrogação** (se precisar) → **Escaneamento** (conferência final) → **Resultado** → Placar.
 O botão grande, a barra de espaço e o botão igual no celular avançam; apertar no celular vale como apertar no PC e muda o estado na hora.
-Com o tempo automático, a barra do prazo só aparece no último minuto dos 5 minutos; ao acabar, começa a prorrogação de 1 minuto (barra vermelha piscando de leve). O escaneamento não tem tempo: o professor encerra.
-No fim, o ranking final mostra o pódio; baixe o relatório em PDF (com os dados anexados dentro) e a planilha CSV.
-
-A engrenagem no canto da preparação guarda as configurações: número de questões, prazo, prorrogação, tempo automático, ordem das questões, nomes ou números e modo de teste.
+A barra do prazo é um pavio fino: aparece depois do 1º minuto e queima nos 4 minutos seguintes; ao acabar, começa a prorrogação de 1 minuto (pavio mais vermelho). **Pausar** congela a barra e as animações; **+2 min** (no PC e no celular) soma 2 minutos e enche a barra de novo. O escaneamento não tem tempo: o professor encerra.
+No escaneamento, a câmera do celular liga sozinha e mostra o vídeo ao vivo com o nome e a cor do resultado sobre cada placa (azul certa com certeza, verde certa com dúvida, amarelo errada com dúvida, vermelho errada com certeza). Se o celular desconectar, o pop-up com o QR code volta na tela do PC e a partida continua.
+A engrenagem na partida abre a mesma configuração do passo 5; as mudanças valem na hora.
+No fim, o ranking final mostra o pódio; baixe o relatório em PDF (com os dados anexados dentro) e a planilha CSV. O nome do arquivo é `relatorio-de-fim-de-partida_<banco>_<turma>_<data>_<hora>`.
 
 ## Onde mudar cada coisa (sem mexer no código)
 
@@ -39,7 +40,6 @@ A engrenagem no canto da preparação guarda as configurações: número de ques
 |---|---|
 | **Todos os textos da interface e do relatório** | `textos/pt-BR.json` |
 | Cores, fontes, molduras, durações das animações | `tema/tema.css` (placeholder até a direção de arte escolher o pacote) |
-| Ícones dos switches (ampulheta, relógio, pódio, olho fechado) | `tema/icones/*.svg` (placeholders) |
 | Tempos padrão, tamanho do kit, estado inicial dos botões | `config/padrao.json` (o que está marcado PROVISÓRIO ainda não foi decidido) |
 | Banco de exemplo (questões fictícias, pode publicar) | `exemplo/banco-exemplo.json` |
 
@@ -48,8 +48,10 @@ A engrenagem no canto da preparação guarda as configurações: número de ques
 - `js/pontuacao.js`: regras de pontos (níveis SAEP 200–1000, sem nível = 500, certeza 2P/−P, dúvida P/0, total para em zero).
 - `js/banco.js`: lê e confere o banco JSON; embaralha as alternativas.
 - `js/partida.js`: máquina de estados (apresentacao → questao → prorrogacao → escaneamento → resultado) e pontos de cada questão (só números de placa, sem nomes).
+- `js/resumo.js`: resumo da turma (medalhas, ranking geral, sequências, precisão, última partida) a partir dos anexos dos PDFs.
+- `js/pavio.js`: barra de tempo em pavio (canvas; respeita "reduzir movimento" e a pausa).
 - `js/turma.js`: lista de nomes (salva só no `localStorage` do PC).
-- `js/relatorios.js` e `js/pdf.js`: relatórios R1–R7, CSV e PDF com anexo JSON (o anexo não tem nomes).
+- `js/relatorios.js` e `js/pdf.js`: relatórios R1–R7, CSV e PDF com anexo JSON (o anexo não tem nomes: só números de placa, o nome da turma, contagens por questão e, desde a V2, o código de cada resposta por placa e o total).
 - `js/conexao.js`: PC ↔ celular por WebRTC (Trystero, sinalização por relays Nostr públicos). Leva o estado para o celular, as leituras e os comandos dos botões sincronizados para o PC. `?local=1` testa em duas abas sem rede.
 - `js/leitor-core.js`: núcleo do leitor aprovado (OpenCV.js, DICT_4X4_100, ID+50 = dúvida, troca B↔D).
 - `js/app-pc.js`, `js/app-celular.js`: telas.

@@ -1,0 +1,197 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Design de Calçados",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "historia|3",
+   "historic*|3",
+   "arte|2",
+   "moda|2"
+  ],
+  "C2": [
+   "construcao do calcado|3",
+   "partes|2",
+   "estrutura*|2"
+  ],
+  "C3": [
+   "briefing|3",
+   "pesquisa*|3",
+   "tendencia*|3"
+  ],
+  "C4": [
+   "orcamento*|3",
+   "viabil*|3"
+  ],
+  "C5": [
+   "cor*|2",
+   "materia*|2"
+  ],
+  "C6": [
+   "ilustra*|3",
+   "proporc*|3",
+   "sombreado*|3"
+  ],
+  "C7": [
+   "modelagem manual|3",
+   "pontos|2",
+   "linhas|2"
+  ],
+  "C8": [
+   "cad|3",
+   "3d|3",
+   "renderiza*|3"
+  ],
+  "C9": [
+   "ficha tecnica|3",
+   "consumo*|3",
+   "custo*|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "cronograma|3",
+   "prazo*|2",
+   "etapa*|1"
+  ],
+  "2": [
+   "pesquisa*|3",
+   "tendencia*|3",
+   "publico-alvo|3",
+   "painel de referencia|3",
+   "moodboard|3",
+   "colecao|2"
+  ],
+  "3": [
+   "cabedal|3",
+   "gaspea|3",
+   "traseiro|3",
+   "lingueta|3",
+   "forro|3",
+   "contraforte|3",
+   "biqueira|3"
+  ],
+  "4": [
+   "tipologia|3",
+   "scarpin|3",
+   "sandalia*|3",
+   "bota*|3",
+   "tenis|3",
+   "mocassim|3",
+   "sapatilha|3",
+   "oxford|3",
+   "chinelo|3"
+  ],
+  "5": [
+   "ferramenta*|2",
+   "trincha|3",
+   "faca|2",
+   "forma|3",
+   "formas|3",
+   "maquina de costura|3",
+   "prensa|2"
+  ],
+  "6": [
+   "sistema de producao|3",
+   "corte|2",
+   "costura|2",
+   "montagem|3",
+   "pesponto|3",
+   "acabamento|2",
+   "linha de producao|3"
+  ],
+  "7": [
+   "expressao|3",
+   "conceito|2",
+   "estilo|2",
+   "design|1"
+  ],
+  "8": [
+   "couro|3",
+   "sintetico*|3",
+   "laminado*|3",
+   "solado*|3",
+   "palmilha*|3",
+   "eva|3",
+   "borracha|3",
+   "tecido*|2",
+   "material|2"
+  ],
+  "9": [
+   "teoria das cores|3",
+   "circulo cromatico|3",
+   "complementar*|3",
+   "analog*|3",
+   "matiz|3",
+   "saturacao|3",
+   "monocromatic*|3",
+   "cor*|2"
+  ],
+  "10": [
+   "desenho manual|3",
+   "croqui*|3",
+   "esboco*|3",
+   "lapis|2",
+   "acessorio*|2",
+   "superficie*|2"
+  ],
+  "11": [
+   "sistema de medida*|3",
+   "numeracao|3",
+   "ponto frances|3",
+   "milimetro*|2",
+   "centimetro*|2",
+   "medida*|2"
+  ],
+  "12": [
+   "software*|2",
+   "illustrator|3",
+   "corel|3",
+   "vetor*|2",
+   "digital|1"
+  ],
+  "13": [
+   "modelagem|3",
+   "planificacao|3",
+   "molde*|3",
+   "fita crepe|3",
+   "pecas|2",
+   "base|2"
+  ],
+  "14": [
+   "escala*|3",
+   "escalonamento|3",
+   "graduacao|3",
+   "grade de numeracao|3"
+  ],
+  "15": [
+   "modelagem digital|3",
+   "cad|3",
+   "3d|3",
+   "renderiza*|3",
+   "textura*|3"
+  ],
+  "16": [
+   "ficha tecnica|3",
+   "especificac*|2",
+   "consumo de material|3"
+  ],
+  "17": [
+   "validacao|3",
+   "documentacao tecnica|3",
+   "aprovacao|2",
+   "conferencia|2"
+  ],
+  "18": [
+   "custo*|3",
+   "preco de venda|3",
+   "markup|3",
+   "margem|3",
+   "lucro|3"
+  ]
+ }
+}

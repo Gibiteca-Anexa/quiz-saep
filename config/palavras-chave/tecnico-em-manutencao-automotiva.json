@@ -1,0 +1,299 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Manutenção Automotiva",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "veiculo*|2",
+   "eletrificad*|3"
+  ],
+  "C2": [
+   "eletromecanic*|3"
+  ],
+  "C3": [
+   "eletroeletronic*|3"
+  ],
+  "C4": [
+   "recurso*|3"
+  ],
+  "C5": [
+   "diagnostico*|3"
+  ],
+  "C6": [
+   "inspec*|3",
+   "resoluc*|3"
+  ],
+  "C7": [
+   "plano de manutencao|3"
+  ],
+  "C8": [
+   "qualidade|2",
+   "seguranca|2",
+   "meio ambiente|3"
+  ],
+  "C9": [
+   "inspec*|2",
+   "teste*|2"
+  ],
+  "C10": [
+   "reparo*|3",
+   "substitui*|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "metrologia|3",
+   "paquimetro|3",
+   "micrometro|3",
+   "relogio comparador|3",
+   "incerteza|3",
+   "tolerancia*|3",
+   "resolucao|2",
+   "calibra*|2",
+   "folga*|2"
+  ],
+  "2": [
+   "manual* de reparacao|3",
+   "manual*|2",
+   "documentacao|3",
+   "ordem de servico|3",
+   "catalogo*|3"
+  ],
+  "3": [
+   "desenho tecnico|3",
+   "vista*|2",
+   "cota*|3",
+   "escala|2",
+   "perspectiva|3",
+   "corte*|2",
+   "projecao|3",
+   "cad|3",
+   "autocad|3",
+   "solidworks|3"
+  ],
+  "4": [
+   "nr10|3",
+   "nr-10|3",
+   "nr12|3",
+   "nr-12|3",
+   "epi|3",
+   "epc|3",
+   "seguranca do trabalho|3",
+   "risco*|2",
+   "bloqueio|2",
+   "acidente*|3",
+   "meio ambiente|3",
+   "residuo*|3",
+   "gestao ambiental|3",
+   "iso 14001|3",
+   "reciclage*|3",
+   "impacto ambiental|3",
+   "descarte|3"
+  ],
+  "5": [
+   "combustive*|3",
+   "gasolina|3",
+   "etanol|3",
+   "diesel|3",
+   "lubrificante*|3",
+   "oleo|3",
+   "fluido* de freio|3",
+   "arrefecimento|3",
+   "viscosidade|3",
+   "api|2",
+   "sae|3"
+  ],
+  "6": [
+   "tensao|3",
+   "corrente|3",
+   "resistencia|3",
+   "potencia|3",
+   "lei de ohm|3",
+   "ohm*|2",
+   "volt*|2",
+   "ampere*|2",
+   "watt*|2",
+   "circuito* serie|3",
+   "circuito* paralelo|3",
+   "bateria|2"
+  ],
+  "7": [
+   "freio*|3",
+   "pastilha*|3",
+   "disco*|2",
+   "tambor|3",
+   "abs|3",
+   "suspensao|3",
+   "amortecedor*|3",
+   "mola*|3",
+   "direcao|3",
+   "alinhamento|3",
+   "geometria|3",
+   "cambagem|3",
+   "convergencia|3"
+  ],
+  "8": [
+   "transmissao|3",
+   "cambio|3",
+   "embreagem|3",
+   "diferencial|3",
+   "semiarvore|3",
+   "junta homocinetica|3",
+   "caixa de mudanca*|3"
+  ],
+  "9": [
+   "motor de combustao|3",
+   "combustao interna|3",
+   "pistao|3",
+   "biela|3",
+   "virabrequim|3",
+   "comando de valvula*|3",
+   "cabecote|3",
+   "cilindro*|2",
+   "quatro tempos|3",
+   "ciclo otto|3",
+   "injecao|2",
+   "ignicao|3"
+  ],
+  "10": [
+   "eletromobilidade|3",
+   "veiculo* eletrico*|3",
+   "hibrido*|3",
+   "bateria* de alta tensao|3",
+   "motor eletrico|3",
+   "recarga|3",
+   "alta tensao|3"
+  ],
+  "11": [
+   "navegacao autonoma|3",
+   "autonom*|3",
+   "lidar|3",
+   "radar|3",
+   "camera*|2",
+   "adas|3"
+  ],
+  "12": [
+   "assistencia*|3",
+   "piloto automatico|3",
+   "controle de estabilidade|3",
+   "esp|3",
+   "frenagem automatica|3",
+   "assistente*|3"
+  ],
+  "13": [
+   "carroceria|3",
+   "chassi|3",
+   "monobloco|3",
+   "funilaria|3",
+   "deformacao|2",
+   "solda ponto|3"
+  ],
+  "14": [
+   "scanner|3",
+   "osciloscopio|3",
+   "multimetro|3",
+   "elevador|3",
+   "torquimetro|3",
+   "ferramenta*|2",
+   "equipamento*|1"
+  ],
+  "15": [
+   "manutencao preventiva|3",
+   "revisao|3",
+   "quilometragem|3",
+   "plano de manutencao|3",
+   "troca de oleo|3"
+  ],
+  "16": [
+   "alternador|3",
+   "motor de partida|3",
+   "bateria|3",
+   "sistema de carga|3",
+   "regulador de tensao|3"
+  ],
+  "17": [
+   "sinalizacao|3",
+   "iluminacao|3",
+   "farol*|3",
+   "lanterna*|3",
+   "pisca|3",
+   "lampada*|3"
+  ],
+  "18": [
+   "airbag*|3",
+   "cinto de seguranca|3",
+   "trava eletrica|3",
+   "vidro eletrico|3",
+   "ar-condicionado|3",
+   "multimidia|3",
+   "conforto|3",
+   "alarme|3"
+  ],
+  "19": [
+   "recurso* humano*|3",
+   "recurso* financeiro*|3",
+   "estoque|2",
+   "gerenciamento|3",
+   "custo*|2",
+   "orcamento|3"
+  ],
+  "20": [
+   "pdca|3",
+   "5s|3",
+   "ishikawa|3",
+   "pareto|3",
+   "5w2h|3",
+   "masp|3",
+   "ferramenta* da qualidade|3",
+   "qualidade|2",
+   "iso 9001|3"
+  ],
+  "21": [
+   "gerenciamento eletronico|3",
+   "injecao eletronica|3",
+   "ecu|3",
+   "central eletronica|3",
+   "sensor*|2",
+   "sonda lambda|3",
+   "obd|3",
+   "can|3",
+   "rede can|3",
+   "codigo de falha|3"
+  ],
+  "22": [
+   "gestao de processo*|3",
+   "fluxo|2",
+   "indicador*|2",
+   "produtividade|2"
+  ],
+  "23": [
+   "vistoria|3",
+   "sinistro*|3",
+   "cautelar|3",
+   "chassi|2",
+   "adulterac*|3"
+  ],
+  "24": [
+   "inspecao veicular|3",
+   "inspecao|2",
+   "emissoes|3",
+   "opacidade|3",
+   "inmetro|3"
+  ],
+  "25": [
+   "contran|3",
+   "ctb|3",
+   "resoluc*|3",
+   "norma*|3",
+   "nbr|3",
+   "abnt|3",
+   "iso|2",
+   "iec|3",
+   "regulamentadora*|3"
+  ]
+ }
+}

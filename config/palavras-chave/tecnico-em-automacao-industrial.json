@@ -1,6 +1,7 @@
 {
  "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
  "curso": "Técnico em Automação Industrial",
+ "medido": true,
  "regra": {
   "minimo": 2,
   "vantagem": 1.3
@@ -104,7 +105,6 @@
   "6": [
    "inversor* de frequencia|3",
    "soft-starter|3",
-   "soft starter|3",
    "rampa|3",
    "partida suave|3",
    "servomotor*|2"
@@ -267,7 +267,6 @@
   "29": [
    "nr12|3",
    "nr-12|3",
-   "nr 12|3",
    "cortina de luz|3",
    "botao de emergencia|3",
    "rele de seguranca|3",
@@ -276,7 +275,6 @@
   "30": [
    "partida direta|3",
    "estrela-triangulo|3",
-   "estrela triangulo|3",
    "contator*|3",
    "rele termico|3",
    "motor* trifasico*|2",

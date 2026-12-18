@@ -1,0 +1,182 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Celulose e Papel",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "manutencao autonoma|3",
+   "tpm|3"
+  ],
+  "C2": [
+   "materia-prima|3",
+   "insumo*|3"
+  ],
+  "C3": [
+   "procedimento* tecnico*|3"
+  ],
+  "C4": [
+   "analise* laboratoria*|3",
+   "parametro*|2"
+  ],
+  "C5": [
+   "maquina*|2",
+   "equipamento*|2",
+   "funcionamento|3"
+  ],
+  "C6": [
+   "controle|2",
+   "variave*|3"
+  ],
+  "C7": [
+   "laboratori*|3"
+  ],
+  "C8": [
+   "correlac*|3",
+   "area*|2"
+  ],
+  "C9": [
+   "ferramenta* da qualidade|3",
+   "dado*|2"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "legislac*|3",
+   "licenca ambiental|3",
+   "norma*|3",
+   "nbr|3",
+   "abnt|3",
+   "iso|2",
+   "iec|3",
+   "regulamentadora*|3"
+  ],
+  "2": [
+   "qsms|3",
+   "qualidade|2",
+   "saude|2",
+   "nr10|3",
+   "nr-10|3",
+   "nr12|3",
+   "nr-12|3",
+   "epi|3",
+   "epc|3",
+   "seguranca do trabalho|3",
+   "risco*|2",
+   "bloqueio|2",
+   "acidente*|3",
+   "meio ambiente|3",
+   "residuo*|3",
+   "gestao ambiental|3",
+   "iso 14001|3",
+   "reciclage*|3",
+   "impacto ambiental|3",
+   "descarte|3"
+  ],
+  "3": [
+   "quimic*|2",
+   "molecula*|2",
+   "ph|3",
+   "acido*|3",
+   "base*|2",
+   "reacao|3",
+   "reacoes|3",
+   "mol|3",
+   "concentracao|3",
+   "solucao|2",
+   "estequiometria|3",
+   "ligacao*|2",
+   "calculo*|2",
+   "densidade|2",
+   "consistencia|3"
+  ],
+  "4": [
+   "estatistic*|3",
+   "media|3",
+   "desvio padrao|3",
+   "grafico* de controle|3",
+   "cep|3",
+   "histograma|3",
+   "amostragem|2"
+  ],
+  "5": [
+   "metrologia|3",
+   "paquimetro|3",
+   "micrometro|3",
+   "relogio comparador|3",
+   "incerteza|3",
+   "tolerancia*|3",
+   "resolucao|2",
+   "calibra*|2"
+  ],
+  "6": [
+   "fluxograma|3",
+   "instrumentacao|3",
+   "p&id|3",
+   "malha de controle|3"
+  ],
+  "7": [
+   "utilidade*|3",
+   "caldeira*|3",
+   "vapor|3",
+   "agua industrial|3",
+   "tratamento de agua|3",
+   "ar comprimido|3",
+   "energia|2"
+  ],
+  "8": [
+   "recuperacao|3",
+   "licor negro|3",
+   "licor branco|3",
+   "caustificac*|3",
+   "caldeira de recuperacao|3",
+   "forno de cal|3",
+   "evaporac*|3"
+  ],
+  "9": [
+   "celulose|3",
+   "cavaco*|3",
+   "madeira|3",
+   "eucalipto|3",
+   "polpacao|3",
+   "kraft|3",
+   "digestor|3",
+   "cozimento|3",
+   "branqueamento|3",
+   "deslignifica*|3",
+   "lignina|3",
+   "kappa|3"
+  ],
+  "10": [
+   "papel|3",
+   "maquina de papel|3",
+   "refinacao|3",
+   "formacao|3",
+   "prensagem|3",
+   "secagem|3",
+   "gramatura|3",
+   "caixa de entrada|3",
+   "mesa plana|3",
+   "fibras|3"
+  ],
+  "11": [
+   "conversao|3",
+   "rebobina*|3",
+   "corte|2",
+   "bobina*|3",
+   "embalage*|2",
+   "papel ondulado|3"
+  ],
+  "12": [
+   "lean|3",
+   "produca* enxuta|3",
+   "kaizen|3",
+   "5s|3",
+   "desperdicio*|3",
+   "tpm|3"
+  ]
+ }
+}

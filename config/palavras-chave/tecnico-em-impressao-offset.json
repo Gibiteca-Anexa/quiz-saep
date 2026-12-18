@@ -1,0 +1,185 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Impressão Offset",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "processo* grafico*|3",
+   "fluxo produtivo|3"
+  ],
+  "C2": [
+   "maquina*|3",
+   "equipamento*|2"
+  ],
+  "C3": [
+   "inspecao|3",
+   "lubrifica*|3"
+  ],
+  "C4": [
+   "controle|3"
+  ],
+  "C5": [
+   "instalac* predia*|3"
+  ],
+  "C6": [
+   "laboratori*|3",
+   "analise*|2"
+  ],
+  "C7": [
+   "integracao tecnologica|3",
+   "parametro*|2"
+  ],
+  "C8": [
+   "programacao e controle da producao|3",
+   "pcp|3"
+  ],
+  "C9": [
+   "manutencao|2",
+   "custo*|2",
+   "orcamento*|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "custo*|3",
+   "orcamento*|3",
+   "preco*|2"
+  ],
+  "2": [
+   "densitometr*|3",
+   "colorimetr*|3",
+   "densidade|3",
+   "ganho de ponto|3",
+   "espectrofotometro|3",
+   "lab|2",
+   "delta e|3"
+  ],
+  "3": [
+   "ferramenta* da qualidade|3",
+   "pareto|3",
+   "ishikawa|3",
+   "pdca|3",
+   "5s|3"
+  ],
+  "4": [
+   "fluxograma|3",
+   "fluxo|2",
+   "etapa*|1"
+  ],
+  "5": [
+   "chapa*|3",
+   "matriz de impressao|3",
+   "gravacao|2",
+   "ctp|3",
+   "forma de impressao|3"
+  ],
+  "6": [
+   "offset plana|3",
+   "folha*|2",
+   "alimentador|3",
+   "margeador|3"
+  ],
+  "7": [
+   "rotativa|3",
+   "bobina*|3",
+   "heatset|3",
+   "coldset|3"
+  ],
+  "8": [
+   "insumo*|3",
+   "solucao de molhagem|3",
+   "blanqueta*|3",
+   "revelador|3"
+  ],
+  "9": [
+   "manutencao|3",
+   "lubrifica*|3",
+   "preventiva|3",
+   "rolo*|2"
+  ],
+  "10": [
+   "metrologia|3",
+   "micrometro|3",
+   "paquimetro|3",
+   "ph|3",
+   "condutividade|3",
+   "viscosidade|3"
+  ],
+  "11": [
+   "norma*|3",
+   "iso 12647|3",
+   "iso|2",
+   "nr*|2",
+   "legislacao|3"
+  ],
+  "12": [
+   "pcp|3",
+   "planejamento|3",
+   "programacao da producao|3",
+   "ordem de producao|3"
+  ],
+  "13": [
+   "flexografia|3",
+   "rotogravura|3",
+   "serigrafia|3",
+   "offset|2",
+   "digital|1",
+   "processo* de impressao|3"
+  ],
+  "14": [
+   "pos-impressao|3",
+   "acabamento|3",
+   "corte|2",
+   "dobra*|3",
+   "vinco|3",
+   "laminacao|3",
+   "verniz|3",
+   "encaderna*|3"
+  ],
+  "15": [
+   "pre-impressao|3",
+   "imposicao|3",
+   "prova*|2",
+   "retícula|3",
+   "lineatura|3",
+   "trapping|3",
+   "arquivo*|2"
+  ],
+  "16": [
+   "suporte*|3",
+   "papel|3",
+   "papeis|3",
+   "gramatura|3",
+   "cartao|3",
+   "couche|3",
+   "substrato*|3"
+  ],
+  "17": [
+   "test form|3",
+   "tira de controle|3",
+   "escala de controle|3",
+   "barra de controle|3"
+  ],
+  "18": [
+   "tinta*|3",
+   "pigmento*|3",
+   "secagem|3",
+   "cmyk|3",
+   "cor especial|3",
+   "pantone|3"
+  ],
+  "19": [
+   "variave*|3",
+   "registro|3",
+   "pressao|2",
+   "velocidade|2",
+   "umidade|3",
+   "temperatura|2",
+   "equilibrio agua|3"
+  ]
+ }
+}

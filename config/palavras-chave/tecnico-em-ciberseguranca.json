@@ -1,0 +1,194 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Cibersegurança",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "ciberseguranca|3"
+  ],
+  "C2": [
+   "diretriz*|3",
+   "politica* de seguranca|3"
+  ],
+  "C3": [
+   "osi|3",
+   "tcp/ip|3",
+   "camada*|3"
+  ],
+  "C4": [
+   "servico* de rede|3",
+   "configura*|2"
+  ],
+  "C5": [
+   "disponibilidade|2",
+   "teste*|2"
+  ],
+  "C6": [
+   "ataque*|3",
+   "pentest|3",
+   "ambiente controlado|3"
+  ],
+  "C7": [
+   "framework*|3",
+   "nist|3",
+   "iso 27001|3",
+   "cis|3"
+  ],
+  "C8": [
+   "log*|3",
+   "alvo*|2"
+  ],
+  "C9": [
+   "procedimento interno|3",
+   "forense|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "seguranca|2",
+   "ameaca*|3",
+   "vulnerabilidade*|3",
+   "risco*|2",
+   "malware|3",
+   "virus|2"
+  ],
+  "2": [
+   "rede*|2",
+   "endereco ip|2",
+   "roteador*|2",
+   "switch|2"
+  ],
+  "3": [
+   "scrum|3",
+   "kanban|3",
+   "agil|3",
+   "ageis|3"
+  ],
+  "4": [
+   "plano de acao|3",
+   "plano* de resposta|3",
+   "5w2h|3"
+  ],
+  "5": [
+   "compliance|3",
+   "lgpd|3",
+   "conformidade|3",
+   "auditoria|3",
+   "regulament*|2"
+  ],
+  "6": [
+   "cabeamento|2",
+   "instalacao de rede*|3",
+   "switch|2",
+   "vlan|3"
+  ],
+  "7": [
+   "dns|3",
+   "dhcp|3",
+   "active directory|3",
+   "ldap|3",
+   "proxy|3",
+   "vpn|3",
+   "servidor de arquivo*|3"
+  ],
+  "8": [
+   "gerenciamento de rede*|3",
+   "snmp|3",
+   "monitoramento|2",
+   "zabbix|3"
+  ],
+  "9": [
+   "linux|3",
+   "bash|3",
+   "chmod|3",
+   "sudo|3",
+   "ssh|3"
+  ],
+  "10": [
+   "windows server|3",
+   "windows|2",
+   "gpo|3",
+   "powershell|3"
+  ],
+  "11": [
+   "sistema* operaciona*|3",
+   "usuario*|1",
+   "permiss*|2"
+  ],
+  "12": [
+   "confidencialidade|3",
+   "integridade|3",
+   "disponibilidade|3",
+   "autenticidade|3",
+   "pilares|3"
+  ],
+  "13": [
+   "iso 27001|3",
+   "iso 27002|3",
+   "nist|3",
+   "cis controls|3",
+   "framework*|3"
+  ],
+  "14": [
+   "ethical hacking|3",
+   "pentest|3",
+   "nmap|3",
+   "metasploit|3",
+   "kali|3",
+   "phishing|3",
+   "engenharia social|3",
+   "sql injection|3",
+   "exploit*|3",
+   "varredura|3"
+  ],
+  "15": [
+   "firewall|3",
+   "hardening|3",
+   "defensiv*|3",
+   "ids|3",
+   "ips|3",
+   "antivirus|3"
+  ],
+  "16": [
+   "ferramenta* de defesa|3",
+   "edr|3",
+   "waf|3",
+   "honeypot|3",
+   "backup|2"
+  ],
+  "17": [
+   "monitoramento|3",
+   "siem|3",
+   "soc|3",
+   "alerta*|2"
+  ],
+  "18": [
+   "gerenciamento de seguranca|3",
+   "operaco* de seguranca|3",
+   "vulnerabilidade*|2",
+   "patch*|3"
+  ],
+  "19": [
+   "incidente*|3",
+   "evento*|2",
+   "registro*|2",
+   "log*|3"
+  ],
+  "20": [
+   "siem|3",
+   "deteccao|3",
+   "correlacao|3"
+  ],
+  "21": [
+   "forense|3",
+   "evidencia*|3",
+   "cadeia de custodia|3",
+   "imagem de disco|3",
+   "hash|3"
+  ]
+ }
+}

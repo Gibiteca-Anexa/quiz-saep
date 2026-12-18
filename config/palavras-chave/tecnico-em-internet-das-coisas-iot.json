@@ -1,0 +1,204 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Internet das Coisas - IoT",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "eletronic*|2",
+   "metrologia|3",
+   "desenho tecnico|3"
+  ],
+  "C2": [
+   "projeto*|3",
+   "gestao|2"
+  ],
+  "C3": [
+   "programa*|3",
+   "codigo*|2"
+  ],
+  "C4": [
+   "sensoriamento|3",
+   "interface* eletronica*|3"
+  ],
+  "C5": [
+   "implant*|3",
+   "instala*|2"
+  ],
+  "C6": [
+   "interface* de usuario|3",
+   "dashboard*|3",
+   "aplicativo*|2"
+  ],
+  "C7": [
+   "rede*|3",
+   "seguranca|2"
+  ],
+  "C8": [
+   "manutencao|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "gerenciamento de projeto*|3",
+   "cronograma|3",
+   "escopo|3",
+   "scrum|3",
+   "kanban|3",
+   "pmbok|3"
+  ],
+  "2": [
+   "tensao|3",
+   "corrente|3",
+   "resistencia|3",
+   "potencia|3",
+   "lei de ohm|3",
+   "ohm*|2"
+  ],
+  "3": [
+   "analogic*|2",
+   "digital|1",
+   "porta* logica*|3",
+   "transistor*|3",
+   "diodo*|3",
+   "amplificador*|3"
+  ],
+  "4": [
+   "metrologia|3",
+   "paquimetro|3",
+   "micrometro|3",
+   "desenho tecnico|3",
+   "cota*|2",
+   "escala|2"
+  ],
+  "5": [
+   "algoritmo*|3",
+   "logica de programacao|3",
+   "pseudocodigo|3",
+   "fluxograma|3"
+  ],
+  "6": [
+   "programacao de dispositivo*|3",
+   "firmware|3",
+   "ide|2"
+  ],
+  "7": [
+   "embarcad*|3",
+   "rtos|3",
+   "tempo real|3"
+  ],
+  "8": [
+   "microcontrolador*|3",
+   "arduino|3",
+   "esp32|3",
+   "esp8266|3",
+   "raspberry|3",
+   "gpio|3",
+   "pwm|3",
+   "adc|3"
+  ],
+  "9": [
+   "fpga|3",
+   "cpld|3",
+   "vhdl|3",
+   "verilog|3",
+   "logico digital programavel|3"
+  ],
+  "10": [
+   "componente* eletronico*|3",
+   "resistor*|3",
+   "capacitor*|3",
+   "led|2",
+   "circuito*|2"
+  ],
+  "11": [
+   "pci|3",
+   "placa de circuito impresso|3",
+   "trilha*|3",
+   "solda*|3",
+   "corrosao|3"
+  ],
+  "12": [
+   "cad|3",
+   "eagle|3",
+   "kicad|3",
+   "proteus|3",
+   "esquematico|3"
+  ],
+  "13": [
+   "integracao|3",
+   "modulo*|2",
+   "shield*|3"
+  ],
+  "14": [
+   "sensor*|3",
+   "transdutor*|3",
+   "dht11|3",
+   "ultrassonico|3",
+   "ldr|3"
+  ],
+  "15": [
+   "instalacao|2",
+   "configuracao de dispositivo*|3",
+   "atuador*|2",
+   "rele*|2"
+  ],
+  "16": [
+   "comissionamento|3",
+   "calibra*|3"
+  ],
+  "17": [
+   "projeto de interface|3",
+   "ui|3",
+   "ux|3",
+   "tela*|2",
+   "dashboard*|3"
+  ],
+  "18": [
+   "plataforma*|3",
+   "node-red|3",
+   "blynk|3",
+   "thingspeak|3",
+   "nuvem|2"
+  ],
+  "19": [
+   "switch|3",
+   "roteador*|3",
+   "cabeamento|3",
+   "infraestrutura de rede*|3",
+   "endereco* ip|3"
+  ],
+  "20": [
+   "mqtt|3",
+   "coap|3",
+   "modbus|3",
+   "lora*|3",
+   "zigbee|3",
+   "protocolo*|3",
+   "comunicacao industrial|3"
+  ],
+  "21": [
+   "internet das coisas|3",
+   "iot|3",
+   "gateway|3",
+   "borda|2",
+   "cloud|2"
+  ],
+  "22": [
+   "pcm|3",
+   "planejamento e controle da manutencao|3",
+   "preventiva|3",
+   "preditiva|3",
+   "corretiva|3",
+   "ordem de servico|3"
+  ],
+  "23": [
+   "manutencao|3",
+   "falha*|2",
+   "defeito*|2"
+  ]
+ }
+}

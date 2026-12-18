@@ -1,0 +1,280 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Mecânica",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "dados|1",
+   "informac* tecnica*|3",
+   "maquina*|2"
+  ],
+  "C2": [
+   "etapa*|2",
+   "recurso*|2"
+  ],
+  "C3": [
+   "procedimento* tecnico*|3"
+  ],
+  "C4": [
+   "controle|2"
+  ],
+  "C5": [
+   "parametro*|3"
+  ],
+  "C6": [
+   "melhoria*|3"
+  ],
+  "C7": [
+   "gestao|3",
+   "qualidade|2"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "comunicacao|3",
+   "informatica|3",
+   "planilha*|3",
+   "editor de texto*|3",
+   "relatorio*|2"
+  ],
+  "2": [
+   "calculo*|2",
+   "regra de tres|3",
+   "trigonometria|3",
+   "porcentagem|2",
+   "area|2",
+   "volume|2",
+   "conversao de unidade*|3",
+   "polegada*|3"
+  ],
+  "3": [
+   "forca|3",
+   "torque|3",
+   "momento|2",
+   "pressao|3",
+   "energia|2",
+   "trabalho|2",
+   "potencia|2",
+   "atrito|3",
+   "velocidade|2"
+  ],
+  "4": [
+   "aco*|2",
+   "ferro fundido|3",
+   "aluminio|3",
+   "liga*|2",
+   "dureza|3",
+   "polimero*|3",
+   "ceramic*|2",
+   "propriedade* mecanica*|3",
+   "tempera|3",
+   "revenimento|3",
+   "recozimento|3",
+   "normaliza*|3",
+   "cementa*|3",
+   "nitreta*|3",
+   "tratamento termico|3"
+  ],
+  "5": [
+   "rolamento*|3",
+   "engrenage*|3",
+   "eixo*|3",
+   "polia*|3",
+   "correia*|3",
+   "acoplamento*|3",
+   "mancal|3",
+   "mancais|3",
+   "parafuso*|2",
+   "chaveta*|3"
+  ],
+  "6": [
+   "metrologia|3",
+   "paquimetro|3",
+   "micrometro|3",
+   "relogio comparador|3",
+   "incerteza|3",
+   "tolerancia*|3",
+   "resolucao|2",
+   "calibra*|2"
+  ],
+  "7": [
+   "desenho tecnico|3",
+   "vista*|2",
+   "cota*|3",
+   "escala|2",
+   "perspectiva|3",
+   "corte*|2",
+   "projecao|3",
+   "cad|3",
+   "autocad|3",
+   "solidworks|3"
+  ],
+  "8": [
+   "cad|3",
+   "autocad|3",
+   "solidworks|3",
+   "inventor|3",
+   "modelagem 3d|3",
+   "desenho tecnico|3",
+   "vista*|2",
+   "cota*|3",
+   "escala|2",
+   "perspectiva|3",
+   "corte*|2",
+   "projecao|3"
+  ],
+  "9": [
+   "pdca|3",
+   "5s|3",
+   "ishikawa|3",
+   "pareto|3",
+   "5w2h|3",
+   "masp|3",
+   "ferramenta* da qualidade|3",
+   "qualidade|2",
+   "iso 9001|3",
+   "lean|3",
+   "manufatura enxuta|3",
+   "kaizen|3",
+   "kanban|3",
+   "just in time|3",
+   "smed|3",
+   "desperdicio*|3",
+   "poka-yoke|3"
+  ],
+  "10": [
+   "nr10|3",
+   "nr-10|3",
+   "nr12|3",
+   "nr-12|3",
+   "epi|3",
+   "epc|3",
+   "seguranca do trabalho|3",
+   "risco*|2",
+   "bloqueio|2",
+   "acidente*|3",
+   "meio ambiente|3",
+   "residuo*|3",
+   "gestao ambiental|3",
+   "iso 14001|3",
+   "reciclage*|3",
+   "impacto ambiental|3",
+   "descarte|3"
+  ],
+  "11": [
+   "torno|3",
+   "fresadora|3",
+   "usinagem|3",
+   "velocidade de corte|3",
+   "avanco|3",
+   "rpm|3",
+   "ferramenta de corte|3",
+   "furadeira|2",
+   "retifica*|3",
+   "conformacao|3",
+   "estampagem|3",
+   "dobramento|3",
+   "laminacao|3",
+   "forjamento|3",
+   "trefilacao|3",
+   "extrusao|3",
+   "repuxo|3",
+   "calandra*|3"
+  ],
+  "12": [
+   "cam|3",
+   "cnc|3",
+   "codigo g|3",
+   "g00|3",
+   "g01|3",
+   "programa* cnc|3",
+   "coordenada*|2",
+   "zero peca|3"
+  ],
+  "13": [
+   "pcp|3",
+   "planejamento e controle da producao|3",
+   "ordem de producao|3",
+   "roteiro|2",
+   "capacidade|2",
+   "lead time|3",
+   "mrp|3"
+  ],
+  "14": [
+   "pcm|3",
+   "preventiva|3",
+   "corretiva|3",
+   "preditiva|3",
+   "mtbf|3",
+   "mttr|3",
+   "ordem de servico|3",
+   "tpm|3",
+   "confiabilidade|3",
+   "disponibilidade|2"
+  ],
+  "15": [
+   "clp|3",
+   "plc|3",
+   "ladder|3",
+   "controlador* logico* programave*|3",
+   "contato* na|3",
+   "contato* nf|3",
+   "temporizador*|2",
+   "entrada* digita*|2",
+   "saida* digita*|2",
+   "pneumatic*|3",
+   "hidraulic*|3",
+   "eletropneumatic*|3",
+   "eletro-hidraulic*|3",
+   "eletrohidraulic*|3",
+   "valvula*|3",
+   "solenoide|3",
+   "cilindro*|3",
+   "compressor*|2"
+  ],
+  "16": [
+   "soldagem|3",
+   "solda*|3",
+   "eletrodo*|3",
+   "mig|3",
+   "mag|3",
+   "tig|3",
+   "arco eletrico|3",
+   "oxiacetilen*|3",
+   "chanfro|3"
+  ],
+  "17": [
+   "manutencao|3",
+   "falha*|2",
+   "defeito*|3",
+   "reparo*|3",
+   "substitui*|2",
+   "diagnostico*|3",
+   "lubrifica*|3",
+   "lubrificante*|3",
+   "graxa*|3",
+   "oleo*|3",
+   "viscosidade|3",
+   "alinhamento|3",
+   "vibracao|3"
+  ],
+  "18": [
+   "projeto* mecanico*|3",
+   "dimensiona*|3",
+   "concepcao|3",
+   "memorial|2"
+  ],
+  "19": [
+   "norma*|3",
+   "nbr|3",
+   "abnt|3",
+   "iso|2",
+   "iec|3",
+   "regulamentadora*|3"
+  ]
+ }
+}

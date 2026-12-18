@@ -1,0 +1,218 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Informática para Internet",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "documentacao|2",
+   "sistema operacional|2"
+  ],
+  "C2": [
+   "ui|3",
+   "ux|3",
+   "usuario|2",
+   "interface*|2"
+  ],
+  "C3": [
+   "logica de programacao|3",
+   "algoritmo*|3"
+  ],
+  "C4": [
+   "metodologia*|3"
+  ],
+  "C5": [
+   "front-end|3",
+   "client-side|3",
+   "interface*|2"
+  ],
+  "C6": [
+   "back-end|3",
+   "server-side|3",
+   "servidor|2"
+  ],
+  "C7": [
+   "banco de dados|3"
+  ],
+  "C8": [
+   "teste*|3",
+   "requisitos|2"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "git|3",
+   "versionamento|3",
+   "commit|3",
+   "branch|3",
+   "github|3",
+   "repositorio|2",
+   "merge|2"
+  ],
+  "2": [
+   "editor de texto*|3",
+   "planilha*|3",
+   "documento*|2",
+   "apresenta*|2"
+  ],
+  "3": [
+   "hardware|3",
+   "software|2",
+   "processador|2",
+   "memoria|2",
+   "sistema operacional|2"
+  ],
+  "4": [
+   "ui|3",
+   "ux|3",
+   "usabilidade|3",
+   "experiencia do usuario|3",
+   "interface* amigave*|3",
+   "acessibilidade|3",
+   "wireframe|3",
+   "prototipo*|2",
+   "persona*|3"
+  ],
+  "5": [
+   "design|2",
+   "contraste|3",
+   "tipografia|3",
+   "cor*|2",
+   "alinhamento|2",
+   "hierarquia visual|3",
+   "gestalt|3"
+  ],
+  "6": [
+   "booleana|3",
+   "abstracao|3",
+   "tabela verdade|3",
+   "operador* logico*|3",
+   "verdadeiro|2",
+   "falso|2"
+  ],
+  "7": [
+   "pseudocodigo|3",
+   "portugol|3",
+   "enquanto|2",
+   "escreva|2",
+   "leia|2"
+  ],
+  "8": [
+   "vetor*|3",
+   "matriz|3",
+   "matrizes|3",
+   "pilha*|3",
+   "fila*|3",
+   "lista*|2",
+   "estrutura de dados|3"
+  ],
+  "9": [
+   "busca*|2",
+   "ordena*|3",
+   "sort|3",
+   "binaria|2"
+  ],
+  "10": [
+   "scrum|3",
+   "kanban|3",
+   "agil|3",
+   "ageis|3",
+   "cascata|3",
+   "tradiciona*|2",
+   "sprint*|3"
+  ],
+  "11": [
+   "api|3",
+   "fetch|3",
+   "requisic*|2",
+   "json|3",
+   "consumir|2",
+   "ajax|3"
+  ],
+  "12": [
+   "html|3",
+   "tag*|2",
+   "marcacao|3",
+   "semantica|2"
+  ],
+  "13": [
+   "css|3",
+   "folha de estilo|3",
+   "seletor*|3",
+   "flexbox|3",
+   "responsiv*|3",
+   "media query|3"
+  ],
+  "14": [
+   "javascript|3",
+   "script|2",
+   "dom|3",
+   "evento*|2",
+   "funcao|2"
+  ],
+  "15": [
+   "api|3",
+   "endpoint*|3",
+   "rest|3",
+   "rota*|3",
+   "get|2",
+   "post|2"
+  ],
+  "16": [
+   "server-side|3",
+   "php|3",
+   "node|3",
+   "servidor|2",
+   "back-end|3",
+   "python|2",
+   "java|2"
+  ],
+  "17": [
+   "parametriza*|3",
+   "configura*|2",
+   "variave* de ambiente|3",
+   "framework*|2"
+  ],
+  "18": [
+   "modelo conceitual|3",
+   "modelo logico|3",
+   "modelo fisico|3",
+   "entidade*|3",
+   "relacionamento*|3",
+   "chave primaria|3",
+   "chave estrangeira|3"
+  ],
+  "19": [
+   "ddl|3",
+   "dml|3",
+   "sql|3",
+   "select|3",
+   "insert|3",
+   "create table|3",
+   "update|2",
+   "delete|2"
+  ],
+  "20": [
+   "normaliza*|3",
+   "forma* norma*|3",
+   "padroniza*|2",
+   "redundancia|3"
+  ],
+  "21": [
+   "plano de teste*|3",
+   "caso* de teste|3",
+   "documentacao de teste*|3"
+  ],
+  "22": [
+   "teste* unitario*|3",
+   "teste* de integracao|3",
+   "caixa branca|3",
+   "caixa preta|3",
+   "regressao|3",
+   "bug*|2"
+  ]
+ }
+}

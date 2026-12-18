@@ -1,0 +1,300 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Comunicação Visual",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "imagem|2",
+   "estetic*|3",
+   "cultura|2"
+  ],
+  "C2": [
+   "software* grafico*|3",
+   "layout*|2"
+  ],
+  "C3": [
+   "tipografia|3"
+  ],
+  "C4": [
+   "processo* grafico*|3"
+  ],
+  "C5": [
+   "comunicacao visual|3"
+  ],
+  "C6": [
+   "diagramacao|3"
+  ],
+  "C7": [
+   "prototip*|3"
+  ],
+  "C8": [
+   "ux|3",
+   "ui|3",
+   "interface*|3"
+  ],
+  "C9": [
+   "animacao|3",
+   "motion|3"
+  ],
+  "C10": [
+   "cliente*|3",
+   "usuario*|2"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "acessibilidade|3",
+   "contraste|2",
+   "daltonism*|3",
+   "leitor de tela|3",
+   "inclusiv*|2"
+  ],
+  "2": [
+   "animacao 2d|3",
+   "animacao|3",
+   "quadro*|2",
+   "keyframe*|3",
+   "frame*|2",
+   "timeline|3",
+   "after effects|3"
+  ],
+  "3": [
+   "composicao|3",
+   "equilibrio|3",
+   "ritmo|2",
+   "enquadramento|3",
+   "regra dos tercos|3",
+   "simetria|3"
+  ],
+  "4": [
+   "rgb|3",
+   "hexadecima*|3",
+   "cor*|2",
+   "paleta|3",
+   "tela*|1"
+  ],
+  "5": [
+   "vetor*|3",
+   "vetorial|3",
+   "bitmap|3",
+   "raster|3",
+   "pixel*|3",
+   "illustrator|3",
+   "photoshop|3",
+   "resolucao|2"
+  ],
+  "6": [
+   "responsiv*|3",
+   "breakpoint*|3",
+   "dispositivo* movel*|3",
+   "mobile|3"
+  ],
+  "7": [
+   "ux|3",
+   "ui|3",
+   "experiencia do usuario|3",
+   "interface*|2",
+   "jornada|3",
+   "persona*|3"
+  ],
+  "8": [
+   "diagramacao|3",
+   "margem|3",
+   "margens|3",
+   "coluna*|3",
+   "mancha grafica|3",
+   "grid|2"
+  ],
+  "9": [
+   "editoracao|3",
+   "indesign|3",
+   "pagina*|2",
+   "livro*|2",
+   "revista*|2",
+   "paginacao|3"
+  ],
+  "10": [
+   "elemento* visua*|3",
+   "ponto|2",
+   "linha|2",
+   "forma*|2",
+   "textura*|2"
+  ],
+  "11": [
+   "fechamento de arquivo|3",
+   "sangria|3",
+   "marca* de corte|3",
+   "pdf/x|3",
+   "pdf|2",
+   "cmyk|2",
+   "300 dpi|3"
+  ],
+  "12": [
+   "ferramenta* de selecao|3",
+   "camada*|3",
+   "mascara*|3",
+   "pincel|3",
+   "caneta|2",
+   "curva* de bezier|3"
+  ],
+  "13": [
+   "gerenciamento de cor*|3",
+   "perfil de cor|3",
+   "icc|3",
+   "cmyk|3",
+   "calibra*|3",
+   "prova de cor|3"
+  ],
+  "14": [
+   "grid|3",
+   "wireframe*|3",
+   "esboco|2",
+   "rascunho|2"
+  ],
+  "15": [
+   "bauhaus|3",
+   "art nouveau|3",
+   "historia do design|3",
+   "modernismo|3",
+   "swiss|3",
+   "suico|3",
+   "construtivismo|3"
+  ],
+  "16": [
+   "identidade visual|3",
+   "logotipo*|3",
+   "logomarca|3",
+   "simbolo|3",
+   "assinatura visual|3"
+  ],
+  "17": [
+   "papel|3",
+   "papeis|3",
+   "gramatura|3",
+   "suporte*|3",
+   "substrato*|3",
+   "couche|3",
+   "lona|3",
+   "vinil|3"
+  ],
+  "18": [
+   "marca|3",
+   "manual de marca|3",
+   "manual de aplicacao|3",
+   "area de protecao|3",
+   "reducao maxima|3"
+  ],
+  "19": [
+   "briefing|3",
+   "metodologia*|3",
+   "brainstorming|3",
+   "mapa mental|3",
+   "painel semantico|3"
+  ],
+  "20": [
+   "midia* impressa*|3",
+   "midia* digita*|3",
+   "redes sociais|3",
+   "cartaz*|2",
+   "folder*|3",
+   "banner*|3"
+  ],
+  "21": [
+   "percepcao|3",
+   "gestalt|3",
+   "proximidade|3",
+   "semelhanca|3",
+   "fechamento|2",
+   "continuidade|3",
+   "pregnancia|3",
+   "figura e fundo|3"
+  ],
+  "22": [
+   "planejamento|3",
+   "plataforma*|3",
+   "cronograma|2"
+  ],
+  "23": [
+   "planificacao|3",
+   "faca|3",
+   "dobra*|3",
+   "vinco|3",
+   "embalage*|3"
+  ],
+  "24": [
+   "offset|3",
+   "serigrafia|3",
+   "flexografia|3",
+   "rotogravura|3",
+   "impressao digital|3",
+   "processo* grafico*|3",
+   "pre-impressao|3",
+   "acabamento|3"
+  ],
+  "25": [
+   "prototip*|3",
+   "mockup*|3",
+   "boneco|3",
+   "modelo|1"
+  ],
+  "26": [
+   "psicodinamica|3",
+   "significado das cores|3",
+   "emoc*|2",
+   "sensac*|2",
+   "quente*|2",
+   "fria*|2"
+  ],
+  "27": [
+   "semiotica|3",
+   "signo*|3",
+   "icone|2",
+   "indice|2",
+   "simbolo|2",
+   "significante|3",
+   "significado|2"
+  ],
+  "28": [
+   "sustentab*|3",
+   "reciclad*|3",
+   "reciclave*|3",
+   "fsc|3",
+   "ecolog*|3"
+  ],
+  "29": [
+   "estilo* de animacao|3",
+   "stop motion|3",
+   "rotoscopia|3",
+   "12 principios|3",
+   "squash|3",
+   "timing|3",
+   "motion|3"
+  ],
+  "30": [
+   "tipografia|3",
+   "fonte*|3",
+   "serifa*|3",
+   "sem serifa|3",
+   "kerning|3",
+   "entrelinha|3",
+   "familia tipografica|3",
+   "legibilidade|3"
+  ],
+  "31": [
+   "sinalizacao|3",
+   "fachada*|3",
+   "letreiro*|3",
+   "adesivo*|3",
+   "plotter|3",
+   "recorte|3",
+   "comunicacao visual|3",
+   "painel|2",
+   "outdoor|3",
+   "totem|3"
+  ]
+ }
+}

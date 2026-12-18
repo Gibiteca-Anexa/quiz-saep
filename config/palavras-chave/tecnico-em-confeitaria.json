@@ -1,0 +1,146 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Confeitaria",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "matematica|3",
+   "unidade* de medida|3",
+   "instrumento* de medicao|3"
+  ],
+  "C2": [
+   "recurso* produtivo*|3"
+  ],
+  "C3": [
+   "ficha tecnica|3"
+  ],
+  "C4": [
+   "producao|2"
+  ],
+  "C5": [
+   "seguranca dos alimentos|3",
+   "seguranca de alimentos|3"
+  ],
+  "C6": [
+   "processo*|2"
+  ],
+  "C7": [
+   "inovac*|3",
+   "nova* tecnologia*|3"
+  ],
+  "C8": [
+   "conservacao|3",
+   "armazenamento|3"
+  ],
+  "C9": [
+   "ensaio*|3",
+   "laboratori*|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "farinha*|3",
+   "acucar*|3",
+   "ovo*|3",
+   "manteiga|3",
+   "chocolate|3",
+   "fermento*|3",
+   "emulsificante*|3",
+   "aditivo*|3",
+   "ingrediente*|3",
+   "gordura*|3",
+   "leite|2"
+  ],
+  "2": [
+   "batedeira|3",
+   "forno*|3",
+   "cilindro|3",
+   "masseira|3",
+   "balanca|3",
+   "termometro|3",
+   "refratometro|3",
+   "utensilio*|3",
+   "equipamento*|2"
+  ],
+  "3": [
+   "planejamento da producao|3",
+   "cronograma|2",
+   "previsao|2",
+   "rendimento|3"
+  ],
+  "4": [
+   "gestao da producao|3",
+   "custo*|3",
+   "preco de venda|3",
+   "markup|3",
+   "produtividade|2"
+  ],
+  "5": [
+   "temperagem|3",
+   "cremagem|3",
+   "batimento|3",
+   "fermentac*|3",
+   "laminac*|3",
+   "cocção|3",
+   "massa*|2",
+   "calda*|3",
+   "ponto|2",
+   "merengue|3",
+   "ganache|3"
+  ],
+  "6": [
+   "congela*|3",
+   "ultracongela*|3",
+   "cozimento|3",
+   "armazenamento|3",
+   "embalage*|3",
+   "validade|3",
+   "refrigera*|3"
+  ],
+  "7": [
+   "analise* sensoria*|3",
+   "umidade|3",
+   "atividade de agua|3",
+   "ph|3",
+   "brix|3",
+   "textura|3"
+  ],
+  "8": [
+   "ficha tecnica|3",
+   "receita*|2",
+   "fator de correcao|3",
+   "per capita|3"
+  ],
+  "9": [
+   "bpf|3",
+   "boas praticas de fabricacao|3",
+   "boas praticas|3",
+   "higiene|3",
+   "higieniza*|3",
+   "sanitiza*|3",
+   "manipulador*|3",
+   "pop*|2"
+  ],
+  "10": [
+   "appcc|3",
+   "haccp|3",
+   "ponto* critico* de controle|3",
+   "pcc|3",
+   "perigo*|3",
+   "limite critico|3"
+  ],
+  "11": [
+   "inovador*|3",
+   "novo* produto*|3",
+   "desenvolvimento de produto*|3",
+   "sem gluten|3",
+   "sem lactose|3",
+   "vegano*|3",
+   "funciona*|2"
+  ]
+ }
+}

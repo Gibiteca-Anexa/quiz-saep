@@ -1,0 +1,333 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Mecatrônica",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "matematica|3",
+   "simbolo*|2"
+  ],
+  "C2": [
+   "componente*|2",
+   "circuito*|2",
+   "funcionamento|2"
+  ],
+  "C3": [
+   "usinagem|3"
+  ],
+  "C4": [
+   "programa*|3"
+  ],
+  "C5": [
+   "rede*|3",
+   "supervis*|3"
+  ],
+  "C6": [
+   "documentacao tecnica|3"
+  ],
+  "C7": [
+   "dimensiona*|3"
+  ],
+  "C8": [
+   "manutencao|3"
+  ],
+  "C9": [
+   "montagem|3"
+  ],
+  "C10": [
+   "integracao|3",
+   "comissionamento|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "multimetro|3",
+   "amperimetro|3",
+   "voltimetro|3",
+   "ohmimetro|3",
+   "wattimetro|3",
+   "alicate amperimetro|3",
+   "megometro|3",
+   "osciloscopio|3",
+   "medicao|2",
+   "medir|2"
+  ],
+  "2": [
+   "metrologia|3",
+   "paquimetro|3",
+   "micrometro|3",
+   "relogio comparador|3",
+   "incerteza|3",
+   "tolerancia*|3",
+   "resolucao|2",
+   "calibra*|2"
+  ],
+  "3": [
+   "diodo*|3",
+   "transistor*|3",
+   "retificador*|3",
+   "amplificador* operaciona*|3",
+   "amp op|3",
+   "capacitor*|3",
+   "zener|3",
+   "ganho|2",
+   "polariza*|3",
+   "semicondutor*|3"
+  ],
+  "4": [
+   "tensao|3",
+   "corrente|3",
+   "resistencia|3",
+   "potencia|3",
+   "lei de ohm|3",
+   "ohm*|2",
+   "volt*|2",
+   "ampere*|2",
+   "watt*|2",
+   "circuito* serie|3",
+   "circuito* paralelo|3"
+  ],
+  "5": [
+   "porta* logica*|3",
+   "binari*|3",
+   "tabela verdade|3",
+   "flip-flop*|3",
+   "contador*|2",
+   "decodificador*|3",
+   "multiplexador*|3",
+   "algebra booleana|3",
+   "karnaugh|3"
+  ],
+  "6": [
+   "microcontrolador*|3",
+   "arduino|3",
+   "pic|3",
+   "esp32|3",
+   "gpio|3",
+   "pwm|3",
+   "adc|3",
+   "firmware|3"
+  ],
+  "7": [
+   "contator*|3",
+   "rele*|3",
+   "disjuntor*|3",
+   "botoeira*|3",
+   "fusive*|3"
+  ],
+  "8": [
+   "inversor* de frequencia|3",
+   "soft-starter|3",
+   "rampa|3",
+   "partida suave|3",
+   "servomotor*|3",
+   "driver*|2",
+   "partida direta|3",
+   "estrela-triangulo|3",
+   "contator*|3",
+   "rele termico|3",
+   "reversao|3",
+   "botoeira*|3",
+   "motor* trifasico*|2",
+   "motor* de inducao|3"
+  ],
+  "9": [
+   "pneumatic*|3",
+   "eletropneumatic*|3",
+   "ar comprimido|3",
+   "valvula* direcional*|3",
+   "cilindro*|3"
+  ],
+  "10": [
+   "hidraulic*|3",
+   "eletrohidraulic*|3",
+   "eletro-hidraulic*|3",
+   "bomba*|3",
+   "oleo|2"
+  ],
+  "11": [
+   "sensor*|3",
+   "indutivo|3",
+   "capacitivo|3",
+   "optico|3",
+   "ultrassonico|3",
+   "fim de curso|3",
+   "encoder|3",
+   "transdutor*|3"
+  ],
+  "12": [
+   "arquitetura|3",
+   "topologia|3",
+   "piramide da automacao|3"
+  ],
+  "13": [
+   "torno|3",
+   "fresadora|3",
+   "usinagem|3",
+   "velocidade de corte|3",
+   "avanco|3",
+   "rpm|3",
+   "ferramenta de corte|3",
+   "furadeira|2",
+   "retifica*|3"
+  ],
+  "14": [
+   "cnc|3",
+   "codigo g|3",
+   "g00|3",
+   "g01|3",
+   "programa* cnc|3",
+   "coordenada*|2",
+   "zero peca|3"
+  ],
+  "15": [
+   "clp|3",
+   "plc|3",
+   "ladder|3",
+   "controlador* logico* programave*|3",
+   "contato* na|3",
+   "contato* nf|3",
+   "temporizador*|2",
+   "entrada* digita*|2",
+   "saida* digita*|2"
+  ],
+  "16": [
+   "robo*|3",
+   "robotic*|3",
+   "manipulador*|3",
+   "grau* de liberdade|3",
+   "garra*|3",
+   "efetuador|3",
+   "teach pendant|3"
+  ],
+  "17": [
+   "algoritmo*|3",
+   "logica de programacao|3",
+   "pseudocodigo|3",
+   "fluxograma|3",
+   "variave*|2",
+   "laco*|2"
+  ],
+  "18": [
+   "microcontrolador*|3",
+   "arduino|3",
+   "pic|3",
+   "esp32|3",
+   "gpio|3",
+   "pwm|3",
+   "adc|3",
+   "firmware|3"
+  ],
+  "19": [
+   "supervisorio|3",
+   "scada|3",
+   "ihm|3",
+   "interface homem-maquina|3",
+   "tela*|2",
+   "alarme*|2"
+  ],
+  "20": [
+   "rede* industria*|3",
+   "profibus|3",
+   "profinet|3",
+   "modbus|3",
+   "ethernet/ip|3",
+   "devicenet|3",
+   "fieldbus|3",
+   "protocolo*|2",
+   "topologia|2"
+  ],
+  "21": [
+   "diagrama* de acionamento|3",
+   "diagrama de comando|3",
+   "diagrama de forca|3",
+   "partida direta|3",
+   "estrela-triangulo|3",
+   "contator*|3",
+   "rele termico|3",
+   "reversao|3",
+   "botoeira*|3",
+   "motor* trifasico*|2",
+   "motor* de inducao|3"
+  ],
+  "22": [
+   "diagrama* eletropneumatico*|3",
+   "diagrama* eletrohidraulico*|3",
+   "trajeto-passo|3",
+   "simbologia|3"
+  ],
+  "23": [
+   "desenho tecnico|3",
+   "vista*|2",
+   "cota*|3",
+   "escala|2",
+   "perspectiva|3",
+   "corte*|2",
+   "projecao|3",
+   "cad|3",
+   "autocad|3",
+   "solidworks|3"
+  ],
+  "24": [
+   "dispositivo* de seguranca|3",
+   "cortina de luz|3",
+   "botao de emergencia|3",
+   "rele de seguranca|3",
+   "nr12|3",
+   "nr-12|3"
+  ],
+  "25": [
+   "robo*|3",
+   "robotic*|3",
+   "manipulador*|3",
+   "grau* de liberdade|3",
+   "garra*|3",
+   "efetuador|3",
+   "teach pendant|3"
+  ],
+  "26": [
+   "cpu|3",
+   "modulo* de entrada|3",
+   "modulo* de saida|3",
+   "fonte|2",
+   "rack|2",
+   "arquitetura de clp|3",
+   "scan|3",
+   "ciclo de varredura|3"
+  ],
+  "27": [
+   "manufatura avancada|3",
+   "industria 4.0|3",
+   "manufatura aditiva|3",
+   "impressao 3d|3",
+   "cobot*|3"
+  ],
+  "28": [
+   "pcm|3",
+   "preventiva|3",
+   "corretiva|3",
+   "preditiva|3",
+   "mtbf|3",
+   "mttr|3",
+   "ordem de servico|3",
+   "tpm|3",
+   "confiabilidade|3",
+   "disponibilidade|2"
+  ],
+  "29": [
+   "pdca|3",
+   "5s|3",
+   "ishikawa|3",
+   "pareto|3",
+   "5w2h|3",
+   "masp|3",
+   "ferramenta* da qualidade|3",
+   "qualidade|2",
+   "iso 9001|3"
+  ]
+ }
+}

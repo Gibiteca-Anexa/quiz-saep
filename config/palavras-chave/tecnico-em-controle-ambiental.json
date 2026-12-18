@@ -1,0 +1,160 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Controle Ambiental",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "matriz* ambienta*|3",
+   "propriedade*|2"
+  ],
+  "C2": [
+   "metodo* laboratoria*|3"
+  ],
+  "C3": [
+   "documento* tecnico*|3",
+   "laudo*|3"
+  ],
+  "C4": [
+   "aspecto*|3",
+   "impacto* ambienta*|3"
+  ],
+  "C5": [
+   "resultado*|3",
+   "comparar|2"
+  ],
+  "C6": [
+   "eficiencia|3",
+   "calculo*|3"
+  ],
+  "C7": [
+   "restaura*|3",
+   "recupera*|3",
+   "ecossistema*|3"
+  ],
+  "C8": [
+   "parametro*|3"
+  ],
+  "C9": [
+   "tratamento|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "calculo*|2",
+   "porcentagem|3",
+   "regra de tres|3",
+   "vazao|3",
+   "concentracao|3",
+   "mg/l|3",
+   "conversao|2"
+  ],
+  "2": [
+   "ensaio*|3",
+   "amostra*|3",
+   "amostragem|3",
+   "coleta|3",
+   "vidraria*|3",
+   "bequer|3",
+   "pipeta*|3",
+   "bureta*|3",
+   "erlenmeyer|3",
+   "balanca|3",
+   "estufa|3",
+   "reagente*|3",
+   "titulacao|3",
+   "padroniza*|3"
+  ],
+  "3": [
+   "ecologia|3",
+   "cadeia alimentar|3",
+   "biodiversidade|3",
+   "bioindicador*|3",
+   "ecossistema*|3",
+   "ciclo* biogeoquimico*|3",
+   "microrganismo*|2"
+  ],
+  "4": [
+   "poluente* atmosferico*|3",
+   "emissao*|3",
+   "material particulado|3",
+   "co2|3",
+   "so2|3",
+   "nox|3",
+   "chamine|3",
+   "efeito estufa|3",
+   "qualidade do ar|3"
+  ],
+  "5": [
+   "recurso* hidrico*|3",
+   "agua residuaria|3",
+   "efluente*|3",
+   "esgoto|3",
+   "dbo|3",
+   "dqo|3",
+   "oxigenio dissolvido|3",
+   "eutrofizac*|3",
+   "outorga|3"
+  ],
+  "6": [
+   "operac* unitaria*|3",
+   "sedimentac*|3",
+   "decantac*|3",
+   "filtrac*|3",
+   "coagulac*|3",
+   "floculac*|3",
+   "lodo ativado|3",
+   "lagoa*|2"
+  ],
+  "7": [
+   "area* degradada*|3",
+   "zona* impactada*|3",
+   "contaminac* do solo|3",
+   "remediac*|3",
+   "biorremediac*|3",
+   "reflorestamento|3",
+   "prad|3"
+  ],
+  "8": [
+   "descarte*|3",
+   "residuo* solido*|3",
+   "aterro|3",
+   "pnrs|3",
+   "classe i|3",
+   "classe ii|3",
+   "nbr 10004|3",
+   "coleta seletiva|3",
+   "logistica reversa|3"
+  ],
+  "9": [
+   "conama|3",
+   "licenciamento|3",
+   "licenca*|3",
+   "eia|3",
+   "rima|3",
+   "legislac*|3",
+   "resoluc*|3",
+   "lei|2",
+   "regulamenta*|3"
+  ],
+  "10": [
+   "analise* quimica*|3",
+   "ph|3",
+   "turbidez|3",
+   "condutividade|3",
+   "cor|2",
+   "solidos|3",
+   "titulacao|3",
+   "espectrofotometr*|3"
+  ],
+  "11": [
+   "processo* de producao|3",
+   "processo* produtivo*|3",
+   "industria*|2",
+   "producao mais limpa|3"
+  ]
+ }
+}

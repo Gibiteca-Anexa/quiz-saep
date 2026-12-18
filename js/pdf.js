@@ -88,7 +88,7 @@ const pct = t => t == null ? '—' : Math.round(t * 100) + '%';
 const num = n => Number(n).toLocaleString('pt-BR');
 
 // rel = calcularRelatorios(...); historico = lista de partidas (resumoParaHistorico) já abertas + esta
-export async function gerarPDF({ partida, rel, historico, t, turmaNome, cores = {} }) {
+export async function gerarPDF({ partida, rel, historico, t, turmaNome, escola = {}, cores = {} }) {
   const doc = await PDFDocument.create();
   doc.setTitle(t('relatorio.tituloArquivo', { banco: partida.banco.titulo }));
   doc.setCreator(t('app.nome'));
@@ -107,6 +107,11 @@ export async function gerarPDF({ partida, rel, historico, t, turmaNome, cores = 
   w.texto(t('relatorio.banco', { banco: partida.banco.titulo }), { tam: 11 });
   w.texto(t('relatorio.data', { data: data.toLocaleDateString('pt-BR'), hora: data.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) }), { tam: 11 });
   if (turmaNome) w.texto(t('relatorio.turma', { turma: turmaNome }), { tam: 11 });
+  // P6 (V3): colégio, curso e série da turma, e a duração da partida, discretos.
+  const esc = [escola.colegio, escola.curso, escola.serie].filter(Boolean).join(' · ');
+  if (esc) w.texto(esc, { tam: 9, cor: C.linha });
+  const fim = partida.fimEm ? Date.parse(partida.fimEm) : Date.now();
+  w.texto(t('relatorio.duracao', { min: Math.max(1, Math.round((fim - Date.parse(partida.inicio)) / 60000)) }), { tam: 9, cor: C.linha });
   w.texto(t('relatorio.resumo', { questoes: rel.totalQuestoes, placas: rel.alunos.length, total: num(partida.totalTurma()) }), { tam: 11 });
   w.texto(t('relatorio.avisoAnexo'), { tam: 8.5, cor: C.linha, depois: 8 });
 
@@ -132,11 +137,12 @@ export async function gerarPDF({ partida, rel, historico, t, turmaNome, cores = 
 
   // R2
   w.titulo(t('relatorio.r2.titulo'));
-  w.tabela([{ titulo: 'Nº', larg: 0.06, alinhar: 'centro' }, { titulo: t('relatorio.col.codigo'), larg: 0.15 }, { titulo: t('relatorio.col.acerto'), larg: 0.09, alinhar: 'centro' },
-    ...['A', 'B', 'C', 'D'].map(L => ({ titulo: L, larg: 0.08, alinhar: 'centro' })), { titulo: t('relatorio.col.erroComum'), larg: 0.11, alinhar: 'centro' },
-    { titulo: t('relatorio.col.nivelMedido'), larg: 0.15 }, { titulo: t('relatorio.col.pontosUsados'), larg: 0.12, alinhar: 'dir' }],
+  const minSeg = s => s == null ? '—' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  w.tabela([{ titulo: 'Nº', larg: 0.05, alinhar: 'centro' }, { titulo: t('relatorio.col.codigo'), larg: 0.14 }, { titulo: t('relatorio.col.acerto'), larg: 0.08, alinhar: 'centro' },
+    ...['A', 'B', 'C', 'D'].map(L => ({ titulo: L, larg: 0.07, alinhar: 'centro' })), { titulo: t('relatorio.col.erroComum'), larg: 0.1, alinhar: 'centro' },
+    { titulo: t('relatorio.col.nivelMedido'), larg: 0.14 }, { titulo: t('relatorio.col.pontosUsados'), larg: 0.11, alinhar: 'dir' }, { titulo: t('relatorio.col.tempo'), larg: 0.1, alinhar: 'centro' }],
     rel.questoes.map(q => [q.n, q.id, pct(q.taxa), ...['A', 'B', 'C', 'D'].map(L => { const c = q.contagem.find(x => x.letra === L); return c ? (L === q.gabarito ? `*${c.total}*` : c.total) : '—'; }),
-      q.erradaMaisEscolhida || '—', q.nivelNestaPartida ? nivelTxt(q.nivelNestaPartida) : '—', num(q.P)]));
+      q.erradaMaisEscolhida || '—', q.nivelNestaPartida ? nivelTxt(q.nivelNestaPartida) : '—', num(q.P), minSeg(q.duracao_s)]));
   w.texto(t('relatorio.r2.legenda'), { tam: 8, cor: C.linha });
   for (const q of rel.questoes) w.texto(`Q${q.n} (${q.id}): ${q.comando}`, { tam: 8, depois: 1 });
   w.y -= 6;

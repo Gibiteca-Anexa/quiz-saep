@@ -9,14 +9,7 @@
 const ACERTO = new Set(['C', 'c']);
 const ERRO = new Set(['E', 'e']);
 
-function unicas(partidas) {
-  const vistas = new Set(), out = [];
-  for (const p of partidas || []) {
-    if (!p || !p.id || vistas.has(p.id)) continue;
-    vistas.add(p.id); out.push(p);
-  }
-  return out.sort((a, b) => String(a.data || '').localeCompare(String(b.data || '')));
-}
+import { unicas } from './insignias.js';
 
 function taxaDaPartida(p) {
   let r = 0, a = 0;

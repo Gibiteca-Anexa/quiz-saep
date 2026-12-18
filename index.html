@@ -8,6 +8,7 @@
 <link rel="icon" href="tema/icones/icone.svg" type="image/svg+xml">
 <!-- Aparência: cores, fontes, molduras e durações ficam em tema/tema.css (trocar o tema não mexe no layout) -->
 <link rel="stylesheet" href="tema/tema.css">
+<link rel="stylesheet" href="tema/tema-escolar.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body class="pc" data-tela="carregando">
@@ -47,6 +48,11 @@
       <div id="turma-nova">
         <p class="explica" data-t="preparar.turma.ajuda"></p>
         <label class="campo"><span data-t="turma.nome"></span><input type="text" id="t-nome" maxlength="40" data-t-placeholder="turma.nomeExemplo"></label>
+        <div class="campos-escola">
+          <label class="campo"><span data-t="turma.colegio"></span><select id="t-colegio"></select></label>
+          <label class="campo"><span data-t="turma.curso"></span><select id="t-curso"></select></label>
+          <label class="campo"><span data-t="turma.serie"></span><select id="t-serie"></select></label>
+        </div>
         <label class="campo"><span data-t="turma.colar"></span><textarea id="t-nomes" rows="8" data-t-placeholder="turma.colarExemplo"></textarea></label>
       </div>
       <div id="turma-sem-lista" hidden>
@@ -90,21 +96,40 @@
         <div id="form-config" class="form-config">
           <fieldset>
             <legend data-t="config.grupoPartida"></legend>
-            <label class="campo"><span data-t="config.quantas"></span><input type="number" id="n-questoes" min="1" value="10"></label>
+            <label class="campo slider"><span data-t="config.quantas"></span>
+              <span class="slider-linha"><input type="range" id="n-questoes" min="1" value="10"><output id="o-questoes" class="slider-valor"></output></span></label>
             <label class="check"><input type="checkbox" id="k-embaralhar"><span data-t="config.embaralhar"></span></label>
           </fieldset>
           <fieldset>
             <legend data-t="config.grupoTempo"></legend>
-            <label class="campo"><span data-t="config.prazo"></span><input type="number" id="n-prazo" min="1" max="30" step="0.5"></label>
-            <label class="campo"><span data-t="config.prorrogacao"></span><input type="number" id="n-prorrogacao" min="0.5" max="10" step="0.5"></label>
+            <div class="tempo" data-alvo="n-prazo" data-rapidos="3,5,7,10" data-min="1" data-max="30">
+              <span class="tempo-rot" data-t="config.prazo"></span>
+              <div class="tempo-linha"><span class="rapidos"></span>
+                <button type="button" class="btn-tempo" data-passo="-0.5" data-t-aria="config.menos">−</button>
+                <span class="relogio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 13V9M10 3h4"></path></svg><b class="tempo-valor"></b></span>
+                <button type="button" class="btn-tempo" data-passo="0.5" data-t-aria="config.mais">+</button></div>
+              <input type="hidden" id="n-prazo"></div>
+            <div class="tempo" data-alvo="n-prorrogacao" data-rapidos="1,2,3" data-min="0.5" data-max="10">
+              <span class="tempo-rot" data-t="config.prorrogacao"></span>
+              <div class="tempo-linha"><span class="rapidos"></span>
+                <button type="button" class="btn-tempo" data-passo="-0.5" data-t-aria="config.menos">−</button>
+                <span class="relogio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 13V9M10 3h4"></path></svg><b class="tempo-valor"></b></span>
+                <button type="button" class="btn-tempo" data-passo="0.5" data-t-aria="config.mais">+</button></div>
+              <input type="hidden" id="n-prorrogacao"></div>
+          </fieldset>
+          <fieldset class="grupo-icones">
+            <legend data-t="config.grupoProjecao"></legend>
+            <label class="toggle-ico"><input type="checkbox" id="k-placar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg><span data-t="config.placar"></span></label>
+            <label class="toggle-ico"><input type="checkbox" id="k-proj-acertou"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg><span data-t="config.quemAcertou"></span></label>
+            <label class="toggle-ico"><input type="checkbox" id="k-proj-pct"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><span data-t="config.porcentagem"></span></label>
+            <label class="toggle-ico"><input type="checkbox" id="k-proj-ganhos"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span data-t="config.ganhos"></span></label>
+            <label class="toggle-ico"><input type="checkbox" id="k-nomes"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span data-t="config.nomesProjecao"></span></label>
           </fieldset>
           <fieldset>
-            <legend data-t="config.grupoProjecao"></legend>
-            <label class="check"><input type="checkbox" id="k-placar"><span data-t="config.placar"></span></label>
-            <label class="check"><input type="checkbox" id="k-proj-acertou"><span data-t="config.quemAcertou"></span></label>
-            <label class="check"><input type="checkbox" id="k-proj-pct"><span data-t="config.porcentagem"></span></label>
-            <label class="check"><input type="checkbox" id="k-proj-ganhos"><span data-t="config.ganhos"></span></label>
-            <label class="check"><input type="checkbox" id="k-nomes"><span data-t="config.nomesProjecao"></span></label>
+            <legend data-t="config.grupoExtras"></legend>
+            <label class="check"><input type="checkbox" id="k-dobro"><span data-t="config.dobroOuNada"></span></label>
+            <label class="campo"><span data-t="config.tema"></span><select id="s-tema"><option value="padrao" data-t="temas.padrao"></option><option value="escolar" data-t="temas.escolar"></option></select></label>
+            <label class="check"><input type="checkbox" id="k-sons"><span data-t="config.sons"></span></label>
           </fieldset>
           <label class="check suave"><input type="checkbox" id="k-teste"><span data-t="config.modoTeste"></span></label>
         </div>
@@ -114,16 +139,31 @@
 
     <!-- Passo 6: entrega das placas e "Confirmar lista" -->
     <div class="passo" data-passo="6">
-      <h2 class="nao-imprimir" data-t="preparar.placas.titulo"></h2>
-      <h2 class="so-imprimir" id="t-titulo-impressao"></h2>
-      <p class="explica nao-imprimir" id="placas-ajuda"></p>
-      <ul id="t-lista" class="entrega"></ul>
-      <p id="placas-resumo" class="info nao-imprimir"></p>
-      <button class="btn pri grande nao-imprimir" id="b-confirmar-lista" data-t="preparar.placas.confirmar"></button>
-      <button class="link nao-imprimir" id="t-imprimir" data-t="turma.imprimir"></button>
+      <h2 data-t="preparar.placas.titulo"></h2>
+      <p class="explica" data-t="preparar.placas.ajudaPasso"></p>
+      <p id="placas-resumo-passo" class="info"></p>
+      <button class="btn pri grande" id="b-abrir-entrega" data-t="preparar.placas.abrir"></button>
     </div>
   </div>
 </section>
+
+<!-- ============ POP-UP DA ENTREGA DAS PLACAS (P2, V3) ============
+     Duas colunas: #placa e estudante. O número da placa é um switch: ligado mostra o número; desligado ("faltou") mostra um X vermelho. -->
+<dialog id="pop-entrega" class="config pop-entrega">
+  <form method="dialog">
+    <h2 class="nao-imprimir" data-t="preparar.placas.titulo"></h2>
+    <h2 class="so-imprimir" id="t-titulo-impressao"></h2>
+    <p class="explica nao-imprimir" id="placas-ajuda"></p>
+    <div class="entrega-cab" aria-hidden="true"><span data-t="preparar.placas.colPlaca"></span><span data-t="preparar.placas.colEstudante"></span></div>
+    <ul id="t-lista" class="entrega"></ul>
+    <p id="placas-resumo" class="info nao-imprimir"></p>
+    <div class="linha fim nao-imprimir">
+      <button class="link" type="button" id="t-imprimir" data-t="turma.imprimir"></button>
+      <button class="btn" value="fechar" data-t="preparar.celular.fechar"></button>
+      <button class="btn pri grande" type="button" id="b-confirmar-lista" data-t="preparar.placas.confirmar"></button>
+    </div>
+  </form>
+</dialog>
 
 <!-- ============ POP-UP DO CELULAR (V2-2 e V2-3) ============
      Na preparação: QR code + Começar partida. Na partida: status da conexão; se o celular cair, o QR volta para reconectar. -->
@@ -131,7 +171,7 @@
   <form method="dialog">
     <h2 data-t="preparar.celular.titulo"></h2>
     <div class="qr-area">
-      <div id="qr" class="qr" role="img" data-t-aria="preparar.celular.qrAria"></div>
+      <div class="qr-espera" id="qr-espera"><div id="qr" class="qr" role="img" data-t-aria="preparar.celular.qrAria"></div></div>
       <div>
         <p class="explica" data-t="preparar.celular.ajuda"></p>
         <p id="estado-conexao" class="conexao" aria-live="polite"></p>
@@ -167,6 +207,7 @@
       <div class="apres-pips" id="a-pips" aria-hidden="true"></div>
       <p class="apres-nivel" id="a-nivel"></p>
       <p class="apres-cap" id="a-cap"></p>
+      <div class="apres-dobro" id="a-dobro" hidden><p class="dobro-titulo" data-t="jogo.dobro.titulo"></p><p class="dobro-regra" data-t="jogo.dobro.regra"></p></div>
     </div>
 
     <div class="quadro" id="quadro" data-fase="questao">

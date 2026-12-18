@@ -16,7 +16,8 @@ const REENVIO_MS = 3000;       // reenvia as leituras confirmadas, caso alguma m
 const hash = new URLSearchParams(location.hash.slice(1));
 const C = {
   cfg: {}, cv: null, leitor: null, conexao: null, pares: 0,
-  estado: { fase: 'preparando', questao: 0, total: 0, placas: [], lidas: [], botao: null, prorrogar: false, mais2: false, prazo: null, gabarito: null, nomes: {} },
+  estado: { fase: 'preparando', questao: 0, total: 0, placas: [], lidas: [], botao: null, prorrogar: false, mais2: false, prazo: null, gabarito: null, nomes: {}, historico: false, histDisponivel: false },
+  esperandoDesde: null,
   candidatos: new Map(), // placa -> { chave, n }
   enviadas: new Map(),   // placa -> { placa, letra, duvida }
   camera: null, chaveQuestao: null, pavio: null, cameraFalhou: false,
@@ -114,7 +115,7 @@ function somar(leituras, quadrosParaConfirmar) {
       if (navigator.vibrate) navigator.vibrate(30);
     }
   }
-  if (novas.length) { C.conexao && C.conexao.enviarLeituras(novas); desenharGrade(); }
+  if (novas.length) { C.conexao && C.conexao.enviarLeituras(novas); desenharGrade(); desenharFaltam(); }
 }
 
 // ---------- câmera (V2-3: só liga para escanear) ----------
@@ -184,8 +185,10 @@ function receberEstado(e) {
   C.estado = { fase: e.fase, questao: e.questao | 0, total: e.total | 0, placas: (e.placas || []).map(Number), lidas: (e.lidas || []).map(Number),
     botao: typeof e.botao === 'string' ? e.botao : null, prorrogar: !!e.prorrogar, mais2: !!e.mais2,
     gabarito: typeof e.gabarito === 'string' ? e.gabarito : null, nomes,
+    historico: !!e.historico, histDisponivel: !!e.histDisponivel,
     prazo: e.prazo && typeof e.prazo === 'object' ? { ...e.prazo, fimEm: Date.now() + (+e.prazo.restMs || 0) } : null };
   document.body.dataset.fase = C.estado.fase;
+  if (e.tema === 'escolar' || e.tema === 'padrao') document.documentElement.dataset.tema = e.tema;
   sincronizarCamera();
   atualizarTela();
 }
@@ -198,8 +201,28 @@ function desenharGrade() {
   g.innerHTML = e.placas.map(n => `<span class="placa-num ${lidas.has(n) ? 'lida' : C.enviadas.has(n) ? 'enviada' : 'falta'}">${esc(rotulo(n))}</span>`).join('');
 }
 
+// P5 (V3): carregamento até achar o computador; depois de 10 s, aparece uma ajuda.
+function atualizarCarregando() {
+  const esperando = !!hash.get('sala') && !C.pares;
+  if (esperando && C.esperandoDesde == null) C.esperandoDesde = Date.now();
+  if (!esperando) C.esperandoDesde = null;
+  $('c-carregando').hidden = !esperando;
+  $('c-carregando-ajuda').hidden = !(esperando && Date.now() - C.esperandoDesde > 10000);
+}
+
+// P4 (V3): na moldura, quem falta escanear.
+function desenharFaltam() {
+  const e = C.estado, el = $('c-faltam');
+  if (e.fase !== 'escaneamento') { el.textContent = ''; return; }
+  const lidas = new Set([...e.lidas, ...C.enviadas.keys()]);
+  const faltam = e.placas.filter(n => !lidas.has(n));
+  el.textContent = faltam.length ? t('celular.faltam', { n: faltam.length, nomes: faltam.map(rotulo).join(', ') }) : t('celular.todosLidos');
+  el.classList.toggle('todos', !faltam.length);
+}
+
 function atualizarTela() {
   const e = C.estado;
+  atualizarCarregando();
   const txtCon = !C.conexao ? t('celular.conectando') : C.pares ? t('celular.conectado') : t('celular.procurandoPC');
   $('c-conexao').textContent = txtCon; $('c-conexao').classList.toggle('ok', C.pares > 0);
   if (!C.leitor) { desenharGrade(); return; }
@@ -214,7 +237,7 @@ function atualizarTela() {
   const esc_ = e.fase === 'escaneamento';
   $('c-escanear').hidden = !esc_;
   $('c-camera').hidden = !esc_ || !!C.camera || !C.cameraFalhou;
-  $('c-legenda').hidden = !esc_ || !e.gabarito;
+  desenharFaltam();
   desenharGrade();
   desenharBotoes();
 }
@@ -228,15 +251,21 @@ function desenharBotoes() {
   $('c-principal').textContent = t(e.botao);
   $('c-prorrogar').hidden = !e.prorrogar;
   $('c-mais2').hidden = !e.mais2;
+  const comHist = ['apresentacao', 'questao', 'prorrogacao', 'escaneamento', 'resultado'].includes(e.fase);
+  $('c-hist-linha').hidden = !comHist;
+  $('c-hist').checked = !!e.historico;
+  $('c-hist').disabled = !e.histDisponivel;
+  $('c-hist-vazio').hidden = !comHist || e.histDisponivel;
 }
-function comando(acao) {
+function comando(acao, valor) {
   const e = C.estado;
-  if (!C.conexao || !C.conexao.enviarComando({ acao, fase: e.fase, questao: e.questao })) { toast(t('celular.procurandoPC')); return; }
+  if (!C.conexao || !C.conexao.enviarComando({ acao, fase: e.fase, questao: e.questao, valor })) { toast(t('celular.procurandoPC')); return false; }
   if (navigator.vibrate) navigator.vibrate(20);
   // Evita apertar duas vezes antes de o PC responder: o botão volta quando chega o novo estado.
   const ids = ['c-principal', 'c-prorrogar', 'c-mais2'];
   for (const id of ids) $(id).disabled = true;
   setTimeout(() => { for (const id of ids) $(id).disabled = false; }, 1500);
+  return true;
 }
 
 // Barra do prazo em pavio (mesma regra do PC, sem segundos). O PC manda quanto falta; o celular conta a partir da chegada.
@@ -260,8 +289,9 @@ async function iniciar() {
   $('c-principal').addEventListener('click', () => comando('principal'));
   $('c-prorrogar').addEventListener('click', () => comando('prorrogacao'));
   $('c-mais2').addEventListener('click', () => comando('mais2'));
+  $('c-hist').addEventListener('change', ev => { if (!comando('historico', ev.target.checked)) ev.target.checked = !ev.target.checked; });
   $('c-foto').addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) lerFoto(f); });
-  setInterval(tique, 250);
+  setInterval(() => { tique(); if (!$('c-carregando').hidden) atualizarCarregando(); }, 250);
   setInterval(() => { if (C.estado.fase === 'escaneamento' && C.enviadas.size && C.conexao) C.conexao.enviarLeituras([...C.enviadas.values()]); }, REENVIO_MS);
   const sala = hash.get('sala'), chave = hash.get('chave');
   if (!sala || !chave) { $('c-sem-sala').hidden = false; }

@@ -4,6 +4,9 @@
 // V2 (18/12): preparação em 6 passos (banco, turma, já jogou?, resumo da turma, configuração, placas),
 // pop-up do celular, engrenagem na partida com a mesma configuração, pausar, +2 min, barra em pavio,
 // celular com nomes e cores durante o escaneamento.
+// V3 (18/12): nome cortado, colégio/curso/série na turma, entrega em pop-up com switch, configuração com
+// slider e relógio, celular com "carregando", moldura e switch do histórico de escolhas, insígnias,
+// rodada "O dobro ou nada", pontos de som (marcadores provisórios), fontes sorteadas e tema #Escolar.
 import { carregarTextos, t, aplicarTextos } from './textos.js';
 import { lerBanco, embaralhar } from './banco.js';
 import { somarHistorico, pontosDaQuestao } from './pontuacao.js';
@@ -14,6 +17,10 @@ import { resumirTurma } from './resumo.js';
 import { Pavio } from './pavio.js';
 import { abrirConexao, novoCodigo } from './conexao.js';
 import qrcode from '../vendor/qrcode.mjs';
+import * as Som from './som.js';
+import { carregarFontes, sortearFontes } from './fontes.js';
+import { calcularInsignias, insigniasDe, novasInsignias, TEMPORARIAS } from './insignias.js';
+import { escolhasHistoricas, temEscolhas, fracao } from './escolhas.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -32,7 +39,10 @@ const S = {
   passo: 1, alcancado: 1, historicoPulado: false,
   turmaModo: 'nova',          // 'salva' | 'nova' | 'semLista'
   editando: null,             // { nomeOriginal } quando "editar turma selecionada"
+  // V3
+  escolas: { series: [], colegios: [] }, histAlt: false, fontes: new Map(), insig: new Map(), novas: [], tema: 'padrao',
 };
+const ICONE_INSIG = { medalhinha: '🏅', fogo5: '🔥', fogo10: '🔥', clube100k: '💯', precisao: '🎯', ascendente: '⭐' };
 
 // ---------- utilidades ----------
 function mostrarTela(nome) {
@@ -69,6 +79,24 @@ function nSemLista() { return Math.max(1, Math.min(S.cfg.tamanho_kit, +$('n-plac
 function rotuloPlaca(placa) {
   const nome = S.nomes.get(placa);
   return S.nomesProj && nome ? nome : t('geral.placaN', { n: placa });
+}
+// Nome com a fonte sorteada do estudante (V3). Só o texto: para usar dentro de innerHTML.
+function nomeHTML(placa) {
+  const f = S.fontes.get(placa);
+  return `<span class="nome-est"${f ? ` style="font-family:'${esc(f)}',var(--fonte-texto)"` : ''}>${esc(rotuloPlaca(placa))}</span>`;
+}
+// Insígnias de um estudante, em ícones pequenos (arte provisória até a V4).
+function insigHTML(placa, info = S.insig.get(placa)) {
+  const l = insigniasDe(info); if (!l.length) return '';
+  return `<span class="insignias">${l.map(x => {
+    const nome = t('insignias.' + x.tipo + '.nome');
+    return `<span class="insig i-${x.tipo}${TEMPORARIAS.has(x.tipo) ? ' temporaria' : ''}" title="${esc(nome)}" aria-label="${esc(nome)}">${ICONE_INSIG[x.tipo]}${x.tipo === 'fogo5' ? '<small>5</small>' : x.tipo === 'fogo10' ? '<small>10</small>' : ''}${x.n > 1 ? `<small>×${x.n}</small>` : ''}</span>`;
+  }).join('')}</span>`;
+}
+function aplicarTema(tema) {
+  S.tema = tema === 'escolar' ? 'escolar' : 'padrao';
+  document.documentElement.dataset.tema = S.tema;
+  try { localStorage.setItem('quizSaep.tema', S.tema); } catch (e) { /* sem armazenamento */ }
 }
 // Nível de 1 a 5 pelos pontos (200 = 1 ... 1000 = 5; "sem nível" = 500 fica no meio).
 function nivelVisual(P) { return Math.max(1, Math.min(5, Math.round(P / 200))); }
@@ -159,10 +187,25 @@ async function abrirBancoDeTexto(texto) {
   desenharPreparar();
   if (S.banco && !S.banco.problemas.length) irPasso(2);
 }
+// P1 (aprovado 18/12): slider que começa no máximo (= questões sem alerta; as com alerta já ficam fora do banco).
 function ajustarNumeroQuestoes() {
   const b = S.banco, n = $('n-questoes'); if (!b) return;
   n.max = b.questoes.length;
-  if (!n.dataset.mexeu || +n.value > b.questoes.length) n.value = Math.min(b.questoes.length, S.cfg.questoes_por_partida || 10);
+  if (!n.dataset.mexeu || +n.value > b.questoes.length) n.value = b.questoes.length;
+  $('o-questoes').textContent = n.value;
+}
+// P1: tempos com escolha rápida e −/+ com relógio. O valor fica num campo escondido (minutos).
+function desenharTempos() {
+  for (const w of document.querySelectorAll('.tempo')) {
+    const alvo = $(w.dataset.alvo), v = +alvo.value;
+    w.querySelector('.tempo-valor').textContent = t('config.minutos', { n: String(v).replace('.', ',') });
+    w.querySelector('.rapidos').innerHTML = w.dataset.rapidos.split(',').map(x => `<button type="button" class="rapido${+x === v ? ' on' : ''}" data-valor="${x}" aria-pressed="${+x === v}">${esc(t('config.minutosCurto', { n: x }))}</button>`).join('');
+  }
+}
+function mudarTempo(w, valor) {
+  const alvo = $(w.dataset.alvo);
+  alvo.value = Math.max(+w.dataset.min, Math.min(+w.dataset.max, Math.round(valor * 2) / 2));
+  desenharTempos(); aoMudarConfig();
 }
 
 // ---- Passo 2: turma (M1: ao escolher a turma, mostra quem está nela; M2: "editar turma selecionada") ----
@@ -187,16 +230,29 @@ function desenharPassoTurma() {
 }
 function desenharMembros() {
   const tu = S.turmas.turmas.find(x => x.nome === S.turmas.atual);
+  const escola = tu ? [tu.colegio, tu.curso, tu.serie].filter(Boolean).join(' · ') : '';
   $('turma-membros').innerHTML = tu ? `<p class="membros-titulo">${esc(t('preparar.turma.membros', { nome: tu.nome, n: tu.alunos.length }))}</p>
+    ${escola ? `<p class="membros-escola">${esc(escola)}</p>` : `<p class="aviso">${esc(t('turma.semEscola'))}</p>`}
     <p class="membros-nomes">${tu.alunos.map(a => esc(a.nome)).join(' · ')}</p>` : '';
+}
+// P6 (decidido 18/12): colégio, curso e série vêm de fábrica (config/escolas.json); o professor só escolhe.
+function preencherEscolas(colegio = $('t-colegio').value, curso = $('t-curso').value, serie = $('t-serie').value) {
+  const op = (v, txt, sel) => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(txt)}</option>`;
+  const E = S.escolas;
+  $('t-colegio').innerHTML = op('', t('turma.escolha'), colegio) + E.colegios.map(c => op(c.nome, c.nome, colegio)).join('');
+  const col = E.colegios.find(c => c.nome === colegio);
+  const cursos = col ? col.cursos : [...new Set(E.colegios.flatMap(c => c.cursos))].sort();
+  $('t-curso').innerHTML = op('', t('turma.escolha'), curso) + cursos.map(c => op(c, c, curso)).join('');
+  $('t-serie').innerHTML = op('', t('turma.escolha'), serie) + E.series.map(x => op(x, x, serie)).join('');
 }
 function mudarModoTurma(modo) {
   S.turmaModo = modo; $('t-aviso').textContent = '';
-  if (modo === 'nova') { S.editando = null; $('t-nome').value = t('turma.nomePadrao', { n: S.turmas.turmas.length + 1 }); $('t-nomes').value = ''; }
+  if (modo === 'nova') { S.editando = null; $('t-nome').value = t('turma.nomePadrao', { n: S.turmas.turmas.length + 1 }); $('t-nomes').value = ''; preencherEscolas('', '', ''); }
   if (modo === 'editar') {
     const tu = S.turmas.turmas.find(x => x.nome === S.turmas.atual); if (!tu) return;
     S.editando = { nomeOriginal: tu.nome }; S.turmaModo = 'nova';
     $('t-nome').value = tu.nome; $('t-nomes').value = tu.alunos.map(a => a.nome).join('\n');
+    preencherEscolas(tu.colegio || '', tu.curso || '', tu.serie || '');
   }
   S.alcancado = Math.min(S.alcancado, 2);
   desenharPreparar();
@@ -210,11 +266,13 @@ function seguirTurma() {
     const nome = $('t-nome').value.trim() || t('turma.nomePadrao', { n: S.turmas.turmas.length + 1 });
     const original = S.editando ? S.editando.nomeOriginal : null;
     if (S.turmas.turmas.find(x => x.nome === nome && x.nome !== original)) { $('t-aviso').textContent = t('turma.nomeRepetido'); return; }
+    const colegio = $('t-colegio').value, curso = $('t-curso').value, serie = $('t-serie').value;
+    if (!colegio || !curso || !serie) { $('t-aviso').textContent = t('turma.faltaEscola'); (!colegio ? $('t-colegio') : !curso ? $('t-curso') : $('t-serie')).focus(); return; }
     const antes = new Map(((S.turmas.turmas.find(x => x.nome === original) || {}).alunos || []).map(a => [a.nome, a.recebeu]));
     const alunos = Turma.numerar(nomes, S.cfg.tamanho_kit, S.cfg.recebeu_placa_padrao)
       .map(a => ({ ...a, recebeu: a.placa ? (antes.has(a.nome) ? antes.get(a.nome) : a.recebeu) : false }));
     S.turmas.turmas = S.turmas.turmas.filter(x => x.nome !== original && x.nome !== nome);
-    S.turmas.turmas.push({ nome, alunos });
+    S.turmas.turmas.push({ nome, colegio, curso, serie, alunos });
     S.turmas.turmas.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }));
     S.turmas.atual = nome; S.editando = null;
     if (!Turma.salvarTurmas(S.turmas)) toast(t('turma.naoSalvou'));
@@ -222,7 +280,9 @@ function seguirTurma() {
     if (sem) toast(t('turma.passouDoKit', { n: sem, kit: S.cfg.tamanho_kit }), 7000);
     S.turmaModo = 'salva';
   } else if (S.turmaModo === 'salva') {
-    if (!turmaAtual()) return;
+    const tu = turmaAtual(); if (!tu) return;
+    // Turma salva antes da V3, sem colégio/curso/série: abre a edição para completar.
+    if (!tu.colegio || !tu.curso || !tu.serie) { mudarModoTurma('editar'); $('t-aviso').textContent = t('turma.completarEscola'); return; }
     Turma.salvarTurmas(S.turmas);
   }
   irPasso(3);
@@ -262,25 +322,6 @@ function partidasDaTurma() {
   if (!tu) return S.historico;
   return S.historico.filter(p => !p.turma || p.turma === tu.nome);
 }
-const ICONES = {
-  mestre: 'M3 8l4 4 5-7 5 7 4-4-2 11H5z',
-  seqVitorias: 'M13 2L4 14h7l-1 8 9-12h-7z',
-  seqAcertos: 'M4 12l4 4L20 6M4 6l4 4',
-  precisao: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z',
-  ascendente: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
-  engajada: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M17 11a3 3 0 1 0 0-6M21 20a6 6 0 0 0-4-5.6',
-};
-function textoMedalha(m, nome) {
-  const k = 'resumo.medalhas.' + m.tipo;
-  switch (m.tipo) {
-    case 'mestre': return t(k + (m.valor === 1 ? '.quem1' : '.quemN'), { nome, n: m.valor });
-    case 'seqVitorias': case 'seqAcertos': return t(k + '.quem', { nome, n: m.valor });
-    case 'precisao': return t(k + (m.partidas === 1 ? '.quem1' : '.quemN'), { nome, pct: pct(m.valor), n: m.partidas });
-    case 'ascendente': return t(k + '.quem', { nome, pts: num(m.valor) });
-    case 'engajada': return t(k + '.quem');
-  }
-  return '';
-}
 function graficoEvolucao(ev) {
   const pts = ev.filter(e => e.taxa != null);
   if (pts.length < 2) return '';
@@ -305,10 +346,12 @@ function desenharResumo() {
     el.innerHTML = `<h2>${esc(t('resumo.titulo', { turma: tu ? tu.nome : '' }).trim())}</h2><p class="explica">${esc(t('resumo.vazio'))}</p>`;
     return;
   }
-  const medalhas = R.medalhas.length ? `<ul class="medalhas">${R.medalhas.map(m => `<li class="medalha m-${m.tipo}">
-      <span class="medalha-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${ICONES[m.tipo]}"/></svg></span>
-      <span><b>${esc(t('resumo.medalhas.' + m.tipo + '.titulo'))}</b><br><span class="medalha-quem">${esc(textoMedalha(m, quem(m.placa)))}</span></span></li>`).join('')}</ul>`
-    : `<p class="nota">${esc(t(R.partidasComPlacas ? 'resumo.semMedalhas' : 'resumo.semDadosPorEstudante'))}</p>`;
+  // V3: insígnias decididas em 18/12 (substituem as medalhas da V2 neste resumo).
+  const IN = calcularInsignias(partidasDaTurma());
+  const comInsig = [...IN.values()].filter(x => insigniasDe(x).length).sort((a, b) => b.pontos - a.pontos);
+  const medalhas = comInsig.length ? `<ul class="lista-insig">${comInsig.map(x => `<li><span class="quem">${esc(quem(x.placa))}</span>${insigHTML(x.placa, x)}</li>`).join('')}</ul>
+      <p class="nota legenda-insig">${['medalhinha', 'fogo5', 'fogo10', 'clube100k', 'precisao', 'ascendente'].map(k => `${ICONE_INSIG[k]} ${esc(t('insignias.' + k + '.nome'))}`).join(' · ')}</p>`
+    : `<p class="nota">${esc(t(R.partidasComPlacas ? 'insignias.nenhuma' : 'resumo.semDadosPorEstudante'))}</p>`;
   const linhaRk = (pos, nome, a, b, cls = '') => `<li class="${cls}"><span class="pos">${pos}º</span><span class="quem">${esc(nome)}</span><span class="pts">${a}</span><span class="prec">${b}</span></li>`;
   const top = i => i < 3 ? 'top' + (i + 1) : '';
   const rankGeral = R.rankingGeral.length ? `<h4>${esc(t('resumo.rankingGeral'))} <small>${esc(t('resumo.pontosPrecisao'))}</small></h4>
@@ -329,7 +372,7 @@ function desenharResumo() {
     <h2>${esc(t('resumo.titulo', { turma: tu ? tu.nome : '' }).trim())}</h2>
     <div class="resumo-zonas">
       <section class="zona-resumo todas"><h3>${esc(t('resumo.todas'))}</h3>
-        <h4>${esc(t('resumo.medalhasTitulo'))}</h4>${medalhas}${rankGeral}${graficoEvolucao(R.evolucao)}</section>
+        <h4>${esc(t('insignias.titulo'))}</h4>${medalhas}${rankGeral}${graficoEvolucao(R.evolucao)}</section>
       <section class="zona-resumo ultima"><h3>${esc(dataU ? t('resumo.ultima.tituloData', { data: dataU.toLocaleDateString('pt-BR') }) : t('resumo.ultima.titulo'))}</h3>
         ${stats.length ? `<dl class="numeros">${stats.map(([k, v]) => `<div><dt>${esc(t(k))}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
         ${rankU}${dif}</section>
@@ -348,31 +391,47 @@ function lerConfiguracao() {
   S.proj = { acertou: $('k-proj-acertou').checked, pct: $('k-proj-pct').checked, ganhos: $('k-proj-ganhos').checked };
   S.nomesProj = $('k-nomes').checked;
   S.modoTeste = $('k-teste').checked;
+  Som.ligarSons($('k-sons').checked);
+  if ($('s-tema').value !== S.tema) aplicarTema($('s-tema').value);
+  $('o-questoes').textContent = $('n-questoes').value;
 }
 
-// ---- Passo 6: entrega das placas e "Confirmar lista" (sugestão 1) ----
+// ---- Passo 6: entrega das placas (P2, V3): a lista abre num pop-up ----
+// Duas colunas, #placa | estudante, sem marcadores. O número da placa é um switch:
+// ligado mostra o número; desligado ("faltou") mostra um X vermelho e tira o estudante da partida.
 function desenharPassoPlacas() {
+  desenharEntrega();
+  const tu = turmaAtual();
+  $('placas-resumo-passo').textContent = tu ? $('placas-resumo').textContent : t('preparar.placas.ajudaSemLista', { n: nSemLista() });
+  // Ao chegar no passo, a lista já abre (a janela de trás continua com o botão para reabrir).
+  if (!$('pop-entrega').open && !desenharPassoPlacas.aberto) { desenharPassoPlacas.aberto = true; abrirEntrega(); }
+}
+function abrirEntrega() { desenharEntrega(); if (!$('pop-entrega').open) $('pop-entrega').showModal(); }
+function desenharEntrega() {
   const tu = turmaAtual();
   $('t-titulo-impressao').textContent = t('turma.tituloImpressao', { turma: tu ? tu.nome : '' });
   $('t-imprimir').hidden = !tu;
+  $('pop-entrega').querySelector('.entrega-cab').hidden = !tu;
   if (!tu) {
-    const n = nSemLista();
-    $('placas-ajuda').textContent = t('preparar.placas.ajudaSemLista', { n });
+    $('placas-ajuda').textContent = t('preparar.placas.ajudaSemLista', { n: nSemLista() });
     $('t-lista').innerHTML = ''; $('placas-resumo').textContent = '';
     $('b-confirmar-lista').disabled = false;
     return;
   }
   $('placas-ajuda').textContent = t('preparar.placas.ajuda');
   $('t-lista').innerHTML = tu.alunos.map((a, i) => `<li class="${a.placa ? '' : 'sem-placa'}${a.recebeu ? '' : ' nao-recebeu'}">
-      ${a.placa ? `<label class="check"><input type="checkbox" data-i="${i}" ${a.recebeu ? 'checked' : ''} aria-label="${esc(t('preparar.placas.recebeu', { n: a.placa }))}"></label>` : '<span class="check-vazio"></span>'}
-      <b class="placa-col">${a.placa ? esc(t('turma.placaSeta', { n: a.placa })) : esc(t('turma.semPlaca'))}</b><span class="nome-col">${esc(a.nome)}</span></li>`).join('');
-  $('t-lista').classList.toggle('muitos', tu.alunos.length > 8);
+      ${a.placa ? `<button type="button" class="switch-placa${a.recebeu ? ' on' : ''}" role="switch" aria-checked="${a.recebeu}" data-i="${i}"
+        aria-label="${esc(t(a.recebeu ? 'preparar.placas.recebeu' : 'preparar.placas.faltou', { n: a.placa, nome: a.nome }))}"><span class="sw-num">${a.placa}</span><span class="sw-x" aria-hidden="true">✕</span></button>`
+        : `<span class="switch-vazio">${esc(t('turma.semPlaca'))}</span>`}
+      <span class="nome-col">${esc(a.nome)}</span></li>`).join('');
+  $('t-lista').classList.toggle('muitos', tu.alunos.length > 12);
   atualizarResumoPlacas();
 }
 function atualizarResumoPlacas() {
   const tu = turmaAtual(); if (!tu) return;
   const comPlaca = tu.alunos.filter(a => a.placa);
-  $('placas-resumo').textContent = t('preparar.placas.resumo', { recebeu: comPlaca.filter(a => a.recebeu).length, total: comPlaca.length });
+  const txt = t('preparar.placas.resumo', { recebeu: comPlaca.filter(a => a.recebeu).length, total: comPlaca.length });
+  $('placas-resumo').textContent = txt; $('placas-resumo-passo').textContent = txt;
   $('b-confirmar-lista').disabled = !Turma.placasDaPartida(tu, 0).length;
 }
 
@@ -382,6 +441,7 @@ function atualizarResumoPlacas() {
 // o pop-up abre sozinho com o QR code para reconectar, e a partida continua.
 // =====================================================================
 function abrirPopCelular() {
+  if ($('pop-entrega').open) $('pop-entrega').close();
   desenharPopCelular();
   const d = $('pop-celular');
   if (!d.open) d.showModal();
@@ -397,6 +457,9 @@ function desenharPopCelular() {
   const ok = S.pares > 0;
   $('pop-celular').classList.toggle('na-partida', naPartida);
   $('pop-celular').classList.toggle('conectado', ok);
+  // P5 (decidido 18/12): sinal visual de "esperando o celular ler o QR code".
+  $('qr-espera').classList.toggle('esperando', !ok);
+  $('qr-espera').dataset.texto = ok ? '' : t('preparar.celular.esperandoQr');
   $('b-comecar').hidden = !podeComecar;
   $('b-comecar').disabled = !ok;
   $('b-comecar-sem').hidden = !podeComecar || ok || !$('k-teste').checked;
@@ -472,6 +535,8 @@ function enviarEstado() {
     mais2: !!pz,
     // Tempo relativo: o relógio do celular pode estar diferente do PC.
     prazo: pz ? { tipo: pz.tipo, restMs: pz.restMs, durMs: pz.durMs, visivel: pz.visivel, pausado: pz.pausado } : null,
+    // V3: switch do histórico de escolhas (P4) e tema.
+    historico: S.histAlt, histDisponivel: histDisponivel(), tema: S.tema,
   };
   // V2-9 (aprovado 17/12): só o professor vê o celular. No escaneamento, o celular recebe a resposta certa
   // e os nomes, para escrever o nome sobre cada placa e pintar a cor do resultado.
@@ -486,7 +551,7 @@ function receberLeituras(lista) {
   if (!p || p.fase !== 'escaneamento' || !Array.isArray(lista)) return;
   let mudou = false;
   for (const l of lista) if (l && p.registrarLeitura(+l.placa, l.letra, !!l.duvida)) mudou = true;
-  if (mudou) { atualizarGradeLeitura(); enviarEstado(); }
+  if (mudou) { Som.tocar('leitura'); atualizarGradeLeitura(); enviarEstado(); }
 }
 // Sugestão 3: botão apertado no celular = o mesmo botão apertado no PC.
 // O comando só vale se o PC ainda estiver no estado em que o celular apertou.
@@ -497,6 +562,7 @@ function receberComando(c) {
   if (c.acao === 'principal') acaoPrincipal();
   else if (c.acao === 'prorrogacao') prorrogar();
   else if (c.acao === 'mais2') maisTempo();
+  else if (c.acao === 'historico') { S.histAlt = !!c.valor; desenharHistAlt(); enviarEstado(); }
 }
 
 // =====================================================================
@@ -511,8 +577,16 @@ function comecarPartida() {
   lerConfiguracao();
   S.nomes = Turma.nomesPorPlaca(tu);
   S.turmaNome = tu ? tu.nome : '';
-  S.partida = new Partida({ banco: b, questoes: lista.slice(0, n), placas, historico: somarHistorico(S.historico) });
+  const tuInfo = tu || {};
+  S.turmaInfo = { colegio: tuInfo.colegio || null, curso: tuInfo.curso || null, serie: tuInfo.serie || null };
+  // Rodada dinâmica "O dobro ou nada" (V3): PROVISÓRIO, na última questão quando ligada na configuração.
+  const dobro = $('k-dobro').checked ? [n - 1] : [];
+  S.partida = new Partida({ banco: b, questoes: lista.slice(0, n), placas, historico: somarHistorico(S.historico), dobroOuNada: dobro });
   S.historicoGravado = false;
+  S.fontes = sortearFontes(placas, S.tema);
+  S.insigBase = partidasDaTurma();
+  S.insig = calcularInsignias(S.insigBase); S.novas = [];
+  S.histAlt = false;
   S.partida.iniciar();
   if ($('pop-celular').open) $('pop-celular').close();
   mostrarTela('jogo');
@@ -530,8 +604,52 @@ function desenharQuestao() {
   $('q-comando').textContent = r.q.comando;
   const img = $('q-imagem');
   if (r.q.imagem) { img.src = r.q.imagem; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; }
-  $('q-alternativas').innerHTML = p.alternativasNaTela().map(a => `<li data-letra="${a.letra}"><span class="letra">${a.letra}</span><span class="texto">${esc(a.texto)}</span></li>`).join('');
+  $('quadro').classList.toggle('dobro', !!r.dobro);
+  if (r.dobro) selo.textContent = t('jogo.dobro.selo');
+  $('q-alternativas').innerHTML = p.alternativasNaTela().map(a => `<li data-letra="${a.letra}" data-original="${esc(a.original)}"><span class="letra">${a.letra}</span><span class="texto">${esc(a.texto)}</span><span class="hist" aria-hidden="true"></span></li>`).join('');
   $('quadro').scrollTop = 0;
+  desenharHistAlt();
+}
+
+// P4 (V3): barras de escolha por alternativa, a partir dos relatórios carregados no início.
+// Liga e desliga pelo switch do celular (começa desligado). ESCOLHA PROVISÓRIA de forma (proposta "b"):
+// barra = esta turma; tracinho escuro = outras turmas; tracinho claro = outras séries;
+// no Resultado, uma barra sólida a mais = esta partida.
+function histDaQuestao() {
+  const p = S.partida; if (!p || !p.rodada) return null;
+  return escolhasHistoricas(S.historico, p.rodada.q.id, { turma: S.turmaNome || null, serie: (S.turmaInfo || {}).serie || null });
+}
+function histDisponivel() {
+  const p = S.partida; if (!p || !p.rodada || p.fase === 'fim') return false;
+  return temEscolhas(histDaQuestao()) || p.fase === 'resultado';
+}
+function desenharHistAlt() {
+  const p = S.partida, lista = $('q-alternativas'); if (!p || !p.rodada) return;
+  const ligado = S.histAlt && histDisponivel();
+  $('quadro').classList.toggle('com-hist', ligado);
+  let leg = $('q-hist-legenda');
+  if (!leg) { leg = document.createElement('p'); leg.id = 'q-hist-legenda'; leg.className = 'hist-legenda'; lista.after(leg); }
+  leg.hidden = !ligado;
+  if (!ligado) { for (const el of lista.querySelectorAll('.hist')) el.innerHTML = ''; return; }
+  const h = histDaQuestao(), r = p.rodada, res = p.fase === 'resultado' ? r.resultado : null;
+  const pc = x => x == null ? '' : Math.round(100 * x) + '%';
+  for (const li of lista.children) {
+    const orig = li.dataset.original, L = li.dataset.letra;
+    const fT = fracao(h.estaTurma, orig), fO = fracao(h.outrasTurmas, orig), fS = fracao(h.outrasSeries, orig);
+    const fP = res && res.respostas ? (res.porLetra[L].certeza + res.porLetra[L].duvida) / res.respostas : null;
+    li.querySelector('.hist').innerHTML = `
+      ${fP != null ? `<span class="h-partida" style="--f:${fP}"><b>${pc(fP)}</b></span>` : ''}
+      <span class="h-turma" style="--f:${fT ?? 0}">${fT != null ? `<b>${pc(fT)}</b>` : ''}</span>
+      ${fO != null ? `<i class="h-outras" style="--f:${fO}" title="${esc(t('jogo.hist.outrasTurmas'))} ${pc(fO)}"></i>` : ''}
+      ${fS != null ? `<i class="h-series" style="--f:${fS}" title="${esc(t('jogo.hist.outrasSeries'))} ${pc(fS)}"></i>` : ''}`;
+  }
+  const partes = [];
+  if (res) partes.push(`<span class="lg lg-partida"></span>${esc(t('jogo.hist.estaPartida'))}`);
+  partes.push(`<span class="lg lg-turma"></span>${esc(t('jogo.hist.estaTurma', { n: h.estaTurma.total }))}`);
+  if (h.outrasTurmas.total) partes.push(`<span class="lg lg-outras"></span>${esc(t('jogo.hist.outrasTurmasN', { n: h.outrasTurmas.total }))}`);
+  if (h.outrasSeries.total) partes.push(`<span class="lg lg-series"></span>${esc(t('jogo.hist.outrasSeriesN', { n: h.outrasSeries.total }))}`);
+  leg.innerHTML = partes.join(' · ');
+  requestAnimationFrame(ajustarTamanho);
 }
 
 // Sugestão 6: estado "Apresentação da dificuldade e da capacidade da questão".
@@ -545,8 +663,11 @@ function desenharApresentacao() {
   $('a-nivel').textContent = r.nivel ? t('jogo.apresentacao.nivel', { nivel: t('niveis.' + r.nivel) }) : t('jogo.apresentacao.semNivel');
   const cod = r.q.capacidade, txt = cod ? p.capacidades[cod] : null;
   $('a-cap').textContent = cod ? (txt ? t('jogo.apresentacao.capacidade', { codigo: cod, texto: txt }) : t('jogo.apresentacao.capacidadeSoCodigo', { codigo: cod })) : t('jogo.apresentacao.semCapacidade');
+  $('a-dobro').hidden = !r.dobro;
+  $('apres').classList.toggle('dobro', !!r.dobro);
   const a = $('apres'); a.classList.remove('entrando'); void a.offsetWidth; a.classList.add('entrando');
   animarContadores(a);
+  Som.tocar(r.dobro ? 'dobroOuNada' : 'apresentacao');
 }
 
 // A questão nunca sai da tela: se não couber, a letra diminui até caber (mínimo 60%).
@@ -583,7 +704,7 @@ function maisTempo() {
   S.timer.extraMs += MAIS_MS;
   const novo = prazoAtual();
   if (pz.visivel) S.timer.durMs = Math.max(novo.durMs, novo.restMs); // barra volta a ficar cheia
-  atualizarPrazo(true); enviarEstado();
+  atualizarPrazo(true); enviarEstado(); Som.tocar('mais2');
   toast(t('jogo.botoes.mais2Feito'), 2500);
 }
 function alternarPausa() {
@@ -591,6 +712,7 @@ function alternarPausa() {
   if (tm.pausadoEm == null) tm.pausadoEm = Date.now();
   else { tm.extraMs += Date.now() - tm.pausadoEm; tm.pausadoEm = null; }
   document.body.classList.toggle('pausado', tm.pausadoEm != null);
+  Som.tocar(tm.pausadoEm != null ? 'pausar' : 'despausar');
   desenharControles(); atualizarPrazo(true); enviarEstado();
 }
 
@@ -607,7 +729,17 @@ function entrarFase() {
   q.dataset.fase = p.fase;
   document.body.dataset.fase = p.fase;
   for (const li of $('q-alternativas').children) li.classList.remove('certa', 'esmaecida');
-  if (p.fase === 'resultado') for (const li of $('q-alternativas').children) li.classList.add(li.dataset.letra === p.rodada.gabarito ? 'certa' : 'esmaecida');
+  if (p.fase === 'resultado') {
+    for (const li of $('q-alternativas').children) li.classList.add(li.dataset.letra === p.rodada.gabarito ? 'certa' : 'esmaecida');
+    atualizarInsignias();
+    const res = p.rodada.resultado;
+    Som.tocar(res.respostas && res.acertos === res.respostas ? 'cemPorCento' : 'resultado');
+    if (S.novas.length) setTimeout(() => Som.tocar('insignia'), 900);
+  }
+  if (p.fase === 'questao') Som.tocar('questao');
+  if (p.fase === 'prorrogacao') Som.tocar('prorrogacao');
+  if (p.fase === 'escaneamento') Som.tocar('escaneamento');
+  if (p.fase !== 'apresentacao') desenharHistAlt();
   iniciarTimer();
   desenharFaixa();
   desenharControles();
@@ -635,6 +767,14 @@ function acaoPrincipal() {
   if (p.fase === 'escaneamento') S.rankingAntes = new Map(p.totais);
   p.avancar();
   entrarFase();
+}
+// Insígnias da turma = relatórios carregados desta turma + esta partida até agora (V3).
+function atualizarInsignias(completa = false) {
+  const p = S.partida; if (!p) return;
+  const agora = { ...p.resumoParaHistorico(S.turmaNome, S.turmaInfo), completa };
+  const depois = calcularInsignias([...(S.insigBase || []), agora]);
+  S.novas = novasInsignias(S.insig, depois);
+  S.insig = depois;
 }
 function prorrogar() {
   const p = S.partida; if (!p || p.fase !== 'questao') return;
@@ -664,11 +804,14 @@ function desenharFaixa() {
     }
     if (S.proj.acertou) {
       const certos = res.linhas.filter(l => l.correta);
-      h += `<div class="bloco"><p class="bloco-titulo">${esc(t('jogo.faixa.quemAcertou'))}</p><div class="chips">${certos.length ? certos.map(l => `<span class="chip certo">${esc(rotuloPlaca(l.placa))}${l.duvida ? ' <i class="duvida-marca">?</i>' : ''}</span>`).join('') : `<span class="suave">${esc(t('jogo.faixa.ninguem'))}</span>`}</div></div>`;
+      h += `<div class="bloco"><p class="bloco-titulo">${esc(t('jogo.faixa.quemAcertou'))}</p><div class="chips">${certos.length ? certos.map(l => `<span class="chip certo">${nomeHTML(l.placa)}${l.duvida ? ' <i class="duvida-marca">?</i>' : ''}</span>`).join('') : `<span class="suave">${esc(t('jogo.faixa.ninguem'))}</span>`}</div></div>`;
     }
     if (S.proj.ganhos) {
       const mud = res.linhas.filter(l => l.delta !== 0 || l.piscar);
-      h += `<div class="bloco"><p class="bloco-titulo">${esc(t('jogo.faixa.ganhos'))}</p><div class="chips">${mud.length ? mud.map(l => `<span class="chip ${l.delta > 0 ? 'ganhou' : 'perdeu'}${l.piscar ? ' piscar' : ''}">${esc(rotuloPlaca(l.placa))} <b data-de="0" data-ate="${l.delta}" data-sinal="1">0</b></span>`).join('') : `<span class="suave">${esc(t('jogo.faixa.ninguem'))}</span>`}</div></div>`;
+      h += `<div class="bloco"><p class="bloco-titulo">${esc(t('jogo.faixa.ganhos'))}</p><div class="chips">${mud.length ? mud.map(l => `<span class="chip ${l.delta > 0 ? 'ganhou' : 'perdeu'}${l.piscar ? ' piscar' : ''}">${nomeHTML(l.placa)} <b data-de="0" data-ate="${l.delta}" data-sinal="1">0</b></span>`).join('') : `<span class="suave">${esc(t('jogo.faixa.ninguem'))}</span>`}</div></div>`;
+    }
+    if (S.novas.length) {
+      h += `<div class="bloco novas-insig"><p class="bloco-titulo">${esc(t('insignias.novas'))}</p><div class="chips">${S.novas.map(x => `<span class="chip insig-nova${TEMPORARIAS.has(x.tipo) ? ' temporaria' : ''}">${ICONE_INSIG[x.tipo]} ${nomeHTML(x.placa)} <small>${esc(t('insignias.' + x.tipo + '.nome'))}</small></span>`).join('')}</div></div>`;
     }
     f.innerHTML = h;
     requestAnimationFrame(() => f.querySelector('.barra')?.classList.add('cheia'));
@@ -695,7 +838,7 @@ function atualizarPrazo(forcar = false) {
   caixa.classList.toggle('acabou', p.fase === 'prorrogacao' && fracao <= 0);
   if (S.pavio) S.pavio.definir({ fracao, tipo: p.fase === 'prorrogacao' ? 'prorrogacao' : 'questao', pausado: !!(pz && pz.pausado) });
   if (forcar || txt.dataset.chave !== chave) { txt.dataset.chave = chave; txt.textContent = t(chave); txt.classList.toggle('forte', visivel || chave === 'jogo.faixa.pausado'); }
-  if (mudou && !forcar) enviarEstado();
+  if (mudou && !forcar) { enviarEstado(); if (visivel && pz && pz.tipo === 'questao') Som.tocar('barra'); }
   return mudou;
 }
 
@@ -704,7 +847,7 @@ function atualizarPrazo(forcar = false) {
 function atualizarGradeLeitura() {
   const p = S.partida, g = $('grade'); if (!g || p.fase !== 'escaneamento') return;
   const lidas = new Set(p.lidas());
-  g.innerHTML = p.placas.map(n => `<span class="placa-num ${lidas.has(n) ? 'lida' : 'falta'}">${esc(rotuloPlaca(n))}</span>`).join('');
+  g.innerHTML = p.placas.map(n => `<span class="placa-num ${lidas.has(n) ? 'lida' : 'falta'}">${nomeHTML(n)}</span>`).join('');
   $('lidas').textContent = t('jogo.faixa.lidas', { n: lidas.size, total: p.placas.length });
   const faltam = p.placas.filter(n => !lidas.has(n));
   $('faltam').textContent = faltam.length && faltam.length <= (S.cfg.faltantes_em_lista ?? 8) && lidas.size
@@ -771,7 +914,7 @@ function rankingComPosicao() {
   return S.partida.ranking().map((x, i) => { if (x.total !== ult) { pos = i + 1; ult = x.total; } return { ...x, pos }; });
 }
 function itemRanking(x, de, extra = '') {
-  return `<li class="${x.pos <= 3 ? 'top' + x.pos : ''}" ${extra}><span class="pos">${x.pos}º</span><span class="quem">${esc(rotuloPlaca(x.placa))}</span><b class="pts" data-de="${de}" data-ate="${x.total}">${x.total.toLocaleString('pt-BR')}</b></li>`;
+  return `<li class="${x.pos <= 3 ? 'top' + x.pos : ''}" ${extra}><span class="pos">${x.pos}º</span><span class="quem">${nomeHTML(x.placa)}${insigHTML(x.placa)}</span><b class="pts" data-de="${de}" data-ate="${x.total}">${x.total.toLocaleString('pt-BR')}</b></li>`;
 }
 function listaRanking(el, antes) {
   const rk = rankingComPosicao();
@@ -782,6 +925,7 @@ function listaRanking(el, antes) {
 function mostrarPlacar() {
   mostrarTela('placar');
   listaRanking($('placar-lista'), S.rankingAntes);
+  Som.tocar('placar');
   $('b-placar-seguir').textContent = t(chaveBotaoPrincipal());
   enviarEstado();
 }
@@ -801,7 +945,7 @@ function desenharPodio() {
     const brilho = i === 0 ? '<span class="faiscas" aria-hidden="true">' + Array.from({ length: 10 }, (_, k) => `<i style="--k:${k}"></i>`).join('') + '</span>' : '';
     return `<div class="degrau alto${i + 1} lugar${lugar}" style="--atraso:${atraso}ms">
       ${brilho}
-      <p class="podio-nome">${esc(rotuloPlaca(x.placa))}</p>
+      <p class="podio-nome">${nomeHTML(x.placa)}</p>${insigHTML(x.placa)}
       <p class="podio-pts"><b data-de="0" data-ate="${x.total}" data-atraso="${atraso + 300}">0</b></p>
       <div class="podio-bloco"><span class="podio-lugar">${esc(t('fim.lugar', { n: x.pos }))}</span></div>
     </div>`;
@@ -814,7 +958,9 @@ function desenharPodio() {
 function mostrarFim() {
   const p = S.partida;
   mostrarTela('fim');
-  if (!S.historicoGravado) { S.historico.push(p.resumoParaHistorico(S.turmaNome)); S.historicoGravado = true; }
+  if (!S.historicoGravado) { S.historico.push(p.resumoParaHistorico(S.turmaNome, S.turmaInfo)); S.historicoGravado = true; }
+  atualizarInsignias(true);
+  Som.tocar('podio');
   if (S.pavio) { S.pavio.parar(); S.pavio = null; }
   document.body.classList.remove('pausado');
   const feitas = p.rodadas.filter(r => r.resultado).length;
@@ -836,7 +982,7 @@ async function baixarPDF() {
     const rel = calcularRelatorios(S.partida, S.nomes);
     const cs = getComputedStyle(document.documentElement);
     const cor = n => cs.getPropertyValue(n).trim();
-    const bytes = await gerarPDF({ partida: S.partida, rel, historico: S.historico, t, turmaNome: S.turmaNome,
+    const bytes = await gerarPDF({ partida: S.partida, rel, historico: S.historico, t, turmaNome: S.turmaNome, escola: S.turmaInfo || {},
       cores: { texto: cor('--pdf-texto'), titulo: cor('--pdf-titulo'), linha: cor('--pdf-linha'), fundoCab: cor('--pdf-fundo-cabecalho') } });
     baixar(nomeBaseArquivo() + '.pdf', bytes, 'application/pdf');
   } catch (e) { console.error(e); toast(t('erros.pdf'), 7000); }
@@ -884,17 +1030,27 @@ function ligar() {
   // Passo 4: resumo
   $('b-resumo-seguir').addEventListener('click', () => irPasso(5));
   // Passo 5: configuração
-  $('b-config-seguir').addEventListener('click', () => { lerConfiguracao(); irPasso(6); });
-  $('n-questoes').addEventListener('input', e => { e.target.dataset.mexeu = '1'; });
+  $('b-config-seguir').addEventListener('click', () => { lerConfiguracao(); desenharPassoPlacas.aberto = false; irPasso(6); });
+  $('n-questoes').addEventListener('input', e => { e.target.dataset.mexeu = '1'; $('o-questoes').textContent = e.target.value; });
+  for (const w of document.querySelectorAll('.tempo')) w.addEventListener('click', e => {
+    const r = e.target.closest('.rapido'), b = e.target.closest('.btn-tempo');
+    if (r) mudarTempo(w, +r.dataset.valor);
+    else if (b) mudarTempo(w, +$(w.dataset.alvo).value + +b.dataset.passo);
+  });
+  $('t-colegio').addEventListener('change', () => preencherEscolas());
   $('form-config').addEventListener('change', aoMudarConfig);
   $('form-config').addEventListener('input', e => { if (e.target.type === 'number') aoMudarConfig(); });
   // Passo 6: entrega das placas
-  $('t-lista').addEventListener('change', e => {
-    const i = e.target.dataset.i, tu = turmaAtual(); if (i == null || !tu) return;
-    tu.alunos[+i].recebeu = e.target.checked; Turma.salvarTurmas(S.turmas);
-    e.target.closest('li').classList.toggle('nao-recebeu', !e.target.checked);
+  $('t-lista').addEventListener('click', e => {
+    const b = e.target.closest('.switch-placa'), tu = turmaAtual(); if (!b || !tu) return;
+    const a = tu.alunos[+b.dataset.i]; a.recebeu = !a.recebeu; Turma.salvarTurmas(S.turmas);
+    b.classList.toggle('on', a.recebeu); b.setAttribute('aria-checked', a.recebeu);
+    b.setAttribute('aria-label', t(a.recebeu ? 'preparar.placas.recebeu' : 'preparar.placas.faltou', { n: a.placa, nome: a.nome }));
+    b.closest('li').classList.toggle('nao-recebeu', !a.recebeu);
+    Som.tocar('leitura');
     atualizarResumoPlacas();
   });
+  $('b-abrir-entrega').addEventListener('click', abrirEntrega);
   $('t-imprimir').addEventListener('click', () => { document.body.classList.add('imprimindo-lista'); window.print(); document.body.classList.remove('imprimindo-lista'); });
   $('b-confirmar-lista').addEventListener('click', () => { lerConfiguracao(); S.alcancado = PASSOS.length; desenharPassos(); abrirPopCelular(); enviarEstado(); });
   // Pop-up do celular
@@ -943,6 +1099,12 @@ async function iniciar() {
   aplicarTextos();
   document.title = t('app.nome');
   S.cfg = await (await fetch('config/padrao.json', { cache: 'no-cache' })).json();
+  try { S.escolas = await (await fetch('config/escolas.json', { cache: 'no-cache' })).json(); } catch (e) { /* sem lista */ }
+  await Promise.all([Som.carregarSons(), carregarFontes()]);
+  let tema = 'padrao'; try { tema = localStorage.getItem('quizSaep.tema') || 'padrao'; } catch (e) { /* sem armazenamento */ }
+  if (params.has('tema')) tema = params.get('tema');
+  aplicarTema(tema); $('s-tema').value = S.tema;
+  preencherEscolas('', '', '');
   $('n-prazo').value = (S.cfg.prazo_questao_s || 300) / 60;
   $('n-prorrogacao').value = (S.cfg.prorrogacao_s || 60) / 60;
   $('n-placas').max = S.cfg.tamanho_kit;
@@ -954,6 +1116,9 @@ async function iniciar() {
   $('k-proj-ganhos').checked = !!S.cfg.projecao_ganhos;
   $('k-nomes').checked = S.cfg.nomes_na_projecao !== false;
   $('k-teste').checked = params.has('teste');
+  $('k-dobro').checked = !!S.cfg.dobro_ou_nada;
+  $('k-sons').checked = !!S.cfg.sons_provisorios;
+  desenharTempos();
   lerConfiguracao();
   S.turmaModo = S.turmas.turmas.length ? 'salva' : 'nova';
   $('t-nome').value = t('turma.nomePadrao', { n: S.turmas.turmas.length + 1 });

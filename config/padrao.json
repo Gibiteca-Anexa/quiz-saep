@@ -25,9 +25,20 @@
   "_embaralhar_ordem_questoes": "PROVISÓRIO: ordem das questões. As alternativas são sempre embaralhadas (decidido).",
   "duracao_contador_pontos_ms": 1600,
   "servidores_turn": [
-    { "urls": ["turn:free.expressturn.com:3478", "turn:free.expressturn.com:3478?transport=tcp"], "username": "000000002112996909", "credential": "QSwvTm2m95q67FMwRfEdtVQ36Hc=" }
+    {
+      "urls": [
+        "turn:free.expressturn.com:3478",
+        "turn:free.expressturn.com:3478?transport=tcp"
+      ],
+      "username": "000000002112996909",
+      "credential": "QSwvTm2m95q67FMwRfEdtVQ36Hc="
+    }
   ],
   "_servidores_turn": "DECIDIDO 17/12: ExpressTURN grátis (conta do Gibitecário, 1000 GB/mês). Se parar, troque usuário/senha aqui. Servidor TURN para o celular conectar quando está no mesmo Wi-Fi do PC (sem ele, só conecta em redes diferentes). Formato: [{ \"urls\": \"turn:endereco:3478\", \"username\": \"...\", \"credential\": \"...\" }]",
   "leitura_quadros_para_confirmar": 2,
-  "_leitura_quadros_para_confirmar": "Do leitor aprovado: no vídeo, a placa só conta depois de aparecer igual em 2 quadros."
+  "_leitura_quadros_para_confirmar": "Do leitor aprovado: no vídeo, a placa só conta depois de aparecer igual em 2 quadros.",
+  "dobro_ou_nada": false,
+  "_dobro_ou_nada": "PROVISÓRIO (V3): rodada 'O dobro ou nada' começa desligada; ligada, vale na ÚLTIMA questão. Acertou (certeza ou dúvida): dobra o total acumulado na partida; errou: zera o total (decidido 18/12).",
+  "sons_provisorios": false,
+  "_sons_provisorios": "DECIDIDO 18/12: sem som por enquanto. Ligado na configuração, toca os marcadores provisórios (config/sons.json)."
 }

@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="tema/icones/icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="tema/tema.css">
+<link rel="stylesheet" href="tema/tema-escolar.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body class="celular" data-fase="preparando">
@@ -16,19 +17,31 @@
   <span id="c-conexao" class="conexao" aria-live="polite"></span>
 </header>
 
+<!-- P5 (V3): carregamento enquanto o celular procura o computador depois de ler o QR code.
+     Texto do que está acontecendo, animação simples e, depois de 10 s, uma ajuda (aprovado na direção de arte). -->
+<div id="c-carregando" class="cel-carregando" role="status" aria-live="polite" hidden>
+  <div class="carregando-anim" aria-hidden="true"><i></i><i></i><i></i></div>
+  <p class="carregando-texto" data-t="celular.carregando"></p>
+  <p class="carregando-ajuda" id="c-carregando-ajuda" data-t="celular.carregandoAjuda" hidden></p>
+</div>
+
 <main class="cel-main">
   <p id="c-sem-sala" class="cel-aviso" data-t="celular.semSala" hidden></p>
   <div id="c-status" class="cel-status" aria-live="polite"></div>
 
   <!-- Escaneamento (V2-3 e V2-9): a câmera liga sozinha; vídeo ao vivo por baixo, nomes e cores por cima -->
   <section id="c-escanear" class="cel-escanear" hidden>
-    <div id="c-visor" class="cel-visor"><video id="c-video" muted playsinline hidden></video><canvas id="c-canvas"></canvas></div>
-    <ul id="c-legenda" class="cel-legenda" hidden>
-      <li><i class="leg certa-certeza"></i><span data-t="celular.legCertoCerteza"></span></li>
-      <li><i class="leg certa-duvida"></i><span data-t="celular.legCertoDuvida"></span></li>
-      <li><i class="leg errada-duvida"></i><span data-t="celular.legErradoDuvida"></span></li>
-      <li><i class="leg errada-certeza"></i><span data-t="celular.legErradoCerteza"></span></li>
-    </ul>
+    <!-- P4 (V3): moldura discreta em volta da câmera, com a legenda fixa das 4 cores e quem falta escanear -->
+    <div class="cel-moldura">
+      <ul id="c-legenda" class="cel-legenda">
+        <li><i class="leg certa-certeza"></i><span data-t="celular.legCertoCerteza"></span></li>
+        <li><i class="leg certa-duvida"></i><span data-t="celular.legCertoDuvida"></span></li>
+        <li><i class="leg errada-duvida"></i><span data-t="celular.legErradoDuvida"></span></li>
+        <li><i class="leg errada-certeza"></i><span data-t="celular.legErradoCerteza"></span></li>
+      </ul>
+      <div id="c-visor" class="cel-visor"><video id="c-video" muted playsinline hidden></video><canvas id="c-canvas"></canvas></div>
+      <p id="c-faltam" class="cel-faltam"></p>
+    </div>
     <div class="cel-botoes">
       <button class="btn pri grande" id="c-camera" data-t="celular.ligarCamera" disabled hidden></button>
       <label class="btn" id="c-foto-btn" aria-disabled="true"><span data-t="celular.tirarFoto"></span><input type="file" id="c-foto" accept="image/*" capture="environment" hidden></label>
@@ -40,6 +53,9 @@
   <div class="cel-acoes" id="c-acoes" hidden>
     <p class="cel-dica suave" data-t="celular.botaoIgual"></p>
     <button class="btn pri grande" id="c-principal"></button>
+    <!-- P4 (V3): switch do histórico (começa desligado). Ligado, a tela da questão no PC mostra as barras de escolha de cada alternativa. -->
+    <label class="cel-switch" id="c-hist-linha" hidden><input type="checkbox" id="c-hist" role="switch"><span class="switch-trilho" aria-hidden="true"></span><span data-t="celular.historico"></span></label>
+    <p class="cel-dica suave" id="c-hist-vazio" data-t="celular.historicoVazio" hidden></p>
     <div class="cel-linha">
       <button class="btn prorrogar" id="c-prorrogar" data-t="jogo.botoes.prorrogacao" hidden></button>
       <button class="btn icone-texto" id="c-mais2" data-t-aria="jogo.botoes.mais2Aria" hidden>

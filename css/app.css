@@ -357,7 +357,10 @@ body.celular { min-height: 100vh; }
 /* Impressão da lista de entrega */
 @media print {
   body, #tela-preparar { background: #fff !important; color: #000; }
-  .nao-imprimir, .toast, .config { display: none !important; }
+  .nao-imprimir, .toast, .config:not(.pop-entrega) { display: none !important; }
+  body.imprimindo-lista > :not(.pop-entrega) { display: none !important; }
+  .pop-entrega { position: static; display: block !important; box-shadow: none; background: #fff; color: #000; width: 100%; padding: 0; }
+  .pop-entrega .switch-placa { border: 0; background: none; color: #000; }
   .so-imprimir { display: block; }
   .tela { padding: 0; min-height: 0; }
   .janela { box-shadow: none; padding: 0; width: 100%; background: #fff; }
@@ -366,6 +369,120 @@ body.celular { min-height: 100vh; }
   .entrega li.nao-recebeu { display: none; }
   .entrega .check { display: none; }
 }
+
+/* ===================================================================
+   V3 (18/12). Arte PROVISÓRIA: simples de propósito; a arte final entra na V4.
+   =================================================================== */
+/* Turma: colégio, curso e série */
+.campos-escola { display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 8px; }
+.campos-escola select, .form-config select { width: 100%; font: inherit; padding: 8px; border-radius: var(--raio-pequeno); border: 1px solid var(--janela-linha); background: #fff; color: var(--janela-texto); }
+.membros-escola { margin: 2px 0 6px; font-size: 14px; color: var(--janela-texto-suave); }
+@media (max-width: 720px) { .campos-escola { grid-template-columns: 1fr; } }
+
+/* P2: pop-up da entrega, colunas #placa | estudante, número da placa é um switch */
+.config.pop-entrega { width: min(760px, 94vw); }
+.entrega-cab { display: grid; grid-template-columns: 5.4em 1fr; gap: 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--cor-texto-suave); padding: 0 0 4px; border-bottom: 1px solid var(--cor-linha); }
+.pop-entrega .entrega li { border-bottom-color: var(--cor-linha); }
+.pop-entrega .entrega { max-height: 58vh; }
+.switch-placa { flex: none; position: relative; width: 4.6em; height: 1.9em; border-radius: 999px; border: 2px solid var(--cor-certo); background: color-mix(in srgb, var(--cor-certo) 22%, transparent);
+  color: var(--cor-texto); font: 700 17px var(--fonte-numeros); cursor: pointer; transition: background-color var(--dur-entrada), border-color var(--dur-entrada); }
+.switch-placa::after { content: ""; position: absolute; top: 3px; right: 4px; width: calc(1.9em - 12px); height: calc(1.9em - 12px); border-radius: 50%; background: var(--cor-certo); transition: right var(--dur-entrada), background-color var(--dur-entrada); }
+.switch-placa .sw-num { position: absolute; left: .7em; top: 50%; transform: translateY(-50%); }
+.switch-placa .sw-x { display: none; position: absolute; right: .7em; top: 50%; transform: translateY(-50%); color: var(--cor-perigo); font-size: 1.1em; }
+.switch-placa:not(.on) { border-color: var(--cor-perigo); background: color-mix(in srgb, var(--cor-perigo) 14%, transparent); }
+.switch-placa:not(.on)::after { right: calc(100% - 1.9em + 8px); background: var(--cor-perigo); }
+.switch-placa:not(.on) .sw-num { display: none; }
+.switch-placa:not(.on) .sw-x { display: block; }
+.switch-vazio { flex: none; width: 5.4em; font-size: 13px; color: var(--cor-aviso); }
+.pop-entrega .entrega li.nao-recebeu .nome-col { opacity: .45; text-decoration: line-through; }
+
+/* P5: QR esperando o celular (pulso lento a cada 2 s, celular desenhado) */
+.qr-espera { position: relative; display: grid; justify-items: center; gap: 6px; }
+.qr-espera.esperando .qr { animation: qrPulso 2s ease-in-out infinite; }
+.qr-espera.esperando::before { content: "📱"; position: absolute; right: -14px; bottom: 26px; font-size: 30px; animation: celAcena 2s ease-in-out infinite; }
+.qr-espera.esperando::after { content: attr(data-texto); font-size: 13px; color: var(--cor-texto-suave); }
+@keyframes qrPulso { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cor-primaria) 0%, transparent); } 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--cor-primaria) 45%, transparent); } }
+@keyframes celAcena { 0%, 100% { transform: translate(0, 0) rotate(-8deg); } 50% { transform: translate(-6px, -4px) rotate(4deg); } }
+
+/* P1: configuração com menos texto */
+.slider-linha { display: flex; align-items: center; gap: 12px; }
+.slider-linha input[type=range] { flex: 1; accent-color: var(--cor-primaria); }
+.slider-valor { min-width: 2.4em; text-align: center; font: 800 22px var(--fonte-numeros); }
+.tempo { display: grid; gap: 4px; margin: 6px 0 10px; }
+.tempo-rot { font-size: 14px; color: var(--cor-texto-suave); }
+.tempo-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rapidos { display: flex; gap: 4px; margin-right: 6px; }
+.rapido, .btn-tempo { min-width: 2.4em; height: 2.2em; border-radius: var(--raio-pequeno); border: 1px solid var(--cor-linha); background: transparent; color: inherit; font: 700 15px var(--fonte-numeros); cursor: pointer; }
+.janela .rapido, .janela .btn-tempo { border-color: var(--janela-linha); }
+.rapido.on { background: var(--cor-primaria); color: var(--cor-texto-primaria); border-color: var(--cor-primaria); }
+.relogio { display: inline-flex; align-items: center; gap: 6px; min-width: 6em; justify-content: center; font: 800 20px var(--fonte-numeros); }
+.grupo-icones { display: flex; flex-wrap: wrap; gap: 8px; }
+.grupo-icones legend { width: 100%; }
+.toggle-ico { position: relative; display: grid; justify-items: center; gap: 4px; width: 92px; padding: 10px 4px 8px; border-radius: var(--raio); border: 2px solid var(--janela-linha); cursor: pointer; font-size: 12.5px; text-align: center; line-height: 1.15; opacity: .55; transition: opacity var(--dur-entrada), border-color var(--dur-entrada), background-color var(--dur-entrada); }
+.config .toggle-ico { border-color: var(--cor-linha); }
+.toggle-ico input { position: absolute; opacity: 0; pointer-events: none; }
+.toggle-ico:has(input:checked) { opacity: 1; border-color: var(--cor-primaria); background: color-mix(in srgb, var(--cor-primaria) 16%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--cor-primaria) 40%, transparent); }
+.toggle-ico:has(input:focus-visible) { outline: 3px solid var(--cor-primaria); outline-offset: 2px; }
+
+/* P4: barras de escolha por alternativa (proposta "b": barra + tracinhos) */
+.alternativas li { flex-wrap: wrap; }
+.alternativas .hist { display: none; flex-basis: 100%; position: relative; height: 1.05em; margin: .15em 0 0 2.4em; font-size: .55em; }
+.quadro.com-hist .alternativas .hist { display: block; }
+.hist .h-turma, .hist .h-partida { position: absolute; left: 0; height: 9px; border-radius: 5px; width: calc(var(--f) * 100%); min-width: 2px; transition: width var(--dur-barra) ease-out; }
+.hist .h-turma { top: 10px; background: color-mix(in srgb, var(--cor-texto-suave) 70%, transparent); }
+.hist .h-partida { top: 0; background: var(--cor-primaria); }
+.hist b { position: absolute; left: calc(100% + 6px); top: -4px; white-space: nowrap; font: 700 12px var(--fonte-numeros); color: var(--cor-texto-suave); }
+.hist .h-partida b { color: var(--cor-primaria); }
+.hist .h-outras, .hist .h-series { position: absolute; top: 5px; width: 3px; height: 19px; border-radius: 2px; left: calc(var(--f) * 100%); }
+.hist .h-outras { background: var(--cor-texto); }
+.hist .h-series { background: var(--moldura-escaneamento); }
+.quadro.com-hist .alternativas .hist:has(.h-partida) { height: 1.6em; }
+.hist-legenda { margin: .6em 0 0; font-size: 13px; color: var(--cor-texto-suave); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.hist-legenda .lg { display: inline-block; width: 16px; height: 8px; border-radius: 4px; margin: 0 3px 0 6px; vertical-align: middle; }
+.lg-partida { background: var(--cor-primaria); } .lg-turma { background: color-mix(in srgb, var(--cor-texto-suave) 70%, transparent); }
+.lg-outras { width: 3px !important; height: 14px !important; background: var(--cor-texto); } .lg-series { width: 3px !important; height: 14px !important; background: var(--moldura-escaneamento); }
+
+/* Insígnias (ícones provisórios) e destaque das temporárias (brilho contornando devagar) */
+.insignias { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+.insig { position: relative; display: inline-flex; align-items: baseline; font-size: .85em; line-height: 1; padding: 2px 3px; border-radius: 6px; }
+.insig small { font: 700 .6em var(--fonte-numeros); margin-left: 1px; }
+.insig.temporaria { box-shadow: 0 0 0 1.5px var(--cor-ouro); animation: brilhoTemp 3s linear infinite; }
+@keyframes brilhoTemp { 0%, 100% { box-shadow: 0 0 0 1.5px var(--cor-ouro), 0 0 4px var(--cor-ouro); } 50% { box-shadow: 0 0 0 1.5px var(--cor-ouro), 0 0 12px var(--cor-ouro); } }
+.chip.insig-nova { border-color: var(--cor-ouro); }
+.chip.insig-nova small { opacity: .8; }
+.lista-insig { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 12px; font-size: 15px; }
+.lista-insig li { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--janela-linha); }
+.legenda-insig { font-size: 12.5px; }
+.podio .insignias { justify-content: center; margin: 0 0 6px; font-size: clamp(16px, 1.6vw, 24px); }
+
+/* Rodada O dobro ou nada */
+.apres-dobro { margin-top: 18px; padding: 12px 22px; border-radius: var(--raio); border: 2px solid var(--cor-perigo); background: color-mix(in srgb, var(--cor-perigo) 14%, transparent); text-align: center; }
+.dobro-titulo { margin: 0; font: 900 clamp(26px, 3vw, 44px) var(--fonte-titulo); color: var(--cor-perigo); letter-spacing: .03em; }
+.dobro-regra { margin: 4px 0 0; font-size: clamp(16px, 1.5vw, 22px); }
+.quadro.dobro { border-color: var(--cor-perigo); }
+.quadro.dobro .q-valor { background: var(--cor-perigo); color: #fff; }
+
+/* Celular: carregando, moldura do escaneamento, switch do histórico */
+.cel-carregando { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; background: var(--cor-fundo); }
+.cel-carregando[hidden] { display: none; }
+.carregando-anim { display: flex; gap: 8px; }
+.carregando-anim i { width: 14px; height: 14px; border-radius: 50%; background: var(--cor-primaria); animation: pontoCarrega 1.2s ease-in-out infinite; }
+.carregando-anim i:nth-child(2) { animation-delay: .2s; } .carregando-anim i:nth-child(3) { animation-delay: .4s; }
+@keyframes pontoCarrega { 0%, 100% { transform: translateY(0); opacity: .4; } 50% { transform: translateY(-10px); opacity: 1; } }
+.carregando-ajuda { max-width: 320px; font-size: 14px; color: var(--cor-texto-suave); }
+.cel-moldura { display: grid; gap: 8px; padding: 8px; border-radius: calc(var(--raio) + 6px); border: 2px solid color-mix(in srgb, var(--moldura-escaneamento) 60%, transparent); background: color-mix(in srgb, var(--moldura-escaneamento) 8%, transparent); }
+.cel-moldura .cel-legenda { font-size: 12.5px; }
+.cel-faltam { margin: 0; font-size: 13px; color: var(--cor-texto-suave); }
+.cel-switch { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+.cel-switch input { position: absolute; opacity: 0; }
+.switch-trilho { flex: none; position: relative; width: 46px; height: 26px; border-radius: 13px; background: var(--cor-linha); transition: background-color var(--dur-entrada); }
+.switch-trilho::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--cor-texto); transition: left var(--dur-entrada); }
+.cel-switch input:checked + .switch-trilho { background: var(--cor-primaria); }
+.cel-switch input:checked + .switch-trilho::after { left: 23px; }
+.cel-switch input:disabled ~ * { opacity: .5; }
+.cel-switch input:focus-visible + .switch-trilho { outline: 3px solid var(--cor-primaria); outline-offset: 2px; }
+.nome-est { font-family: inherit; }
+
 
 /* Reduzir movimento: tudo instantâneo, nada pulsa */
 @media (prefers-reduced-motion: reduce) {

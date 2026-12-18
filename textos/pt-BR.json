@@ -37,7 +37,7 @@
     },
     "turma": {
       "titulo": "Monte a turma",
-      "ajuda": "Cole os primeiros nomes, um por linha. O app coloca em ordem alfabética e diz a quem entregar cada placa.",
+      "ajuda": "Escolha o colégio, o curso e a série e cole os nomes, um por linha. O app coloca em ordem alfabética, deixa só o primeiro e o último nome e diz a quem entregar cada placa.",
       "quantas": "Quantas placas vão ser usadas",
       "resumo": "{alunos} estudantes na lista, {placas} receberam placa.",
       "resumoSemLista": "Placas de 1 a {placas}.",
@@ -63,7 +63,8 @@
       "fechar": "Voltar",
       "voltarPartida": "Voltar para a partida",
       "partidaCaiu": "O celular desconectou. Leia o código de novo com o celular; a partida continua de onde parou.",
-      "partidaConectado": "Celular conectado. A partida continua."
+      "partidaConectado": "Celular conectado. A partida continua.",
+      "esperandoQr": "Esperando o celular ler o código…"
     },
     "comecar": "Começar partida",
     "avisoSemBanco": "Abra um banco de questões para começar.",
@@ -93,11 +94,16 @@
     },
     "placas": {
       "titulo": "Entregue as placas",
-      "ajuda": "Entregue cada placa ao estudante indicado. Desmarque quem não recebeu: só quem recebeu entra na pontuação.",
+      "ajuda": "Entregue cada placa ao estudante indicado. Quem faltou: toque no número da placa para virar um X vermelho. Só quem tem número entra na pontuação.",
       "ajudaSemLista": "Sem lista: entregue as placas de 1 a {n}. Todas entram na partida.",
       "confirmar": "Confirmar lista",
       "resumo": "{recebeu} de {total} receberam placa.",
-      "recebeu": "recebeu a placa {n}"
+      "recebeu": "Placa {n}, {nome}: recebeu. Toque para marcar que faltou.",
+      "ajudaPasso": "A lista de entrega abre numa janela. Confirme a lista para conectar o celular.",
+      "abrir": "Abrir lista de entrega",
+      "colPlaca": "#placa",
+      "colEstudante": "Estudante",
+      "faltou": "Placa {n}, {nome}: faltou. Toque para devolver a placa."
     },
     "comecarSemCelular": "começar sem celular (modo de teste)",
     "avisoSemCelular": "O botão \"Começar partida\" acende quando o celular conectar."
@@ -120,7 +126,14 @@
     "apagar": "Apagar esta turma",
     "apagarTudo": "Apagar todas as listas",
     "apagada": "Turma apagada deste navegador.",
-    "tudoApagado": "Todas as listas foram apagadas deste navegador."
+    "tudoApagado": "Todas as listas foram apagadas deste navegador.",
+    "colegio": "Colégio",
+    "curso": "Curso",
+    "serie": "Série",
+    "escolha": "Escolha…",
+    "faltaEscola": "Escolha o colégio, o curso e a série da turma.",
+    "semEscola": "Turma sem colégio, curso e série: clique em Continuar para completar.",
+    "completarEscola": "Esta turma foi salva antes da V3. Escolha o colégio, o curso e a série e continue."
   },
   "jogo": {
     "controlesAria": "Controles do professor",
@@ -170,6 +183,19 @@
       "capacidade": "Capacidade {codigo}: {texto}",
       "capacidadeSoCodigo": "Capacidade {codigo}",
       "semCapacidade": "Capacidade não informada no banco"
+    },
+    "dobro": {
+      "titulo": "O dobro ou nada",
+      "regra": "Acertou: o seu total da partida dobra. Errou: o seu total da partida zera.",
+      "selo": "O dobro ou nada"
+    },
+    "hist": {
+      "estaPartida": "esta partida",
+      "estaTurma": "esta turma ({n} respostas)",
+      "outrasTurmas": "outras turmas",
+      "outrasSeries": "outras séries",
+      "outrasTurmasN": "outras turmas ({n})",
+      "outrasSeriesN": "outras séries ({n})"
     }
   },
   "placar": {
@@ -223,7 +249,8 @@
       "capacidade": "Capacidade",
       "questoes": "Questões",
       "respostas": "Respostas",
-      "quais": "Questões sem resposta"
+      "quais": "Questões sem resposta",
+      "tempo": "Tempo"
     },
     "r1": {
       "titulo": "R1. Por estudante",
@@ -261,7 +288,8 @@
       "semResposta": "Sem resposta",
       "questao": "Q{n} ({id})",
       "total": "Total"
-    }
+    },
+    "duracao": "Duração da partida: {min} min"
   },
   "celular": {
     "tituloPagina": "Quiz SAEP · leitor de placas",
@@ -295,7 +323,13 @@
     "legCertoDuvida": "certa com dúvida",
     "legErradoDuvida": "errada com dúvida",
     "legErradoCerteza": "errada com certeza",
-    "cameraAuto": "A câmera liga sozinha no escaneamento e desliga quando ele acaba."
+    "cameraAuto": "A câmera liga sozinha no escaneamento e desliga quando ele acaba.",
+    "carregando": "Conectando ao computador…",
+    "carregandoAjuda": "Está demorando? Confira se o computador está com o código na tela e se os dois têm internet. Se precisar, leia o código de novo.",
+    "faltam": "Faltam {n}: {nomes}",
+    "todosLidos": "Todas as placas foram lidas.",
+    "historico": "Mostrar escolhas (barras e %)",
+    "historicoVazio": "Sem histórico desta questão nos relatórios carregados."
   },
   "erros": {
     "bancoNaoEJson": "Esse arquivo não é um banco de questões válido (JSON).",
@@ -310,11 +344,11 @@
   "config": {
     "abrir": "Configuração do quiz",
     "titulo": "Configuração do quiz",
-    "quantas": "Número de questões da partida",
-    "prazo": "Prazo de cada questão (minutos). A barra aparece depois do 1º minuto.",
-    "prorrogacao": "Prorrogação (minutos)",
+    "quantas": "Questões na partida",
+    "prazo": "Prazo de cada questão",
+    "prorrogacao": "Prorrogação",
     "embaralhar": "Sortear a ordem das questões",
-    "nomesProjecao": "Mostrar os nomes dos estudantes (em vez do número da placa)",
+    "nomesProjecao": "Nomes",
     "modoTeste": "Modo de teste (botão de leitura simulada)",
     "fechar": "Pronto",
     "ajuda": "Estas escolhas valem para a partida inteira. Durante a partida, a engrenagem abre esta mesma configuração.",
@@ -322,10 +356,18 @@
     "grupoPartida": "Partida",
     "grupoTempo": "Tempo",
     "grupoProjecao": "O que aparece na projeção",
-    "placar": "Placar entre questões",
-    "quemAcertou": "Quem acertou (no resultado)",
-    "porcentagem": "% de acertos da turma (no resultado)",
-    "ganhos": "Quem ganhou ou perdeu pontos (no resultado)"
+    "placar": "Placar",
+    "quemAcertou": "Quem acertou",
+    "porcentagem": "% de acertos",
+    "ganhos": "Ganhos",
+    "menos": "Menos meio minuto",
+    "mais": "Mais meio minuto",
+    "minutos": "{n} min",
+    "minutosCurto": "{n}",
+    "grupoExtras": "Extras (V3, provisórios)",
+    "dobroOuNada": "Rodada O dobro ou nada na última questão",
+    "tema": "Tema visual",
+    "sons": "Sons provisórios (marcadores para revisar)"
   },
   "resumo": {
     "titulo": "Resumo da turma {turma}",
@@ -380,6 +422,33 @@
       "ranking": "Ranking",
       "dificeis": "Questões em que a turma mais errou",
       "acertoQuestao": "{pct} de acerto"
+    }
+  },
+  "temas": {
+    "padrao": "Padrão",
+    "escolar": "#Escolar"
+  },
+  "insignias": {
+    "titulo": "Insígnias",
+    "novas": "Insígnias novas",
+    "nenhuma": "Ninguém ganhou insígnia ainda.",
+    "medalhinha": {
+      "nome": "Medalhinha (1º lugar)"
+    },
+    "fogo5": {
+      "nome": "5 pegando fogo"
+    },
+    "fogo10": {
+      "nome": "10 pegando fogo"
+    },
+    "clube100k": {
+      "nome": "Clube dos 100k"
+    },
+    "precisao": {
+      "nome": "Melhor Precisão Coletiva"
+    },
+    "ascendente": {
+      "nome": "Estrela Ascendente"
     }
   }
 }

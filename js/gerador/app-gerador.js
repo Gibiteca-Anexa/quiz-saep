@@ -88,6 +88,7 @@ function desenharResumo() {
       Object.entries(porMotivo).map(([m, ids]) => `<li><b>${esc(t('gerador.motivos.' + m))}</b> (${ids.length}): ${esc(ids.join(', '))}</li>`).join('') + '</ul>');
   }
   const corr = [];
+  if (R.comImagem) corr.push(t('gerador.resumo.comImagem', { n: R.comImagem }));
   if (R.sorteadas) corr.push(t('gerador.resumo.sorteadas', { n: R.sorteadas }));
   if (R.correcoes.grudadas) corr.push(t('gerador.resumo.grudadas', { n: R.correcoes.grudadas }));
   if (R.repetidas) corr.push(t('gerador.resumo.repetidas', { n: R.repetidas }));

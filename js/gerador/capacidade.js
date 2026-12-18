@@ -56,7 +56,7 @@ function pontuar(palavras, textos) {
 // Retorna { capacidade, conhecimentos, certa: bool, placar: [{ c, s }] }.
 export function classificar(q, matriz) {
   const textos = [
-    { txt: normalizar(q.contexto + ' ' + q.comando), peso: 1 },
+    { txt: normalizar(q.contexto + ' ' + (q.apos_imagem || '') + ' ' + q.comando), peso: 1 },
     { txt: normalizar(q.alternativas[q.gabarito] || ''), peso: 1 },
     { txt: normalizar(Object.entries(q.alternativas).filter(([L]) => L !== q.gabarito).map(([, v]) => v).join(' ')), peso: 0.3 },
   ];

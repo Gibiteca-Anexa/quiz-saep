@@ -33,13 +33,16 @@ export function lerBanco(conteudo) {
     if (!alternativas[gab]) { problemas.push({ chave: 'erros.questaoSemGabarito', vars: { n, id } }); return; }
     if (ids.has(id)) { problemas.push({ chave: 'erros.questaoRepetida', vars: { n, id } }); return; }
     ids.add(id);
+    const temImagem = typeof q.imagem === 'string' && q.imagem.startsWith('data:image/');
     questoes.push({
       id,
-      contexto: texto(q.contexto),
+      contexto: temImagem || !texto(q.apos_imagem) ? texto(q.contexto) : [texto(q.contexto), texto(q.apos_imagem)].filter(Boolean).join('\n'),
       comando: texto(q.comando) || texto(q.enunciado),
       alternativas,
       gabarito: gab,
-      imagem: typeof q.imagem === 'string' && q.imagem.startsWith('data:image/') ? q.imagem : null,
+      imagem: temImagem ? q.imagem : null,
+      // Texto que vem depois da imagem (gerador V2). Sem imagem, vai para o fim do contexto.
+      apos_imagem: temImagem ? texto(q.apos_imagem) : '',
       capacidade: texto(q.capacidade) || null,
       conhecimentos: Array.isArray(q.conhecimentos) ? q.conhecimentos : [],
     });

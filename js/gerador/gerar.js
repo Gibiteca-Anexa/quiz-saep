@@ -1,7 +1,7 @@
 // Peças do gerador usadas pelo gerador (gerador/) e pelo passo 1 do quiz (I1, 18/12: o professor põe o PDF
 // do SISBIA + a planilha da matriz e o banco é montado sozinho, sem arquivo JSON).
 // Tudo roda só neste navegador. As matrizes ficam guardadas no localStorage (a matriz é do professor; o site não traz nenhuma).
-import { extrairPaginas } from './extrair.js';
+import { extrairPaginas, LADO_MAX } from './extrair.js';
 import { lerSisbia } from './sisbia.js';
 import { lerMatriz, normalizar } from './capacidade.js';
 import { montarBanco, nomeDoCurso } from './montar.js';
@@ -79,14 +79,38 @@ async function pdfjs() {
   }
   return pdfjsCarregado;
 }
+function criarCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+// Várias imagens no enunciado: uma embaixo da outra, numa imagem só (o banco guarda uma imagem por questão).
+async function juntarImagens(lista) {
+  const imgs = await Promise.all(lista.map(src => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; })));
+  const vao = 16;
+  const largura = Math.max(...imgs.map(i => i.naturalWidth));
+  const altura = imgs.reduce((s, i) => s + i.naturalHeight, 0) + vao * (imgs.length - 1);
+  const f = Math.min(1, LADO_MAX / Math.max(largura, altura));
+  const c = criarCanvas(Math.round(largura * f), Math.round(altura * f));
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  let y = 0;
+  for (const i of imgs) {
+    const w = i.naturalWidth * f, h = i.naturalHeight * f;
+    ctx.drawImage(i, (c.width - w) / 2, y, w, h);
+    y += h + vao * f;
+  }
+  return c.toDataURL('image/jpeg', 0.85);
+}
+
 // Devolve a leitura do PDF ou lança um erro com .chave (texto em gerador.erros).
 export async function lerPdfSisbia(arquivo, aoAvancar) {
   if (!/\.pdf$/i.test(arquivo.name) && arquivo.type !== 'application/pdf') throw Object.assign(new Error('pdf'), { chave: 'gerador.erros.naoEPdf' });
   let leitura;
   try {
     const dados = new Uint8Array(await arquivo.arrayBuffer());
-    const paginas = await extrairPaginas(await pdfjs(), dados, aoAvancar);
+    const paginas = await extrairPaginas(await pdfjs(), dados, aoAvancar, { criarCanvas });
     leitura = lerSisbia(paginas);
+    for (const q of leitura.questoes) {
+      if (q.imagens && q.imagens.length > 1 && q.imagens.every(i => i.dados)) q.imagens = [{ dados: await juntarImagens(q.imagens.map(i => i.dados)) }];
+    }
   } catch (e) {
     console.error(e);
     throw Object.assign(new Error('pdf'), { chave: 'gerador.erros.pdfIlegivel' });

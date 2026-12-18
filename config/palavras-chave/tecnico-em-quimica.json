@@ -1,0 +1,289 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Química",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "fundamento*|2",
+   "metodo*|2"
+  ],
+  "C2": [
+   "calcul*|3",
+   "conversao|3",
+   "conversoes|3"
+  ],
+  "C3": [
+   "laboratori*|3",
+   "procedimento*|2"
+  ],
+  "C4": [
+   "resultado*|3"
+  ],
+  "C5": [
+   "processo* quimico*|3",
+   "etapa*|2"
+  ],
+  "C6": [
+   "correc*|3",
+   "parametro*|3"
+  ],
+  "C7": [
+   "preparo|3",
+   "padroniza*|3",
+   "soluc*|3"
+  ],
+  "C8": [
+   "operac* unitaria*|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "inorganic*|3",
+   "acido*|3",
+   "base*|3",
+   "sal|3",
+   "sais|3",
+   "oxido*|3",
+   "neutralizac*|3",
+   "oxirreduc*|3",
+   "nox|3"
+  ],
+  "2": [
+   "grandeza*|3",
+   "massa|2",
+   "volume|2",
+   "densidade|3",
+   "pressao|2",
+   "temperatura|2",
+   "unidade*|2",
+   "kelvin|3"
+  ],
+  "3": [
+   "microrganismo*|3",
+   "bacteria*|3",
+   "fungo*|3",
+   "levedura*|3",
+   "virus|3"
+  ],
+  "4": [
+   "organic*|3",
+   "hidrocarboneto*|3",
+   "alcool|3",
+   "aldeido*|3",
+   "cetona*|3",
+   "ester*|3",
+   "acido carboxilico|3",
+   "amina*|3",
+   "isomer*|3",
+   "polimer*|2"
+  ],
+  "5": [
+   "estequiometr*|3",
+   "mol|3",
+   "massa molar|3",
+   "reagente limitante|3",
+   "rendimento|3",
+   "balanceamento|3"
+  ],
+  "6": [
+   "preparo|3",
+   "padroniza*|3",
+   "soluc*|3",
+   "concentrac*|3",
+   "molaridade|3",
+   "normalidade|3",
+   "diluic*|3",
+   "padrao primario|3"
+  ],
+  "7": [
+   "volumetr*|3",
+   "titulac*|3",
+   "titulante|3",
+   "bureta|3",
+   "ponto de viragem|3",
+   "indicador*|2",
+   "fenolftaleina|3"
+  ],
+  "8": [
+   "gravimetr*|3",
+   "precipita*|3",
+   "calcinac*|3",
+   "mufla|3",
+   "massa constante|3"
+  ],
+  "9": [
+   "seguranca|3",
+   "epi|3",
+   "capela|3",
+   "fispq|3",
+   "fds|3",
+   "risco* quimico*|3"
+  ],
+  "10": [
+   "bpl|3",
+   "boas praticas de laboratorio|3",
+   "vidraria*|3",
+   "bequer|3",
+   "pipeta*|3",
+   "bureta*|3",
+   "erlenmeyer|3",
+   "balanca analitica|3",
+   "estufa|3",
+   "dessecador|3",
+   "reagente*|3"
+  ],
+  "11": [
+   "microbiolog*|3",
+   "meio de cultura|3",
+   "ufc|3",
+   "esteriliza*|3",
+   "autoclave|3",
+   "assepsia|3"
+  ],
+  "12": [
+   "potenciometr*|3",
+   "phmetro|3",
+   "condutivimetr*|3",
+   "espectrofotometr*|3",
+   "absorbancia|3",
+   "lambert-beer|3",
+   "cromatograf*|3",
+   "hplc|3",
+   "eletrometr*|3"
+  ],
+  "13": [
+   "amostrage*|3",
+   "amostra*|3",
+   "quarteamento|3",
+   "coleta|3"
+  ],
+  "14": [
+   "termoquimic*|3",
+   "entalpia|3",
+   "exotermic*|3",
+   "endotermic*|3",
+   "lei de hess|3",
+   "calor de reacao|3"
+  ],
+  "15": [
+   "cinetic*|3",
+   "velocidade de reacao|3",
+   "catalisador*|3",
+   "equilibrio|3",
+   "le chatelier|3",
+   "kc|3",
+   "kp|3"
+  ],
+  "16": [
+   "registro*|3",
+   "tratamento de dados|3",
+   "media|2",
+   "desvio padrao|3",
+   "algarismos significativos|3",
+   "erro*|2",
+   "planilha*|2"
+  ],
+  "17": [
+   "purificac*|3",
+   "recristaliza*|3",
+   "destilac*|3",
+   "filtrac*|3",
+   "extrac*|3",
+   "sublimac*|3"
+  ],
+  "18": [
+   "bomba*|3",
+   "compressor*|3",
+   "trocador* de calor|3",
+   "reator*|3",
+   "caldeira*|3",
+   "valvula*|2",
+   "tanque*|2"
+  ],
+  "19": [
+   "corros*|3",
+   "oxidac*|2",
+   "ferrugem|3",
+   "protec* catodica|3",
+   "galvaniza*|3",
+   "inibidor*|3"
+  ],
+  "20": [
+   "separac* de mistura*|3",
+   "mistura* homogenea*|3",
+   "mistura* heterogenea*|3",
+   "decantac*|3",
+   "filtrac*|2",
+   "destilac* fracionada|3",
+   "funil de separac*|3"
+  ],
+  "21": [
+   "utilidade*|3",
+   "vapor|3",
+   "agua de resfriamento|3",
+   "torre de resfriamento|3",
+   "ar comprimido|3",
+   "tratamento de agua|3"
+  ],
+  "22": [
+   "processo* unitario*|3",
+   "operac* unitaria*|3",
+   "filtrac*|3",
+   "centrifuga*|3",
+   "evapora*|3",
+   "destila*|3",
+   "secagem|3",
+   "cristaliza*|3",
+   "decantac*|3",
+   "troca termica|3",
+   "trocador* de calor|3",
+   "absorc*|3",
+   "adsorc*|3",
+   "extrac*|3"
+  ],
+  "23": [
+   "controle estatistico|3",
+   "cep|3",
+   "carta* de controle|3",
+   "grafico* de controle|3",
+   "media|2",
+   "desvio padrao|3"
+  ],
+  "24": [
+   "variave* operaciona*|3",
+   "vazao|3",
+   "pressao|2",
+   "temperatura|2",
+   "nivel|2"
+  ],
+  "25": [
+   "balanco de massa|3",
+   "entrada*|2",
+   "saida*|2",
+   "acumulo|3",
+   "conservacao da massa|3"
+  ],
+  "26": [
+   "pdca|3",
+   "5s|3",
+   "ishikawa|3",
+   "pareto|3",
+   "5w2h|3",
+   "masp|3",
+   "ferramenta* da qualidade|3",
+   "qualidade|2",
+   "iso 9001|3"
+  ],
+  "27": [
+   "residuo*|3",
+   "descarte|3",
+   "efluente*|3",
+   "gerenciamento de residuo*|3",
+   "pgrs|3"
+  ]
+ }
+}

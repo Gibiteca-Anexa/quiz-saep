@@ -1,0 +1,175 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Panificação",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "matematica|3",
+   "unidade* de medida|3",
+   "instrumento* de medic*|3"
+  ],
+  "C2": [
+   "recurso* produtivo*|3"
+  ],
+  "C3": [
+   "higieniza*|3"
+  ],
+  "C4": [
+   "ficha tecnica|3"
+  ],
+  "C5": [
+   "conservac*|3"
+  ],
+  "C6": [
+   "embalage*|3"
+  ],
+  "C7": [
+   "producao|2"
+  ],
+  "C8": [
+   "seguranca dos alimentos|3",
+   "seguranca de alimentos|3"
+  ],
+  "C9": [
+   "ensaio*|3",
+   "laboratori*|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "farinha*|3",
+   "acucar*|3",
+   "ovo*|3",
+   "manteiga|3",
+   "chocolate|3",
+   "fermento*|3",
+   "emulsificante*|3",
+   "aditivo*|3",
+   "ingrediente*|3",
+   "gordura*|3",
+   "leite|2",
+   "glute*|3",
+   "sal|2"
+  ],
+  "2": [
+   "batedeira|3",
+   "forno*|3",
+   "cilindro|3",
+   "masseira|3",
+   "balanca|3",
+   "termometro|3",
+   "refratometro|3",
+   "utensilio*|3",
+   "equipamento*|2",
+   "modeladora|3",
+   "divisora|3",
+   "camara de fermentac*|3",
+   "armario de fermentac*|3"
+  ],
+  "3": [
+   "armazenamento|3",
+   "estoque|2",
+   "peps|3",
+   "fifo|3",
+   "temperatura|2"
+  ],
+  "4": [
+   "conservac*|3",
+   "refrigera*|3",
+   "congela*|3",
+   "conservante*|3",
+   "atividade de agua|3"
+  ],
+  "5": [
+   "programac* da produc*|3",
+   "ordem de produc*|3",
+   "escala|2"
+  ],
+  "6": [
+   "processo de fabricac*|3",
+   "mistura|2",
+   "sova|3",
+   "amassamento|3",
+   "fermentac*|3",
+   "modelage*|3",
+   "forneamento|3",
+   "cocc*|3",
+   "metodo direto|3",
+   "esponja|3",
+   "massa madre|3",
+   "levain|3"
+  ],
+  "7": [
+   "documento* tecnico*|3",
+   "pop|3",
+   "ficha tecnica|3",
+   "registro*|2"
+  ],
+  "8": [
+   "ultracongela*|3",
+   "pre-assado*|3",
+   "massa congelada|3",
+   "aditivo* quimico*|3",
+   "melhorador*|3"
+  ],
+  "9": [
+   "embalage*|3",
+   "atmosfera modificada|3",
+   "vacuo|3",
+   "polipropileno|3",
+   "rotulage*|3"
+  ],
+  "10": [
+   "planejamento da produc*|3",
+   "previsao|2",
+   "rendimento|3"
+  ],
+  "11": [
+   "lean|3",
+   "kaizen|3",
+   "5s|3",
+   "desperdicio*|3",
+   "just in time|3"
+  ],
+  "12": [
+   "bpf|3",
+   "boas praticas de fabricacao|3",
+   "boas praticas|3",
+   "higiene|3",
+   "higieniza*|3",
+   "sanitiza*|3",
+   "manipulador*|3",
+   "pop*|2"
+  ],
+  "13": [
+   "appcc|3",
+   "haccp|3",
+   "ponto* critico* de controle|3",
+   "pcc|3",
+   "perigo*|3",
+   "limite critico|3"
+  ],
+  "14": [
+   "soluc*|3",
+   "reagente*|3",
+   "meio* de cultura|3",
+   "preparo|3",
+   "vidraria*|3"
+  ],
+  "15": [
+   "analise* sensoria*|3",
+   "umidade|3",
+   "atividade de agua|3",
+   "ph|3",
+   "brix|3",
+   "textura|3",
+   "farinografo|3",
+   "extensografo|3",
+   "numero de queda|3"
+  ]
+ }
+}

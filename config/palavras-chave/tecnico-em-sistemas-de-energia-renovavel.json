@@ -1,0 +1,214 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Sistemas de Energia Renovável",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "eletroeletronic*|3"
+  ],
+  "C2": [
+   "legislac*|3",
+   "resoluc* normativa*|3",
+   "norma*|2"
+  ],
+  "C3": [
+   "viabilidade|3",
+   "economic*|3",
+   "financeir*|3"
+  ],
+  "C4": [
+   "montage*|3",
+   "instalac*|3"
+  ],
+  "C5": [
+   "componente*|2",
+   "finalidade*|2"
+  ],
+  "C6": [
+   "teste*|3",
+   "ensaio*|3",
+   "validac*|3"
+  ],
+  "C7": [
+   "ajuste*|3",
+   "parametro*|2"
+  ],
+  "C8": [
+   "operac*|3"
+  ],
+  "C9": [
+   "recurso*|3"
+  ],
+  "C10": [
+   "gestao de energia|3",
+   "eficiencia energetica|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "tensao|3",
+   "corrente|3",
+   "resistencia|3",
+   "potencia|3",
+   "lei de ohm|3",
+   "ohm*|2",
+   "volt*|2",
+   "ampere*|2",
+   "watt*|2",
+   "circuito* serie|3",
+   "circuito* paralelo|3",
+   "corrente alternada|3",
+   "senoidal|3",
+   "impedancia|3",
+   "reatancia|3",
+   "fator de potencia|3",
+   "potencia ativa|3",
+   "potencia reativa|3",
+   "potencia aparente|3",
+   "kva|3",
+   "kvar|3",
+   "trifasic*|2"
+  ],
+  "2": [
+   "desenho tecnico|3",
+   "vista*|2",
+   "cota*|3",
+   "escala|2",
+   "perspectiva|3",
+   "corte*|2",
+   "projecao|3",
+   "cad|3",
+   "autocad|3",
+   "solidworks|3",
+   "diagrama unifilar|3"
+  ],
+  "3": [
+   "aneel|3",
+   "ren 482|3",
+   "ren 1000|3",
+   "lei 14300|3",
+   "nbr 16690|3",
+   "nbr 5410|3",
+   "nr10|3",
+   "nr 35|3",
+   "norma*|2",
+   "microgerac*|3",
+   "minigerac*|3"
+  ],
+  "4": [
+   "fotovoltaic*|3",
+   "modulo*|3",
+   "painel solar|3",
+   "paineis|3",
+   "inversor*|3",
+   "string*|3",
+   "estrutura de fixac*|3",
+   "orientac*|3",
+   "inclinac*|3",
+   "sombreamento|3",
+   "stringbox|3"
+  ],
+  "5": [
+   "ensaio*|3",
+   "teste* de funcionalidade|3",
+   "comissionamento|3",
+   "curva i-v|3",
+   "isolac*|3"
+  ],
+  "6": [
+   "funcionamento|2",
+   "efeito fotovoltaico|3",
+   "on-grid|3",
+   "off-grid|3",
+   "hibrido|3",
+   "bateria*|3",
+   "controlador de carga|3",
+   "net metering|3",
+   "compensac* de energia|3"
+  ],
+  "7": [
+   "reparo*|3",
+   "substitui*|3",
+   "manutenc*|3",
+   "falha*|2"
+  ],
+  "8": [
+   "irradiac*|3",
+   "irradiancia|3",
+   "hsp|3",
+   "potencia de pico|3",
+   "kwp|3",
+   "geracao|3",
+   "dimensiona*|3",
+   "eficiencia|2"
+  ],
+  "9": [
+   "documento* tecnico*|3",
+   "memorial descritivo|3",
+   "datasheet*|3",
+   "art|3",
+   "projeto*|2",
+   "parecer de acesso|3"
+  ],
+  "10": [
+   "hidreletric*|3",
+   "pch|3",
+   "cgh|3",
+   "turbina*|3",
+   "gerador*|3",
+   "barragem|3",
+   "queda|2",
+   "vazao|3"
+  ],
+  "11": [
+   "eolic*|3",
+   "aerogerador*|3",
+   "vento*|3",
+   "pas|3",
+   "nacele|3",
+   "torre|3",
+   "anemometro|3"
+  ],
+  "12": [
+   "instrumento* de medic*|3",
+   "multimetro|3",
+   "alicate amperimetro|3",
+   "piranometro|3",
+   "megometro|3",
+   "terrometro|3",
+   "traçador de curva|3"
+  ],
+  "13": [
+   "payback|3",
+   "vpl|3",
+   "tir|3",
+   "lcoe|3",
+   "retorno do investimento|3",
+   "fluxo de caixa|3",
+   "viabilidade economica|3",
+   "tarifa|3"
+  ],
+  "14": [
+   "ferramenta*|2",
+   "maquina*|2",
+   "equipamento*|2",
+   "epi|2",
+   "crimpador mc4|3",
+   "mc4|3"
+  ],
+  "15": [
+   "eficiencia energetica|3",
+   "indicador* de energia|3",
+   "consumo|3",
+   "kwh|3",
+   "demanda|3",
+   "fator de potencia|3",
+   "iso 50001|3",
+   "gestao de energia|3"
+  ]
+ }
+}

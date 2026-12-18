@@ -1,0 +1,359 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Metalurgia",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "ciencia* dos materiais|3"
+  ],
+  "C2": [
+   "grafico*|3",
+   "fluxograma*|3",
+   "diagrama*|3",
+   "tabela*|3"
+  ],
+  "C3": [
+   "modelo*|3",
+   "macho*|3",
+   "vazamento|3",
+   "desmoldage*|3"
+  ],
+  "C4": [
+   "tratamento* termico*|3",
+   "termoquimic*|3"
+  ],
+  "C5": [
+   "banho*|3",
+   "camada*|3",
+   "galvanoplastia|3"
+  ],
+  "C6": [
+   "siderurgic*|3",
+   "variave* metalurgica*|3"
+  ],
+  "C7": [
+   "analise* quimica*|3",
+   "parametro* operaciona*|3"
+  ],
+  "C8": [
+   "conformac*|3",
+   "metalurgia do po|3"
+  ],
+  "C9": [
+   "ensaio* mecanico*|3"
+  ],
+  "C10": [
+   "metalograf*|3"
+  ],
+  "C11": [
+   "analise* quimica*|3"
+  ],
+  "C12": [
+   "ensaio* nao destrutivo*|3"
+  ],
+  "C13": [
+   "nao conformidade*|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "siderurg*|3",
+   "alto-forno|3",
+   "aciaria|3",
+   "laminac*|3",
+   "sinterizac*|3",
+   "coqueria|3",
+   "gusa|3"
+  ],
+  "2": [
+   "liga* ferrosa*|3",
+   "nao ferrosa*|3",
+   "aco*|2",
+   "ferro fundido|3",
+   "aluminio|3",
+   "cobre|3",
+   "latao|3",
+   "bronze|3"
+  ],
+  "3": [
+   "preparac* de superficie|3",
+   "decapage*|3",
+   "desengraxe|3",
+   "jateamento|3",
+   "limpeza|2"
+  ],
+  "4": [
+   "laminad* a frio|3",
+   "recozimento|3",
+   "encruamento|3",
+   "recristalizac*|3"
+  ],
+  "5": [
+   "corros*|3",
+   "nevoa salina|3",
+   "salt spray|3",
+   "tratamento de superficie|3"
+  ],
+  "6": [
+   "lingotamento|3",
+   "solidificac*|3",
+   "lingote*|3",
+   "nucleac*|3",
+   "dendrit*|3"
+  ],
+  "7": [
+   "diagrama de fase*|3",
+   "ferro-carbono|3",
+   "ferrita|3",
+   "austenita|3",
+   "cementita|3",
+   "perlita|3",
+   "eutetic*|3",
+   "eutetoide|3"
+  ],
+  "8": [
+   "propriedade* mecanica*|3",
+   "resistencia|2",
+   "ductilidade|3",
+   "tenacidade|3",
+   "dureza|2",
+   "elasticidade|3"
+  ],
+  "9": [
+   "ensaio de tracao|3",
+   "limite de escoamento|3",
+   "limite de resistencia|3",
+   "alongamento|3",
+   "corpo de prova|2",
+   "curva tensao-deformacao|3"
+  ],
+  "10": [
+   "modelage*|3",
+   "modelo* de fundic*|3",
+   "contracao|3",
+   "angulo de saida|3",
+   "sobremetal|3"
+  ],
+  "11": [
+   "capacidade produtiva|3",
+   "produtividade|3",
+   "rendimento|2"
+  ],
+  "12": [
+   "tempera|3",
+   "revenimento|3",
+   "normalizac*|3",
+   "recozimento|3",
+   "martensita|3",
+   "austenitiza*|3"
+  ],
+  "13": [
+   "siderurgia|3",
+   "minerio de ferro|3",
+   "coque|3",
+   "escoria|3"
+  ],
+  "14": [
+   "nao ferros*|3",
+   "aluminio|3",
+   "cobre|3",
+   "zinco|3",
+   "eletrolise|3",
+   "bayer|3"
+  ],
+  "15": [
+   "alto-forno|3",
+   "gusa|3",
+   "coque|3",
+   "carga metalica|3",
+   "sopro|2"
+  ],
+  "16": [
+   "fusao|3",
+   "vazamento|3",
+   "forno de inducao|3",
+   "cubilo|3",
+   "panela|3",
+   "molde*|2"
+  ],
+  "17": [
+   "ensaio* nao destrutivo*|3",
+   "end|3",
+   "liquido penetrante|3",
+   "particula* magnetica*|3",
+   "radiograf*|3"
+  ],
+  "18": [
+   "materia-prima|3",
+   "bobina*|3",
+   "chapa*|3",
+   "placa*|2",
+   "laminad*|3"
+  ],
+  "19": [
+   "ultrassom|3",
+   "ultrassonico|3",
+   "transdutor|3",
+   "cabecote|3",
+   "eco|3"
+  ],
+  "20": [
+   "pdca|3",
+   "5s|3",
+   "ishikawa|3",
+   "pareto|3",
+   "5w2h|3",
+   "masp|3",
+   "ferramenta* da qualidade|3",
+   "qualidade|2",
+   "iso 9001|3"
+  ],
+  "21": [
+   "curva* ttt|3",
+   "curva* trc|3",
+   "ttt|3",
+   "trc|3",
+   "resfriamento continuo|3",
+   "bainita|3"
+  ],
+  "22": [
+   "aco*|3",
+   "aco carbono|3",
+   "aco liga|3",
+   "inox|3",
+   "sae|3",
+   "aisi|3",
+   "teor de carbono|3"
+  ],
+  "23": [
+   "dureza|3",
+   "brinell|3",
+   "rockwell|3",
+   "vickers|3",
+   "durometro|3"
+  ],
+  "24": [
+   "metalurgia do po|3",
+   "sinterizac*|3",
+   "compactac*|3",
+   "po*|2"
+  ],
+  "25": [
+   "ensaio* destrutivo*|3",
+   "tracao|3",
+   "impacto|3",
+   "charpy|3",
+   "dobramento|3",
+   "fadiga|3",
+   "flexao|3"
+  ],
+  "26": [
+   "fundic* sob pressao|3",
+   "fundic* de precisao|3",
+   "cera perdida|3",
+   "centrifuga*|3",
+   "areia|3",
+   "coquilha|3"
+  ],
+  "27": [
+   "revestimento* metalico*|3",
+   "galvaniza*|3",
+   "zincage*|3",
+   "cromage*|3",
+   "niquelac*|3",
+   "anodizac*|3",
+   "eletrodeposic*|3"
+  ],
+  "28": [
+   "gestao da qualidade|3",
+   "iso 9001|3",
+   "iatf|3"
+  ],
+  "29": [
+   "controle da producao|3",
+   "acompanhamento|3",
+   "apontamento|3"
+  ],
+  "30": [
+   "estatistic*|3",
+   "media|3",
+   "desvio padrao|3",
+   "cep|3",
+   "histograma|3"
+  ],
+  "31": [
+   "inspecao visual|3",
+   "lupa|3",
+   "visual|2"
+  ],
+  "32": [
+   "nao conformidade*|3",
+   "defeito*|3",
+   "trinca*|3",
+   "porosidade*|3",
+   "inclusao|3",
+   "inclusoes|3",
+   "rechupe*|3"
+  ],
+  "33": [
+   "estampage*|3",
+   "embutimento|3",
+   "repuxo|3",
+   "dobramento|3",
+   "corte|2"
+  ],
+  "34": [
+   "corpo* de prova|3",
+   "embutimento|2",
+   "lixamento|3",
+   "polimento|3",
+   "ataque quimico|3",
+   "nital|3"
+  ],
+  "35": [
+   "analise quimica instrumental|3",
+   "espectrometr*|3",
+   "absorcao atomica|3",
+   "fluorescencia de raio*|3",
+   "icp|3"
+  ],
+  "36": [
+   "refino|3",
+   "desoxidac*|3",
+   "dessulfurac*|3",
+   "desgaseifica*|3",
+   "metalurgia de panela|3"
+  ],
+  "37": [
+   "reduc* de minerio*|3",
+   "reducao direta|3",
+   "minerio*|3",
+   "pelotizac*|3"
+  ],
+  "38": [
+   "lingotamento continuo|3",
+   "lingotamento|3",
+   "molde|2",
+   "veio|3"
+  ],
+  "39": [
+   "tratamento* termico* de nao ferros*|3",
+   "solubilizac*|3",
+   "envelhecimento|3",
+   "precipitac*|3"
+  ],
+  "40": [
+   "materia* metalico*|3",
+   "metal*|2",
+   "ligas|2",
+   "estrutura cristalina|3",
+   "ccc|3",
+   "cfc|3",
+   "hc|3"
+  ]
+ }
+}

@@ -1,6 +1,6 @@
 // Guarda os arquivos do app no aparelho para abrir sem internet depois da primeira visita.
 // Ao publicar uma versão nova, mude VERSAO para o navegador baixar tudo de novo.
-const VERSAO = 'quiz-saep-v3.12-links-sisbia-2026-12-18';
+const VERSAO = 'quiz-saep-v3.13-palavras-56-2026-12-18';
 const ARQUIVOS = [
   './', 'index.html', 'celular.html', 'manifest.webmanifest',
   'css/app.css', 'tema/tema.css', 'tema/tema-escolar.css', 'textos/pt-BR.json', 'config/padrao.json',
@@ -48,7 +48,28 @@ const ARQUIVOS = [
   'config/palavras-chave/tecnico-em-mecanica-de-precisao.json',
   'config/palavras-chave/tecnico-em-mecanica.json',
   'config/palavras-chave/tecnico-em-mecatronica.json',
+  'config/palavras-chave/tecnico-em-meio-ambiente.json',
+  'config/palavras-chave/tecnico-em-metalurgia.json',
+  'config/palavras-chave/tecnico-em-modelagem-do-vestuario.json',
+  'config/palavras-chave/tecnico-em-multimidia.json',
+  'config/palavras-chave/tecnico-em-panificacao.json',
+  'config/palavras-chave/tecnico-em-petroleo-e-gas.json',
+  'config/palavras-chave/tecnico-em-petroquimica.json',
+  'config/palavras-chave/tecnico-em-planejamento-e-controle-da-producao.json',
+  'config/palavras-chave/tecnico-em-plastico.json',
+  'config/palavras-chave/tecnico-em-processos-graficos.json',
+  'config/palavras-chave/tecnico-em-producao-de-moda.json',
   'config/palavras-chave/tecnico-em-programacao-de-jogos-digitais.json',
+  'config/palavras-chave/tecnico-em-qualidade.json',
+  'config/palavras-chave/tecnico-em-quimica.json',
+  'config/palavras-chave/tecnico-em-redes-de-computadores.json',
+  'config/palavras-chave/tecnico-em-refrigeracao-e-climatizacao.json',
+  'config/palavras-chave/tecnico-em-seguranca-do-trabalho.json',
+  'config/palavras-chave/tecnico-em-sistemas-de-energia-renovavel.json',
+  'config/palavras-chave/tecnico-em-soldagem.json',
+  'config/palavras-chave/tecnico-em-telecomunicacoes.json',
+  'config/palavras-chave/tecnico-em-textil.json',
+  'config/palavras-chave/tecnico-em-vestuario.json',
   'vendor/pdfjs/pdf.min.mjs', 'vendor/pdfjs/pdf.worker.min.mjs',
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting())); });

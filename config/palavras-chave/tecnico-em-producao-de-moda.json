@@ -1,0 +1,162 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Produção de Moda",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "comunica*|3",
+   "oral*|3",
+   "escrit*|2"
+  ],
+  "C2": [
+   "pesquisa* de mercado|3",
+   "tendencia*|3"
+  ],
+  "C3": [
+   "comunicacao de moda|3",
+   "comunicacao visual|3",
+   "evento*|3"
+  ],
+  "C4": [
+   "proposta*|3",
+   "cliente*|3"
+  ],
+  "C5": [
+   "documentac* lega*|3",
+   "autorizac*|3"
+  ],
+  "C6": [
+   "execut*|2",
+   "evento*|2"
+  ],
+  "C7": [
+   "acompanha*|3",
+   "execucao|2"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "nivel de fala|3",
+   "norma culta|3",
+   "linguagem formal|3",
+   "informal|3",
+   "coloquial|3",
+   "oratoria|3"
+  ],
+  "2": [
+   "lideranca|3",
+   "lider*|3",
+   "motivac*|3"
+  ],
+  "3": [
+   "editor de texto*|3",
+   "planilha*|3",
+   "software*|2",
+   "redes sociais|3",
+   "digital|1"
+  ],
+  "4": [
+   "psicodinamica|3",
+   "significado das cores|3",
+   "emoc*|2",
+   "sensac*|2",
+   "quente*|2",
+   "fria*|2",
+   "teoria das cores|3",
+   "circulo cromatico|3",
+   "complementar*|3",
+   "analog*|3"
+  ],
+  "5": [
+   "linguagem visual|3",
+   "composicao|3",
+   "equilibrio|3",
+   "ritmo|2",
+   "enquadramento|3",
+   "regra dos tercos|3",
+   "simetria|3",
+   "elemento* visua*|3",
+   "ponto|2",
+   "linha|2",
+   "forma*|2",
+   "textura*|2"
+  ],
+  "6": [
+   "criatividade|3",
+   "brainstorming|3",
+   "mapa mental|3",
+   "painel semantico|3",
+   "moodboard|3",
+   "ideia*|2"
+  ],
+  "7": [
+   "marketing|3",
+   "publico-alvo|3",
+   "persona*|3",
+   "branding|3",
+   "4p*|3",
+   "consumidor*|3",
+   "influenciador*|3"
+  ],
+  "8": [
+   "projeto de design|3",
+   "briefing|3",
+   "metodologia*|3",
+   "etapa*|1"
+  ],
+  "9": [
+   "trabalho em equipe|3",
+   "equipe*|3",
+   "colaborac*|3"
+  ],
+  "10": [
+   "gestalt|3",
+   "proximidade|3",
+   "semelhanca|3",
+   "fechamento|2",
+   "continuidade|3",
+   "pregnancia|3",
+   "figura e fundo|3"
+  ],
+  "11": [
+   "contrato*|3",
+   "direito* de imagem|3",
+   "autorizac* de uso|3",
+   "alvara|3",
+   "licenca*|3",
+   "ecad|3",
+   "cessao|3"
+  ],
+  "12": [
+   "infraestrutura|3",
+   "locac*|3",
+   "iluminac*|3",
+   "cenario|3",
+   "camarim|3",
+   "passarela|3",
+   "estudio|3"
+  ],
+  "13": [
+   "fluxo de projeto|3",
+   "cronograma|3",
+   "checklist|3",
+   "pre-producao|3",
+   "pos-producao|3"
+  ],
+  "14": [
+   "editorial de moda|3",
+   "desfile*|3",
+   "lookbook|3",
+   "campanha*|3",
+   "styling|3",
+   "fotografia de moda|3",
+   "catalogo*|3",
+   "vitrine*|3",
+   "visual merchandising|3"
+  ]
+ }
+}

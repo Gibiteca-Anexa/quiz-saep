@@ -1,0 +1,187 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Refrigeração e Climatização",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "grandeza* fisica*|3",
+   "unidade* de medida|3"
+  ],
+  "C2": [
+   "equipamento*|2",
+   "sistema* de refrigerac*|3",
+   "climatizac*|3"
+  ],
+  "C3": [
+   "desenho*|2",
+   "diagrama* eletrico*|3",
+   "manua*|2"
+  ],
+  "C4": [
+   "instalac*|3"
+  ],
+  "C5": [
+   "manutenc*|3"
+  ],
+  "C6": [
+   "parametro* eletrico*|3"
+  ],
+  "C7": [
+   "parametro* termodinamico*|3",
+   "superaquecimento|3",
+   "subresfriamento|3"
+  ],
+  "C8": [
+   "projeto*|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "tensao|3",
+   "corrente|3",
+   "resistencia|3",
+   "potencia|3",
+   "lei de ohm|3",
+   "ohm*|2",
+   "volt*|2",
+   "ampere*|2",
+   "watt*|2",
+   "circuito* serie|3",
+   "circuito* paralelo|3",
+   "capacitor de partida|3",
+   "capacitor permanente|3"
+  ],
+  "2": [
+   "eletronic*|3",
+   "placa eletronica|3",
+   "sensor*|2",
+   "termistor*|3",
+   "ntc|3",
+   "inverter|3"
+  ],
+  "3": [
+   "manifold|3",
+   "manometro*|3",
+   "termometro*|3",
+   "alicate amperimetro|3",
+   "multimetro|3",
+   "vacuometro|3",
+   "detector de vazamento|3"
+  ],
+  "4": [
+   "ciclo frigorifico|3",
+   "compressor*|3",
+   "condensador*|3",
+   "evaporador*|3",
+   "dispositivo de expansao|3",
+   "valvula de expansao|3",
+   "tubo capilar|3",
+   "compressao|2",
+   "condensac*|3",
+   "expansao|2",
+   "evaporac*|3"
+  ],
+  "5": [
+   "btu|3",
+   "tr|3",
+   "kcal|3",
+   "kw|2",
+   "psi|3",
+   "bar|2",
+   "pressao|2",
+   "temperatura|2",
+   "conversao|3"
+  ],
+  "6": [
+   "desenho tecnico|3",
+   "planta*|2",
+   "vista*|2",
+   "cota*|2",
+   "simbologia|2"
+  ],
+  "7": [
+   "diagrama* eletrico*|3",
+   "esquema eletrico|3",
+   "diagrama de comando|3",
+   "contator*|2"
+  ],
+  "8": [
+   "instalac* eletrica*|3",
+   "disjuntor*|3",
+   "circuito dedicado|3",
+   "aterramento|3",
+   "bitola|3"
+  ],
+  "9": [
+   "fluido* refrigerante*|3",
+   "r-410a|3",
+   "r410a|3",
+   "r-22|3",
+   "r22|3",
+   "r-32|3",
+   "r32|3",
+   "r-134a|3",
+   "r134a|3",
+   "r-290|3",
+   "gas refrigerante|3",
+   "carga de gas|3",
+   "recolhimento|3",
+   "ods|3",
+   "gwp|3"
+  ],
+  "10": [
+   "conforto termico|3",
+   "carga termica|3",
+   "umidade relativa|3",
+   "psicrometr*|3",
+   "renovac* de ar|3",
+   "qualidade do ar|3"
+  ],
+  "11": [
+   "flangeador|3",
+   "cortador de tubo|3",
+   "curvador|3",
+   "bomba de vacuo|3",
+   "solda* oxiacetilen*|3",
+   "ferramenta*|2"
+  ],
+  "12": [
+   "tubulac*|3",
+   "tubo* de cobre|3",
+   "isolamento termico|3",
+   "flange|3",
+   "brasagem|3",
+   "vacuo|3",
+   "teste de estanqueidade|3",
+   "nitrogenio|3"
+  ],
+  "13": [
+   "soft-starter|3",
+   "inversor* de frequencia|3",
+   "clp|3",
+   "monitoramento remoto|3",
+   "automac*|3"
+  ],
+  "14": [
+   "documentac* tecnica|3",
+   "manual*|3",
+   "pmoc|3",
+   "catalogo*|3",
+   "etiqueta|2",
+   "ordem de servico|3"
+  ],
+  "15": [
+   "projeto*|3",
+   "dimensiona*|3",
+   "selec* de equipamento*|3",
+   "vrf|3",
+   "chiller|3",
+   "split|3",
+   "self|3"
+  ]
+ }
+}

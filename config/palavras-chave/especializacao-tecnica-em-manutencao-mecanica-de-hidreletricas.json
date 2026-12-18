@@ -1,0 +1,293 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Especialização Técnica em Manutenção Mecânica de Hidrelétricas",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "desenho* tecnico*|3",
+   "esquema*|3",
+   "catalogo*|3",
+   "manua*|3"
+  ],
+  "C2": [
+   "ativo*|3",
+   "usina*|3",
+   "hidreletric*|3"
+  ],
+  "C3": [
+   "risco*|3"
+  ],
+  "C4": [
+   "preventiva*|3",
+   "seguranca|2"
+  ],
+  "C5": [
+   "causa raiz|3",
+   "ferramenta* da qualidade|3"
+  ],
+  "C6": [
+   "instrumento*|2",
+   "ferramenta*|2",
+   "procedimento* operaciona*|3"
+  ],
+  "C7": [
+   "lubrificante*|3"
+  ],
+  "C8": [
+   "amostra*|3",
+   "coleta*|3"
+  ],
+  "C9": [
+   "ensaio* nao destrutivo*|3",
+   "end|3"
+  ],
+  "C10": [
+   "procedimento* interno*|3"
+  ],
+  "C11": [
+   "cronograma|3",
+   "criticidade|3"
+  ],
+  "C12": [
+   "movimenta*|3",
+   "icamento|3"
+  ],
+  "C13": [
+   "plano de manutencao|3",
+   "plano de lubrificacao|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "metrologia|3",
+   "paquimetro|3",
+   "micrometro|3",
+   "relogio comparador|3",
+   "incerteza|3",
+   "tolerancia*|3",
+   "resolucao|2",
+   "calibra*|2"
+  ],
+  "2": [
+   "desenho tecnico|3",
+   "vista*|2",
+   "cota*|3",
+   "escala|2",
+   "perspectiva|3",
+   "corte*|2",
+   "projecao|3",
+   "cad|3",
+   "autocad|3",
+   "solidworks|3"
+  ],
+  "3": [
+   "tensao|3",
+   "corrente|3",
+   "resistencia|3",
+   "potencia|3",
+   "lei de ohm|3",
+   "ohm*|2",
+   "volt*|2",
+   "ampere*|2",
+   "watt*|2",
+   "circuito* serie|3",
+   "circuito* paralelo|3",
+   "gerador*|3",
+   "transformador*|3"
+  ],
+  "4": [
+   "forca|3",
+   "torque|3",
+   "momento|2",
+   "pressao|3",
+   "energia|2",
+   "trabalho|2",
+   "potencia|2",
+   "atrito|3",
+   "velocidade|2",
+   "vazao|3",
+   "queda d agua|3",
+   "turbina*|3"
+  ],
+  "5": [
+   "rolamento*|3",
+   "engrenage*|3",
+   "eixo*|3",
+   "polia*|3",
+   "correia*|3",
+   "acoplamento*|3",
+   "mancal|3",
+   "mancais|3",
+   "parafuso*|2",
+   "chaveta*|3",
+   "turbina*|3",
+   "regulador de velocidade|3"
+  ],
+  "6": [
+   "instrumentacao|3",
+   "manometro*|3",
+   "termometro*|3",
+   "transmissor*|3",
+   "4 a 20 ma|3",
+   "4 ma|3",
+   "20 ma|2",
+   "malha de controle|3",
+   "pid|3",
+   "setpoint|3",
+   "p&id|3",
+   "isa|3",
+   "vazao|3",
+   "nivel|2",
+   "pressao|2",
+   "temperatura|2",
+   "pt100|3",
+   "termopar|3"
+  ],
+  "7": [
+   "legislacao ambiental|3",
+   "conama|3",
+   "licenciamento|3",
+   "lei de crimes ambientais|3",
+   "meio ambiente|3",
+   "residuo*|3",
+   "gestao ambiental|3",
+   "iso 14001|3",
+   "reciclage*|3",
+   "impacto ambiental|3",
+   "descarte|3"
+  ],
+  "8": [
+   "iso|3",
+   "iec|3",
+   "padro* internaciona*|3"
+  ],
+  "9": [
+   "norma*|3",
+   "nbr|3",
+   "abnt|3",
+   "iso|2",
+   "iec|3",
+   "regulamentadora*|3",
+   "nr*|2"
+  ],
+  "10": [
+   "analise de falha*|3",
+   "causa raiz|3",
+   "fmea|3",
+   "arvore de falha*|3",
+   "ishikawa|3",
+   "5 porques|3"
+  ],
+  "11": [
+   "manutencao|3",
+   "falha*|2",
+   "defeito*|3",
+   "reparo*|3",
+   "substitui*|2",
+   "diagnostico*|3"
+  ],
+  "12": [
+   "lubrifica*|3",
+   "lubrificante*|3",
+   "graxa*|3",
+   "oleo*|3",
+   "viscosidade|3"
+  ],
+  "13": [
+   "analise de vibrac*|3",
+   "vibracao|3",
+   "desbalanceamento|3",
+   "desalinhamento|3",
+   "acelerometro*|3"
+  ],
+  "14": [
+   "preditiva|3",
+   "termografia|3",
+   "ultrassom|3",
+   "analise de oleo|3",
+   "ensaio* nao destrutivo*|3",
+   "liquido penetrante|3",
+   "particula* magnetica*|3"
+  ],
+  "15": [
+   "software*|3",
+   "supervisorio|3",
+   "dispositivo* de controle|3"
+  ],
+  "16": [
+   "sensor*|3",
+   "indutivo|3",
+   "capacitivo|3",
+   "optico|3",
+   "ultrassonico|3",
+   "fim de curso|3",
+   "encoder|3",
+   "transdutor*|3"
+  ],
+  "17": [
+   "regulador*|3",
+   "regulador de velocidade|3",
+   "governador|3"
+  ],
+  "18": [
+   "pneumatic*|3",
+   "hidraulic*|3",
+   "eletropneumatic*|3",
+   "eletro-hidraulic*|3",
+   "eletrohidraulic*|3",
+   "valvula*|3",
+   "solenoide|3",
+   "cilindro*|3",
+   "compressor*|2"
+  ],
+  "19": [
+   "espectro|3",
+   "fft|3",
+   "frequencia|2",
+   "analise de vibrac*|3"
+  ],
+  "20": [
+   "icamento|3",
+   "ponte rolante|3",
+   "talha*|3",
+   "cinta*|3",
+   "manilha*|3",
+   "cabo de aco|3",
+   "carga*|2",
+   "nr 11|3"
+  ],
+  "21": [
+   "processo* de manutencao|3",
+   "pcm|3",
+   "preventiva|3",
+   "corretiva|3",
+   "preditiva|3",
+   "mtbf|3",
+   "mttr|3",
+   "ordem de servico|3",
+   "tpm|3",
+   "confiabilidade|3",
+   "disponibilidade|2"
+  ],
+  "22": [
+   "plano de lubrificacao|3",
+   "lubrifica*|3",
+   "lubrificante*|3",
+   "graxa*|3",
+   "oleo*|3",
+   "viscosidade|3"
+  ],
+  "23": [
+   "pintura|3",
+   "corrosao|3",
+   "anticorrosiv*|3",
+   "jateamento|3",
+   "primer|3",
+   "galvaniza*|3"
+  ]
+ }
+}

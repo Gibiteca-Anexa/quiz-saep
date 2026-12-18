@@ -1,0 +1,188 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Cibersistemas para Automação",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "automacao industrial|3",
+   "industria 4.0|3"
+  ],
+  "C2": [
+   "hardware|3",
+   "interconexao|3"
+  ],
+  "C3": [
+   "interconexao|3",
+   "solucao|2"
+  ],
+  "C4": [
+   "algoritmo*|3",
+   "plataforma* de controle|3"
+  ],
+  "C5": [
+   "configura*|3",
+   "rede*|3"
+  ],
+  "C6": [
+   "confiabilidade|3",
+   "desempenho|3"
+  ],
+  "C7": [
+   "seguranca|3"
+  ],
+  "C8": [
+   "teste*|3",
+   "parametro*|3"
+  ],
+  "C9": [
+   "melhoria*|3",
+   "atualiza*|3",
+   "plano de manutencao|3"
+  ],
+  "C10": [
+   "sensor*|2",
+   "atuador*|2"
+  ],
+  "C11": [
+   "armazenamento|3",
+   "banco de dados|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "industria 4.0|3",
+   "manufatura avancada|3",
+   "iiot|3",
+   "gemeo digital|3",
+   "digital twin|3"
+  ],
+  "2": [
+   "sustentabilidade|3",
+   "eficiencia energetica|3",
+   "descarte|3",
+   "lixo eletronico|3"
+  ],
+  "3": [
+   "gestao|3",
+   "indicador*|2",
+   "kpi*|3",
+   "oee|3"
+  ],
+  "4": [
+   "engenharia de software|3",
+   "algoritmo*|3",
+   "requisito*|2",
+   "uml|3",
+   "pseudocodigo|3"
+  ],
+  "5": [
+   "eletronica|2",
+   "conectividade|3",
+   "tensao|3",
+   "corrente|3",
+   "resistencia|3",
+   "potencia|3",
+   "lei de ohm|3",
+   "ohm*|2",
+   "volt*|2",
+   "ampere*|2",
+   "watt*|2",
+   "circuito* serie|3",
+   "circuito* paralelo|3"
+  ],
+  "6": [
+   "comunicacao|3",
+   "serial|3",
+   "rs-485|3",
+   "rs485|3",
+   "sinal|2",
+   "modulacao|3"
+  ],
+  "7": [
+   "programa*|3",
+   "python|3",
+   "linguagem c|3",
+   "api*|3",
+   "mqtt|3",
+   "opc ua|3"
+  ],
+  "8": [
+   "sistema* de gerenciamento|3",
+   "mes|3",
+   "erp|3",
+   "scada|3",
+   "supervisorio|3"
+  ],
+  "9": [
+   "switch|3",
+   "roteador*|3",
+   "vlan|3",
+   "endereco* ip|3",
+   "cabeamento|3",
+   "rede* industria*|3",
+   "profibus|3",
+   "profinet|3",
+   "modbus|3",
+   "ethernet/ip|3",
+   "devicenet|3",
+   "fieldbus|3",
+   "protocolo*|2",
+   "topologia|2"
+  ],
+  "10": [
+   "infraestrutura|3",
+   "servidor*|3",
+   "nuvem|3",
+   "cloud|3",
+   "virtualiza*|3",
+   "banco de dados|3"
+  ],
+  "11": [
+   "aquisicao de dados|3",
+   "registro*|3",
+   "log*|3",
+   "historiador|3",
+   "datalogger|3",
+   "coleta de dados|3"
+  ],
+  "12": [
+   "gestao empresarial|3",
+   "engenharia|2",
+   "custo*|2"
+  ],
+  "13": [
+   "ciberseguranca|3",
+   "cybersecurity|3",
+   "firewall|3",
+   "criptografia|3",
+   "autenticacao|3",
+   "vpn|3",
+   "iec 62443|3"
+  ],
+  "14": [
+   "defesa cibernetica|3",
+   "ataque*|3",
+   "malware|3",
+   "ransomware|3",
+   "invasao|3",
+   "vulnerabilidade*|3",
+   "ids|3"
+  ],
+  "15": [
+   "pcm|3",
+   "preventiva|3",
+   "corretiva|3",
+   "preditiva|3",
+   "mtbf|3",
+   "mttr|3",
+   "ordem de servico|3",
+   "tpm|3",
+   "confiabilidade|3",
+   "disponibilidade|2"
+  ]
+ }
+}

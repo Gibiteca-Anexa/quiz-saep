@@ -1,0 +1,213 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Biotecnologia",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "saude|2",
+   "seguranca|2",
+   "meio ambiente|3"
+  ],
+  "C2": [
+   "qualidade|2",
+   "gestao|2",
+   "inovac*|3"
+  ],
+  "C3": [
+   "biolog*|3",
+   "celula*|3"
+  ],
+  "C4": [
+   "quimic*|3"
+  ],
+  "C5": [
+   "analise* laboratoria*|3"
+  ],
+  "C6": [
+   "producao|3"
+  ],
+  "C7": [
+   "resultado*|3",
+   "dado*|2"
+  ],
+  "C8": [
+   "processo*|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "biosseguranca|3",
+   "boas praticas|3",
+   "epi|3",
+   "capela de fluxo laminar|3",
+   "risco biologico|3",
+   "descarte|3",
+   "nivel de biosseguranca|3"
+  ],
+  "2": [
+   "vidraria*|3",
+   "bequer|3",
+   "pipeta*|3",
+   "bureta*|3",
+   "erlenmeyer|3",
+   "balanca|3",
+   "estufa|3",
+   "reagente*|3",
+   "titulacao|3",
+   "padroniza*|3",
+   "amostra*|2",
+   "autoclave|3",
+   "micropipeta*|3",
+   "centrifuga|3",
+   "espectrofotometro|3"
+  ],
+  "3": [
+   "pesquisa|3",
+   "inovac*|3",
+   "patente*|3",
+   "propriedade intelectual|3",
+   "projeto*|2",
+   "metodo cientifico|3"
+  ],
+  "4": [
+   "pdca|3",
+   "5s|3",
+   "ishikawa|3",
+   "pareto|3",
+   "5w2h|3",
+   "masp|3",
+   "ferramenta* da qualidade|3",
+   "qualidade|2",
+   "iso 9001|3",
+   "tabula*|3",
+   "planilha*|2",
+   "grafico*|2"
+  ],
+  "5": [
+   "microrganismo*|3",
+   "bacteria*|3",
+   "fungo*|3",
+   "levedura*|3",
+   "bolor*|3",
+   "contamina*|3",
+   "patogen*|3",
+   "salmonella|3",
+   "coliforme*|3",
+   "ufc|3",
+   "meio de cultura|3",
+   "incubac*|3",
+   "placa de petri|3",
+   "assepsia|3",
+   "coloracao de gram|3",
+   "gram|3"
+  ],
+  "6": [
+   "quimic*|2",
+   "molecula*|2",
+   "ph|3",
+   "acido*|3",
+   "base*|2",
+   "reacao|3",
+   "reacoes|3",
+   "mol|3",
+   "concentracao|3",
+   "solucao|2",
+   "estequiometria|3",
+   "ligacao*|2"
+  ],
+  "7": [
+   "bioquimic*|3",
+   "enzima*|3",
+   "proteina*|3",
+   "aminoacido*|3",
+   "metabolismo|3",
+   "atp|3",
+   "carboidrato*|2",
+   "lipidio*|2"
+  ],
+  "8": [
+   "imunolog*|3",
+   "anticorpo*|3",
+   "antigeno*|3",
+   "elisa|3",
+   "imunoensaio*|3",
+   "western blot|3"
+  ],
+  "9": [
+   "dna|3",
+   "rna|3",
+   "pcr|3",
+   "eletroforese|3",
+   "primer*|3",
+   "gene*|3",
+   "clonage*|3",
+   "sequenciamento|3",
+   "plasmideo*|3",
+   "crispr|3",
+   "transgenic*|3"
+  ],
+  "10": [
+   "cultivo|3",
+   "cultura* celular*|3",
+   "meio de cultura|3",
+   "biorreator*|3",
+   "fermentac*|3",
+   "microrganismo*|3",
+   "bacteria*|3",
+   "fungo*|3",
+   "levedura*|3",
+   "bolor*|3",
+   "contamina*|3",
+   "patogen*|3",
+   "salmonella|3",
+   "coliforme*|3",
+   "ufc|3",
+   "incubac*|3",
+   "placa de petri|3"
+  ],
+  "11": [
+   "analise* bioquimica*|3",
+   "dosagem|3",
+   "proteina* totais|3",
+   "bradford|3",
+   "glicose|3"
+  ],
+  "12": [
+   "analise* quimica*|3",
+   "titulacao|3",
+   "cromatografia|3",
+   "hplc|3",
+   "espectrofotometria|3",
+   "absorbancia|3",
+   "curva de calibracao|3"
+  ],
+  "13": [
+   "producao|2",
+   "biorreator*|3",
+   "downstream|3",
+   "upstream|3",
+   "purificac*|3",
+   "escalonamento|3",
+   "batelada|3"
+  ],
+  "14": [
+   "parametro*|3",
+   "ph|2",
+   "temperatura|2",
+   "agitacao|3",
+   "aeracao|3",
+   "oxigenio dissolvido|3"
+  ],
+  "15": [
+   "qualitativ*|3",
+   "quantitativ*|3",
+   "concentracao|2",
+   "diluicao|3",
+   "curva padrao|3"
+  ]
+ }
+}

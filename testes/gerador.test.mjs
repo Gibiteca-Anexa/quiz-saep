@@ -187,6 +187,7 @@ test('gerador: matriz tirada de uma planilha (fictícia) + palavras-chave do ger
       ['Habilitação Profissional: Técnico em Curso Inventado\nAno da matriz: 2030'],
       ['C1', 'C2'], ['Programar coisas inventadas.', 'Desenhar telas inventadas.'],
       ['1 - Produzir coisas, de acordo com metodologia.', '1.1 - Planejar', '1'],
+      ['2 - Testar coisas inventadas com qualidade', '2.1 - Conferir', '2'],
       ['1 - Lógica inventada', '2 - Telas inventadas'],
     ],
     'Detalhamento': [
@@ -202,6 +203,7 @@ test('gerador: matriz tirada de uma planilha (fictícia) + palavras-chave do ger
   assert.deepEqual(Object.keys(d.capacidades), ['C1', 'C2']);
   assert.deepEqual(d.capacidades.C1.conhecimentos, [1]);
   assert.equal(d.conhecimentos['1'].texto, 'Lógica inventada', 'função "1 - Produzir..., de acordo com" não vira conhecimento');
+  assert.equal(d.conhecimentos['2'].texto, 'Telas inventadas', 'função com subfunção "2.1 - ..." na linha não vira conhecimento');
   assert.ok(d.capacidades.C1.palavras.some(p => p.startsWith('algoritm')));
   const m = lerMatriz(juntarPalavras(d, { capacidades: { C2: ['tela*|3'] }, conhecimentos: { 1: ['variavel|3'] } }));
   const q = { contexto: 'Uma variável guarda os pontos.', comando: 'O que usar?', alternativas: { A: 'x', B: 'y' }, gabarito: 'A' };

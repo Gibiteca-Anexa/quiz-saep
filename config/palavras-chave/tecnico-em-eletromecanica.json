@@ -1,0 +1,247 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Eletromecânica",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "eletricidade|3",
+   "eletric*|2"
+  ],
+  "C2": [
+   "mecanica|3",
+   "mecanic*|2"
+  ],
+  "C3": [
+   "projeto*|2",
+   "producao mecanica|3"
+  ],
+  "C4": [
+   "montagem|3"
+  ],
+  "C5": [
+   "sistema* eletrico*|3",
+   "manutencao eletrica|3"
+  ],
+  "C6": [
+   "sistema* mecanico*|3",
+   "manutencao mecanica|3"
+  ],
+  "C7": [
+   "automatiza*|3"
+  ],
+  "C8": [
+   "projeto*|3"
+  ],
+  "C9": [
+   "planejamento|3",
+   "controle de processo*|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "desenho tecnico|3",
+   "vista*|2",
+   "cota*|3",
+   "escala|2",
+   "perspectiva|3",
+   "corte*|2",
+   "projecao|3",
+   "cad|3",
+   "autocad|3",
+   "solidworks|3"
+  ],
+  "2": [
+   "tensao|3",
+   "corrente|3",
+   "resistencia|3",
+   "potencia|3",
+   "lei de ohm|3",
+   "ohm*|2",
+   "volt*|2",
+   "ampere*|2",
+   "watt*|2",
+   "circuito* serie|3",
+   "circuito* paralelo|3",
+   "partida direta|3",
+   "estrela-triangulo|3",
+   "contator*|3",
+   "rele termico|3",
+   "reversao|3",
+   "botoeira*|3",
+   "motor* trifasico*|2",
+   "motor* de inducao|3"
+  ],
+  "3": [
+   "rolamento*|3",
+   "engrenage*|3",
+   "eixo*|3",
+   "polia*|3",
+   "correia*|3",
+   "acoplamento*|3",
+   "mancal|3",
+   "mancais|3",
+   "parafuso*|2",
+   "chaveta*|3"
+  ],
+  "4": [
+   "aco*|2",
+   "ferro fundido|3",
+   "aluminio|3",
+   "liga*|2",
+   "dureza|3",
+   "polimero*|3",
+   "ceramic*|2",
+   "propriedade* mecanica*|3"
+  ],
+  "5": [
+   "metrologia|3",
+   "paquimetro|3",
+   "micrometro|3",
+   "relogio comparador|3",
+   "incerteza|3",
+   "tolerancia*|3",
+   "resolucao|2",
+   "calibra*|2"
+  ],
+  "6": [
+   "calculo*|2",
+   "regra de tres|3",
+   "trigonometria|3",
+   "porcentagem|2",
+   "area|2",
+   "volume|2"
+  ],
+  "7": [
+   "soldagem|3",
+   "solda*|3",
+   "conformacao|3",
+   "fundicao|3",
+   "estampagem|3",
+   "usinagem|3",
+   "caldeiraria|3"
+  ],
+  "8": [
+   "gestao da producao|3",
+   "pcp|3",
+   "producao|2",
+   "lean|3"
+  ],
+  "9": [
+   "tempera|3",
+   "revenimento|3",
+   "recozimento|3",
+   "normaliza*|3",
+   "cementa*|3",
+   "nitreta*|3",
+   "tratamento termico|3"
+  ],
+  "10": [
+   "pdca|3",
+   "5s|3",
+   "ishikawa|3",
+   "pareto|3",
+   "5w2h|3",
+   "masp|3",
+   "ferramenta* da qualidade|3",
+   "qualidade|2",
+   "iso 9001|3"
+  ],
+  "11": [
+   "nr10|3",
+   "nr-10|3",
+   "nr12|3",
+   "nr-12|3",
+   "epi|3",
+   "epc|3",
+   "seguranca do trabalho|3",
+   "risco*|2",
+   "bloqueio|2",
+   "acidente*|3"
+  ],
+  "12": [
+   "maquina*|2",
+   "equipamento*|2",
+   "ferramenta*|2",
+   "insumo*|3"
+  ],
+  "13": [
+   "documentacao|3",
+   "manual*|3",
+   "catalogo*|3",
+   "ordem de servico|3",
+   "relatorio*|2"
+  ],
+  "14": [
+   "software*|3",
+   "cad|3",
+   "solidworks|3",
+   "inventor|3",
+   "cmms|3"
+  ],
+  "15": [
+   "pcm|3",
+   "preventiva|3",
+   "corretiva|3",
+   "preditiva|3",
+   "mtbf|3",
+   "mttr|3",
+   "ordem de servico|3",
+   "tpm|3",
+   "confiabilidade|3",
+   "disponibilidade|2"
+  ],
+  "16": [
+   "manutencao|3",
+   "falha*|2",
+   "defeito*|3",
+   "reparo*|3",
+   "substitui*|2",
+   "diagnostico*|3",
+   "alinhamento|3",
+   "balanceamento|3",
+   "vibracao|3"
+  ],
+  "17": [
+   "lubrifica*|3",
+   "lubrificante*|3",
+   "graxa*|3",
+   "oleo*|3",
+   "viscosidade|3"
+  ],
+  "18": [
+   "montagem|3",
+   "ajuste*|2",
+   "torque|3",
+   "aperto|2"
+  ],
+  "19": [
+   "contator*|3",
+   "rele*|3",
+   "disjuntor*|3",
+   "motor* eletrico*|3",
+   "fim de curso|3",
+   "solenoide|3"
+  ],
+  "20": [
+   "clp|3",
+   "plc|3",
+   "ladder|3",
+   "controlador* logico* programave*|3",
+   "contato* na|3",
+   "contato* nf|3",
+   "temporizador*|2",
+   "entrada* digita*|2",
+   "saida* digita*|2"
+  ],
+  "21": [
+   "manufatura|3",
+   "prototip*|3",
+   "impressao 3d|3",
+   "fabricacao|2"
+  ]
+ }
+}

@@ -1,0 +1,215 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Eletroeletrônica",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "norma*|2",
+   "documento* tecnico*|3"
+  ],
+  "C2": [
+   "componente*|3",
+   "principio* de funcionamento|3"
+  ],
+  "C3": [
+   "seguranca|3",
+   "saude|3",
+   "meio ambiente|3"
+  ],
+  "C4": [
+   "projeto*|3"
+  ],
+  "C5": [
+   "instalacao|3",
+   "instalar|3"
+  ],
+  "C6": [
+   "manutencao|3"
+  ],
+  "C7": [
+   "gestao|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "quadro de comando|3",
+   "quadro de distribuicao|3",
+   "disjuntor*|3",
+   "tomada*|2",
+   "predia*|3",
+   "interruptor*|3",
+   "dr|3",
+   "dps|3"
+  ],
+  "2": [
+   "clp|3",
+   "plc|3",
+   "ladder|3",
+   "controlador* logico* programave*|3",
+   "contato* na|3",
+   "contato* nf|3",
+   "temporizador*|2",
+   "entrada* digita*|2",
+   "saida* digita*|2"
+  ],
+  "3": [
+   "inversor* de frequencia|3",
+   "soft-starter|3",
+   "rampa|3",
+   "partida suave|3",
+   "servomotor*|3",
+   "driver*|2"
+  ],
+  "4": [
+   "painel|3",
+   "paineis|3",
+   "barramento*|3",
+   "quadro*|2"
+  ],
+  "5": [
+   "eletronica de potencia|3",
+   "tiristor*|3",
+   "scr|3",
+   "triac|3",
+   "igbt|3",
+   "retificador* controlado*|3",
+   "mosfet|3"
+  ],
+  "6": [
+   "infraestrutura|3",
+   "eletroduto*|3",
+   "eletrocalha*|3",
+   "condulete*|3",
+   "caixa de passagem|3"
+  ],
+  "7": [
+   "partida direta|3",
+   "estrela-triangulo|3",
+   "contator*|3",
+   "rele termico|3",
+   "reversao|3",
+   "botoeira*|3",
+   "motor* trifasico*|2",
+   "motor* de inducao|3"
+  ],
+  "8": [
+   "diodo*|3",
+   "transistor*|3",
+   "retificador*|3",
+   "amplificador* operaciona*|3",
+   "amp op|3",
+   "capacitor*|3",
+   "zener|3",
+   "ganho|2",
+   "polariza*|3",
+   "semicondutor*|3"
+  ],
+  "9": [
+   "comissionamento|3",
+   "teste* de validacao|3",
+   "start-up|3"
+  ],
+  "10": [
+   "instalacao|2",
+   "partida direta|3",
+   "estrela-triangulo|3",
+   "contator*|3",
+   "rele termico|3",
+   "reversao|3",
+   "botoeira*|3",
+   "motor* trifasico*|2",
+   "motor* de inducao|3"
+  ],
+  "11": [
+   "reparo*|3",
+   "substitui*|3",
+   "solda*|2",
+   "manutencao|3",
+   "falha*|2",
+   "defeito*|3",
+   "diagnostico*|3"
+  ],
+  "12": [
+   "dimensiona*|3",
+   "secao|2",
+   "condutor*|2",
+   "corrente nominal|3",
+   "circuito de forca|3",
+   "circuito de comando|3"
+  ],
+  "13": [
+   "documentacao|3",
+   "dispositivo* de protecao|3",
+   "disjuntor*|2",
+   "fusive*|3"
+  ],
+  "14": [
+   "planejamento|3",
+   "projeto eletronico|3",
+   "pci|3",
+   "placa de circuito|3"
+  ],
+  "15": [
+   "porta* logica*|3",
+   "binari*|3",
+   "tabela verdade|3",
+   "flip-flop*|3",
+   "contador*|2",
+   "decodificador*|3",
+   "multiplexador*|3",
+   "algebra booleana|3",
+   "karnaugh|3",
+   "analogic*|2"
+  ],
+  "16": [
+   "cronograma|3",
+   "escopo|3",
+   "gantt|3",
+   "planejamento|2",
+   "projeto*|1"
+  ],
+  "17": [
+   "pdca|3",
+   "5s|3",
+   "ishikawa|3",
+   "pareto|3",
+   "5w2h|3",
+   "masp|3",
+   "ferramenta* da qualidade|3",
+   "qualidade|2",
+   "iso 9001|3"
+  ],
+  "18": [
+   "5s|3",
+   "organizacao|3",
+   "ambiente de trabalho|3"
+  ],
+  "19": [
+   "nr10|3",
+   "nr-10|3",
+   "nr12|3",
+   "nr-12|3",
+   "epi|3",
+   "epc|3",
+   "seguranca do trabalho|3",
+   "risco*|2",
+   "bloqueio|2",
+   "acidente*|3"
+  ],
+  "20": [
+   "pneumatic*|3",
+   "hidraulic*|3",
+   "eletropneumatic*|3",
+   "eletro-hidraulic*|3",
+   "eletrohidraulic*|3",
+   "valvula*|3",
+   "solenoide|3",
+   "cilindro*|3",
+   "compressor*|2"
+  ]
+ }
+}

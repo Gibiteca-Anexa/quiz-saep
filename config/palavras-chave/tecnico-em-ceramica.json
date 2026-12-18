@@ -1,0 +1,215 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Cerâmica",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "tabela*|2",
+   "fluxograma*|3",
+   "manua*|2"
+  ],
+  "C2": [
+   "fisica|3",
+   "calculo*|3"
+  ],
+  "C3": [
+   "estrutura quimica|3",
+   "minera*|3"
+  ],
+  "C4": [
+   "defeito*|3"
+  ],
+  "C5": [
+   "controle|2",
+   "processo* produtivo*|3"
+  ],
+  "C6": [
+   "variave*|3"
+  ],
+  "C7": [
+   "resultado*|3",
+   "especificac*|3"
+  ],
+  "C8": [
+   "maquina*|2",
+   "equipamento*|2",
+   "software*|2"
+  ],
+  "C9": [
+   "ensaio*|3"
+  ],
+  "C10": [
+   "massa*|3",
+   "esmalte*|3",
+   "engobe*|3",
+   "tinta*|3"
+  ],
+  "C11": [
+   "materia*-prima*|3",
+   "insumo*|3"
+  ],
+  "C12": [
+   "reaproveita*|3",
+   "rejeito*|3",
+   "sustentab*|3"
+  ],
+  "C13": [
+   "produto* acabado*|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "tabela*|2",
+   "grafico*|2",
+   "fluxograma*|3",
+   "texto*|1"
+  ],
+  "2": [
+   "planilha*|3",
+   "informatica|3",
+   "software*|2"
+  ],
+  "3": [
+   "instrumento* de medicao|3",
+   "paquimetro|3",
+   "balanca|3",
+   "termopar|3",
+   "pirometro|3",
+   "unidade*|1"
+  ],
+  "4": [
+   "porcentagem|3",
+   "regra de tres|3",
+   "calculo*|2",
+   "media|2"
+  ],
+  "5": [
+   "argila*|3",
+   "caulim|3",
+   "feldspato*|3",
+   "quartzo|3",
+   "talco|3",
+   "alumina|3",
+   "materia* prima*|3"
+  ],
+  "6": [
+   "silicato*|3",
+   "oxido*|3",
+   "estrutura cristalina|3",
+   "ligac*|3",
+   "propriedade* quimica*|3"
+  ],
+  "7": [
+   "trinca*|3",
+   "empeno|3",
+   "coracao negro|3",
+   "bolha*|3",
+   "defeito*|3",
+   "deformac*|2",
+   "manchas|3"
+  ],
+  "8": [
+   "impureza*|3",
+   "carbonato*|3",
+   "materia organica|3",
+   "granulometria|2",
+   "umidade|2"
+  ],
+  "9": [
+   "moagem|3",
+   "atomiza*|3",
+   "prensagem|3",
+   "extrusao|3",
+   "colagem|3",
+   "secagem|3",
+   "queima|3",
+   "forno*|3",
+   "esmaltac*|3",
+   "conformac*|3"
+  ],
+  "10": [
+   "controle de processo|3",
+   "controle de qualidade|3",
+   "curva de queima|3"
+  ],
+  "11": [
+   "formulac*|3",
+   "composic*|3",
+   "massa*|3",
+   "esmalte*|3",
+   "engobe*|3",
+   "frita*|3"
+  ],
+  "12": [
+   "nbr|3",
+   "iso 13006|3",
+   "iso 10545|3",
+   "classificac*|2",
+   "norma*|3"
+  ],
+  "13": [
+   "plasticidade|3",
+   "fundencia|3",
+   "refratariedade|3",
+   "propriedade*|2"
+  ],
+  "14": [
+   "rejeito* industria*|3",
+   "residuo*|3",
+   "reaproveita*|3",
+   "reciclage*|3"
+  ],
+  "15": [
+   "rejeito*|3",
+   "quebra*|3",
+   "perda*|3",
+   "caco*|3"
+  ],
+  "16": [
+   "absorcao de agua|3",
+   "resistencia a flexao|3",
+   "modulo de ruptura|3",
+   "expansao por umidade|3",
+   "resistencia a abrasao|3"
+  ],
+  "17": [
+   "ensaio* fisico*|3",
+   "ensaio* termico*|3",
+   "reolog*|3",
+   "viscosidade|3",
+   "densidade|3",
+   "dilatometr*|3",
+   "retracao|3"
+  ],
+  "18": [
+   "laboratori*|3",
+   "estufa|3",
+   "mufla|3",
+   "peneira*|3",
+   "picnometro|3",
+   "viscosimetro|3",
+   "balanca|2"
+  ],
+  "19": [
+   "moinho*|3",
+   "atomizador*|3",
+   "prensa*|3",
+   "forno* a rolo*|3",
+   "secador*|3",
+   "extrusora|3",
+   "maromba|3"
+  ],
+  "20": [
+   "caracterizac*|3",
+   "granulometria|3",
+   "difracao|3",
+   "analise quimica|3",
+   "perda ao fogo|3",
+   "umidade|2"
+  ]
+ }
+}

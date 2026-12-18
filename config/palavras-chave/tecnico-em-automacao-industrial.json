@@ -1,0 +1,284 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Automação Industrial",
+ "medido": true,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "calcul*|2",
+   "lei de ohm|3"
+  ],
+  "C2": [
+   "diagrama*|2",
+   "acionamento*|2"
+  ],
+  "C3": [
+   "parametriza*|3",
+   "configura*|2",
+   "inversor*|2"
+  ],
+  "C4": [
+   "programa*|2",
+   "logica|2",
+   "clp|3"
+  ],
+  "C5": [
+   "manutencao|3",
+   "comissionamento|3",
+   "falha*|2",
+   "defeito*|2"
+  ],
+  "C6": [
+   "supervisorio|3",
+   "rede* industria*|3",
+   "dados|2"
+  ],
+  "C7": [
+   "processo*|2",
+   "p&id|3",
+   "fluxograma*|2"
+  ],
+  "C8": [
+   "seguranca|3",
+   "norma*|2",
+   "intertravamento|3",
+   "ambiente|2"
+  ],
+  "C9": [],
+  "C10": []
+ },
+ "conhecimentos": {
+  "1": [
+   "multimetro|3",
+   "amperimetro|3",
+   "voltimetro|3",
+   "alicate amperimetro|3",
+   "wattimetro|3",
+   "analisador de energia|3",
+   "medicao|2",
+   "medir|2"
+  ],
+  "2": [
+   "simbolo*|3",
+   "simbologia|3",
+   "diagrama*|2",
+   "esquema*|2",
+   "carimbo|2"
+  ],
+  "3": [
+   "corrente continua|3",
+   "corrente alternada|3",
+   "cc|2",
+   "ca|2",
+   "tensao|2",
+   "corrente|2",
+   "resistencia|2",
+   "potencia|2",
+   "potencia ativa|3",
+   "potencia reativa|3",
+   "potencia aparente|3",
+   "fator de potencia|3",
+   "kvar|3",
+   "kva|3",
+   "ohm*|2",
+   "watts|2"
+  ],
+  "4": [
+   "equipamento*",
+   "dispositivo*",
+   "atuador*|2"
+  ],
+  "5": [
+   "sensor*|3",
+   "sensores digitais|3",
+   "sensor* analogic*|3",
+   "indutivo|2",
+   "capacitivo|2",
+   "optico|2",
+   "ultrassonico|3",
+   "presenca|2",
+   "0 a 10 v|3"
+  ],
+  "6": [
+   "inversor* de frequencia|3",
+   "soft-starter|3",
+   "rampa|3",
+   "partida suave|3",
+   "servomotor*|2"
+  ],
+  "7": [
+   "parametriza*|3",
+   "malha de controle|3",
+   "transmissor*|3",
+   "4 a 20 ma|3",
+   "4 ma|3",
+   "20 ma|2",
+   "escala|2"
+  ],
+  "8": [
+   "instrumento*|2",
+   "controlador*|2",
+   "pt100|3",
+   "termopar|3",
+   "medidor de vazao|3",
+   "transmissor*|2"
+  ],
+  "9": [
+   "clp|3",
+   "plc|3",
+   "ladder|3",
+   "controlador* logico* programave*|3",
+   "entrada*",
+   "saida*",
+   "na/nf|2",
+   "tag|2"
+  ],
+  "10": [
+   "controle de processo*|3",
+   "pid|3",
+   "setpoint|3",
+   "malha fechada|3",
+   "malha aberta|3"
+  ],
+  "11": [
+   "microcontrolador*|3",
+   "arduino|3",
+   "adc|3",
+   "conversor analogico-digital|3",
+   "bits|2",
+   "firmware|2"
+  ],
+  "12": [
+   "ihm|3",
+   "supervisorio|3",
+   "tela*"
+  ],
+  "13": [
+   "manutencao|3",
+   "preventiva|3",
+   "corretiva|3",
+   "preditiva|3",
+   "falha*|2"
+  ],
+  "14": [
+   "teste*|2",
+   "continuidade|3",
+   "calibra*|3",
+   "comissionamento|3",
+   "tolerancia|2",
+   "calibrador|3"
+  ],
+  "15": [
+   "rede* industria*|3",
+   "fieldbus|3",
+   "topologia|2"
+  ],
+  "16": [
+   "profibus|3",
+   "profinet|3",
+   "modbus|3",
+   "ethernet/ip|3",
+   "devicenet|3",
+   "protocolo*|3",
+   "hart|3"
+  ],
+  "17": [
+   "banco* de dados|3",
+   "sql|3",
+   "historico|2"
+  ],
+  "18": [
+   "supervisorio|3",
+   "scada|3",
+   "ihm|2",
+   "alarme*|2"
+  ],
+  "19": [
+   "gestao|2",
+   "indicador*|2",
+   "produtividade|2",
+   "oee|3"
+  ],
+  "20": [
+   "instrumentacao|3",
+   "p&id|3",
+   "ft|2",
+   "isa|3",
+   "vazao|2",
+   "nivel|2",
+   "pressao|2",
+   "temperatura"
+  ],
+  "21": [
+   "dimensiona*|3",
+   "potencia do motor|2",
+   "corrente nominal|2"
+  ],
+  "22": [
+   "pneumatic*|3",
+   "hidraulic*|3",
+   "eletropneumatic*|3",
+   "eletro-hidraulic*|3",
+   "eletrohidraulic*|3",
+   "valvula*|3",
+   "solenoide|3",
+   "cilindro*|3"
+  ],
+  "23": [
+   "norma* tecnica*|3",
+   "nbr|3",
+   "iec|2",
+   "abnt|3"
+  ],
+  "24": [
+   "documenta*|2",
+   "projeto*|2",
+   "memorial|3",
+   "revisao|2",
+   "carimbo|3",
+   "ordem de servico|2"
+  ],
+  "25": [
+   "intertravamento|3",
+   "especificacao|2"
+  ],
+  "26": [
+   "intertravamento|3",
+   "logica de intertravamento|3"
+  ],
+  "27": [
+   "infraestrutura|3",
+   "eletrocalha*|3",
+   "painel|2",
+   "paineis|2",
+   "cabeamento|2",
+   "cabo*"
+  ],
+  "28": [
+   "temporizador*|3",
+   "rele de tempo|3",
+   "retardo|3",
+   "contador*|2",
+   "contato* auxiliar*|2"
+  ],
+  "29": [
+   "nr12|3",
+   "nr-12|3",
+   "cortina de luz|3",
+   "botao de emergencia|3",
+   "rele de seguranca|3",
+   "seguranca de maquina*|3"
+  ],
+  "30": [
+   "partida direta|3",
+   "estrela-triangulo|3",
+   "contator*|3",
+   "rele termico|3",
+   "motor* trifasico*|2",
+   "reversao|2"
+  ]
+ }
+}

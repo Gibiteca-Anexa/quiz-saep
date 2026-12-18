@@ -1,0 +1,293 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Açúcar e Álcool",
+ "medido": false,
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "fundamento*|2",
+   "matematic*|2",
+   "fisic*|2",
+   "quimic*|2",
+   "microbiolog*|3"
+  ],
+  "C2": [
+   "etapa*|3",
+   "processo de fabricacao|3"
+  ],
+  "C3": [
+   "maquina*|2",
+   "equipamento*|2",
+   "instrumento*|2",
+   "reagente*|3"
+  ],
+  "C4": [
+   "ensaio* analitico*|3",
+   "analise*|2"
+  ],
+  "C5": [
+   "operar|3",
+   "operac*|2"
+  ],
+  "C6": [
+   "ferramenta* de gestao|3",
+   "gestao|2"
+  ],
+  "C7": [
+   "manutencao|3",
+   "controle ambiental|3",
+   "equipe|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "calculo*|2",
+   "porcentagem|3",
+   "regra de tres|3",
+   "conversao|2"
+  ],
+  "2": [
+   "cana-de-acucar|3",
+   "cana|3",
+   "materia-prima|3",
+   "insumo*|3",
+   "utilidade*|3",
+   "bagaco|3",
+   "vinhaca|3",
+   "melaco|3"
+  ],
+  "3": [
+   "acucar|3",
+   "alcool|3",
+   "etanol|3",
+   "usina*|3",
+   "moenda|3",
+   "difusor|3"
+  ],
+  "4": [
+   "sistema* da qualidade|3",
+   "iso 9001|3",
+   "pdca|3",
+   "5s|3",
+   "ishikawa|3",
+   "pareto|3",
+   "5w2h|3",
+   "masp|3",
+   "ferramenta* da qualidade|3",
+   "qualidade|2"
+  ],
+  "5": [
+   "nr10|3",
+   "nr-10|3",
+   "nr12|3",
+   "nr-12|3",
+   "epi|3",
+   "epc|3",
+   "seguranca do trabalho|3",
+   "risco*|2",
+   "bloqueio|2",
+   "acidente*|3"
+  ],
+  "6": [
+   "bpl|3",
+   "boas praticas de laboratorio|3",
+   "vidraria*|3",
+   "bequer|3",
+   "pipeta*|3",
+   "bureta*|3",
+   "erlenmeyer|3",
+   "balanca|3",
+   "estufa|3",
+   "reagente*|3",
+   "titulacao|3",
+   "padroniza*|3",
+   "amostra*|2"
+  ],
+  "7": [
+   "funcao* organica*|3",
+   "funcao* inorganica*|3",
+   "alcool|2",
+   "acido*|3",
+   "sal|2",
+   "oxido*|3",
+   "ester*|3",
+   "hidrocarboneto*|3"
+  ],
+  "8": [
+   "reacao|3",
+   "reacoes|3",
+   "estequiometr*|3",
+   "oxirreduc*|3",
+   "neutralizac*|3",
+   "balanceamento|3"
+  ],
+  "9": [
+   "moenda*|3",
+   "caldeira*|3",
+   "turbina*|3",
+   "centrifuga*|3",
+   "evaporador*|3",
+   "cozedor*|3",
+   "coluna* de destilac*|3",
+   "dorna*|3",
+   "decantador*|3"
+  ],
+  "10": [
+   "levedura*|3",
+   "bacteria*|3",
+   "saccharomyces|3",
+   "contaminante*|3",
+   "fungo*|3",
+   "microrganismo*|3"
+  ],
+  "11": [
+   "polarimetr*|3",
+   "refratometr*|3",
+   "espectrofotometr*|3",
+   "cromatografia|3",
+   "densimetr*|3",
+   "metodo* instrumenta*|3"
+  ],
+  "12": [
+   "amostrage*|3",
+   "amostra*|3",
+   "sonda|3",
+   "coleta|3"
+  ],
+  "13": [
+   "analise* microbiologica*|3",
+   "contagem|3",
+   "ufc|3",
+   "meio de cultura|3",
+   "viabilidade celular|3"
+  ],
+  "14": [
+   "tratamento de residuo*|3",
+   "vinhaca|3",
+   "fertirrigac*|3",
+   "torta de filtro|3",
+   "efluente*|3"
+  ],
+  "15": [
+   "soluc*|3",
+   "preparo|3",
+   "padronizac*|3",
+   "normalidade|3",
+   "molaridade|3",
+   "titulac*|3"
+  ],
+  "16": [
+   "qualitativ*|3",
+   "quantitativ*|3",
+   "brix|3",
+   "pol|3",
+   "pureza|3",
+   "art|3",
+   "atr|3",
+   "acucares redutores|3"
+  ],
+  "17": [
+   "fermentac*|3",
+   "fermentac* etanolica|3",
+   "dorna*|3",
+   "vinho|3",
+   "mosto|3",
+   "levedura*|3",
+   "rendimento fermentativo|3"
+  ],
+  "18": [
+   "controle estatistico|3",
+   "estatistic*|3",
+   "media|3",
+   "desvio padrao|3",
+   "grafico* de controle|3",
+   "cep|3",
+   "histograma|3",
+   "amostragem|2"
+  ],
+  "19": [
+   "variave*|3",
+   "parametro*|3",
+   "brix|2",
+   "temperatura|2",
+   "ph|2",
+   "pressao|2"
+  ],
+  "20": [
+   "sistema* de utilidade*|3",
+   "vapor|3",
+   "caldeira*|3",
+   "agua de resfriamento|3",
+   "cogerac*|3",
+   "energia eletrica|2"
+  ],
+  "21": [
+   "operac* unitaria*|3",
+   "filtracao|3",
+   "centrifuga*|3",
+   "evapora*|3",
+   "destila*|3",
+   "secagem|3",
+   "cristaliza*|3",
+   "decantacao|3",
+   "troca termica|3",
+   "trocador* de calor|3"
+  ],
+  "22": [
+   "bpf|3",
+   "boas praticas de fabricacao|3",
+   "higiene|3"
+  ],
+  "23": [
+   "sga|3",
+   "sistema de gestao ambiental|3",
+   "iso 14001|3",
+   "meio ambiente|3",
+   "residuo*|3",
+   "gestao ambiental|3",
+   "reciclage*|3",
+   "impacto ambiental|3",
+   "descarte|3"
+  ],
+  "24": [
+   "pcp|3",
+   "planejamento|2",
+   "controle da producao|3",
+   "pcm|3",
+   "preventiva|3",
+   "corretiva|3",
+   "preditiva|3",
+   "mtbf|3",
+   "mttr|3",
+   "ordem de servico|3",
+   "tpm|3",
+   "confiabilidade|3",
+   "disponibilidade|2"
+  ],
+  "25": [
+   "treinamento*|3",
+   "capacitac*|3",
+   "integrac*|2",
+   "equipe*|2"
+  ],
+  "26": [
+   "lavagem|3",
+   "preparo da cana|3",
+   "extracao|3",
+   "moagem|3",
+   "clarificac*|3",
+   "tratamento do caldo|3",
+   "caldo|3",
+   "evaporac*|3",
+   "cozimento|3",
+   "cristalizac*|3",
+   "centrifugac*|3",
+   "secagem|3",
+   "destilac*|3",
+   "desidratac*|3"
+  ]
+ }
+}

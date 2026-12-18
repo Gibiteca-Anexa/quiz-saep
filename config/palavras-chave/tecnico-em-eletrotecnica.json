@@ -1,0 +1,291 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Eletrotécnica",
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "grandeza* eletrica*|2",
+   "calcul*"
+  ],
+  "C2": [
+   "simbologia|3",
+   "diagrama*|3",
+   "desenho*|2",
+   "planta*|2",
+   "cad|3",
+   "autocad|3",
+   "unifilar|3",
+   "multifilar|3",
+   "trifilar|3"
+  ],
+  "C3": [
+   "dimensiona*|3",
+   "secao|2",
+   "bitola|2",
+   "queda de tensao|3",
+   "correcao do fator de potencia|3",
+   "banco de capacitores|3",
+   "carga instalada|3",
+   "demanda|2",
+   "previsao de carga*|3"
+  ],
+  "C4": [
+   "manutencao|3",
+   "reparo|2",
+   "substitui*|2",
+   "defeito*|2"
+  ],
+  "C5": [
+   "instrumento* de medicao|3",
+   "multimetro|3",
+   "alicate amperimetro|3",
+   "megometro|3",
+   "terrometro|2"
+  ],
+  "C6": [
+   "componente*",
+   "conexo*|2"
+  ],
+  "C7": [
+   "programa*|3",
+   "clp|3",
+   "ladder|3"
+  ],
+  "C8": [
+   "especifica*|3",
+   "dispositivo*|2",
+   "disjuntor*|2",
+   "condutor*|2"
+  ],
+  "C9": [
+   "nr10|3",
+   "nr-10|3",
+   "nr 10|3",
+   "seguranca|2",
+   "epi|3",
+   "epc|3"
+  ],
+  "C10": [
+   "aterramento|3",
+   "eletrodo*|3",
+   "esquema tn|3",
+   "tn-s|3",
+   "tn-c|3",
+   "esquema tt|3",
+   "tt|2",
+   "it|1",
+   "pe|2",
+   "equipotencializa*|3",
+   "spda|3"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "corrente continua|3",
+   "cc|2",
+   "lei de ohm|3",
+   "resistencia*|2",
+   "serie|2",
+   "paralelo|2"
+  ],
+  "2": [
+   "corrente alternada|3",
+   "senoidal|3",
+   "impedancia|3",
+   "reatancia|3",
+   "fator de potencia|3",
+   "potencia ativa|3",
+   "potencia aparente|3",
+   "potencia reativa|3",
+   "kva|3",
+   "kw|2",
+   "kvar|2",
+   "trifasic*|2"
+  ],
+  "3": [
+   "unidade* de medida*|3",
+   "si|2",
+   "volt*",
+   "ampere*",
+   "watt*"
+  ],
+  "4": [
+   "multimetro|3",
+   "amperimetro|3",
+   "voltimetro|3",
+   "wattimetro|3",
+   "megometro|3",
+   "terrometro|3",
+   "alicate|2",
+   "medir|2",
+   "medicao|2"
+  ],
+  "5": [
+   "eletrodinamica|3",
+   "corrente eletrica|2",
+   "tensao eletrica|2",
+   "potencia eletrica|2",
+   "energia"
+  ],
+  "6": [
+   "diodo*|3",
+   "transistor*|3",
+   "retificador*|3",
+   "tiristor*|3",
+   "scr|3",
+   "semicondutor*|3"
+  ],
+  "7": [
+   "eletronica digital|3",
+   "porta* logica*|3",
+   "binari*|2",
+   "flip-flop|3"
+  ],
+  "8": [
+   "desenho* tecnico*|3",
+   "planta baixa|3",
+   "diagrama*|2",
+   "simbolo*|3",
+   "simbologia|3",
+   "unifilar|3",
+   "multifilar|3",
+   "nbr 5444|3",
+   "legenda"
+  ],
+  "9": [
+   "cad|3",
+   "autocad|3",
+   "software de desenho|3",
+   "desenho assistido|3"
+  ],
+  "10": [
+   "projeto eletrico|3",
+   "memorial descritivo|2",
+   "quadro de distribuicao|2",
+   "circuito*",
+   "iluminacao|2",
+   "tomada*|2",
+   "va|2",
+   "carga*|2"
+  ],
+  "11": [
+   "nbr 5410|3",
+   "nbr|2",
+   "abnt|2",
+   "norma*|2",
+   "concessionaria|2",
+   "regulament*|3"
+  ],
+  "12": [
+   "manutencao eletrica|3",
+   "manutencao|2",
+   "preventiva|3",
+   "corretiva|3",
+   "preditiva|3",
+   "termografia|3"
+  ],
+  "13": [
+   "partida direta|3",
+   "estrela-triangulo|3",
+   "contator*|3",
+   "rele*|2",
+   "botoeira*|3",
+   "motor* de inducao|2",
+   "inversor de frequencia|3",
+   "soft-starter|3"
+  ],
+  "14": [
+   "clp|3",
+   "controlador* logico*|3",
+   "ladder|3",
+   "entrada* digita*|2"
+  ],
+  "15": [
+   "pneumatic*|3",
+   "hidraulic*|3",
+   "valvula*|3",
+   "cilindro*|3"
+  ],
+  "16": [
+   "dispositivo* de manobra|3",
+   "interruptor*|3",
+   "seccionador*|3",
+   "chave*|2",
+   "paralelo|1",
+   "intermediario|3",
+   "three-way|3"
+  ],
+  "17": [
+   "dispositivo* de protecao|3",
+   "disjuntor*|3",
+   "fusive*|3",
+   "dr|3",
+   "diferencial residual|3",
+   "dps|3",
+   "surto*|3",
+   "sobretens*|3",
+   "curto-circuito|2",
+   "arco|2",
+   "extincao|2"
+  ],
+  "18": [
+   "condutor*|3",
+   "cabo*|2",
+   "secao|2",
+   "mm2|3",
+   "mm²|3",
+   "isolacao|2"
+  ],
+  "19": [
+   "fotovoltaic*|3",
+   "painel solar|3",
+   "paineis solares|3",
+   "inversor solar|3",
+   "modulo* fotovoltaico*|3"
+  ],
+  "20": [
+   "rede* de distribuicao|3",
+   "distribuicao|2",
+   "transformador*|2",
+   "poste*|2",
+   "media tensao|2"
+  ],
+  "21": [
+   "subestac*|3",
+   "transformador*|2",
+   "alta tensao|2",
+   "ccm|2"
+  ],
+  "22": [
+   "nr10|3",
+   "nr-10|3",
+   "nr 10|3",
+   "seguranca|2",
+   "desenergiza*|2",
+   "bloqueio|2",
+   "epi|2"
+  ],
+  "23": [
+   "aterramento|3",
+   "eletrodo*|3",
+   "haste*|3",
+   "malha de terra|3",
+   "resistividade|3",
+   "tn-s|3",
+   "tn-c|3",
+   "tt|2",
+   "neutro|2",
+   "pe|2",
+   "massas|2"
+  ],
+  "24": [
+   "spda|3",
+   "descarga* atmosferica*|3",
+   "para-raio*|3",
+   "captor*|3"
+  ]
+ }
+}

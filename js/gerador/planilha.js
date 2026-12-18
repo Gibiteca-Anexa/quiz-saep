@@ -32,14 +32,18 @@ export function matrizDaPlanilha(sheets) {
   const cap = {}, conh = {};
   let curso = '', ano = '';
   for (const linhas of Object.values(sheets)) {
-    for (const linha of linhas) for (const c of linha) {
+    for (const linha of linhas) {
+      // Linha de função ("1 - Programar sistemas ...") traz as subfunções ("1.1 - ...") ao lado: não é conhecimento.
+      const linhaDeFuncao = linha.some(c => /^\d{1,2}\.\d{1,2}\s*-\s/.test(String(c ?? '').trim()));
+      for (const c of linha) {
       const s = String(c ?? '').trim(); if (!s) continue;
       const mc = s.match(/Habilita[çc][ãa]o Profissional:\s*([^\n]+)/i); if (mc) curso = mc[1].trim();
       const ma = s.match(/Ano da matriz:\s*(\d{4})/i); if (ma) ano = ma[1];
       // Conhecimento "12 - Elementos audiovisuais". Ficam de fora as funções ("1 - Produzir ..., de acordo com ...")
       // e as células com vários conhecimentos juntos (aba Relacionamento).
       const mk = s.match(/^(\d{1,2})\s*-\s*(.+)$/s);
-      if (mk && !conh[mk[1]] && !/de acordo com/i.test(s) && !/\s\d{1,2}\s*-\s/.test(mk[2])) conh[mk[1]] = mk[2].replace(/\s+/g, ' ').trim();
+      if (mk && !linhaDeFuncao && !conh[mk[1]] && !/de acordo com/i.test(s) && !/\s\d{1,2}\s*-\s/.test(mk[2])) conh[mk[1]] = mk[2].replace(/\s+/g, ' ').trim();
+      }
     }
   }
   // Aba com o detalhamento: a que tem "CAPACIDADES SAEP" no cabeçalho.

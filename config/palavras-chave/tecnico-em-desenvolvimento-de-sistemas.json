@@ -1,0 +1,278 @@
+{
+ "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
+ "curso": "Técnico em Desenvolvimento de Sistemas",
+ "regra": {
+  "minimo": 2,
+  "vantagem": 1.3
+ },
+ "capacidades": {
+  "C1": [
+   "documentacao|2",
+   "sistema operacional|2",
+   "sistemas operacionais|2"
+  ],
+  "C2": [
+   "eletric*|2",
+   "eletronic*"
+  ],
+  "C3": [
+   "logica de programacao|3",
+   "algoritmo*|2",
+   "pseudocodigo|3"
+  ],
+  "C4": [
+   "banco de dados|3",
+   "bancos de dados|3"
+  ],
+  "C5": [
+   "iot|3",
+   "internet das coisas|3"
+  ],
+  "C6": [
+   "modelagem de sistemas|3",
+   "requisitos|2"
+  ],
+  "C7": [
+   "linguagem de programacao|2",
+   "orientad* a objetos|3"
+  ],
+  "C8": [
+   "teste*|2",
+   "requisitos"
+  ]
+ },
+ "conhecimentos": {
+  "1": [
+   "editor de texto*|3",
+   "planilha*|2",
+   "documento*",
+   "sumario|3",
+   "formatacao|2",
+   "negrito|2",
+   "navegador|2",
+   "online",
+   "slides",
+   "interface grafica|2",
+   "linha de comando|2",
+   "cli",
+   "gui"
+  ],
+  "2": [
+   "implantacao|2",
+   "manutencao",
+   "suporte",
+   "dns|3",
+   "dominio*|2",
+   "endereco ip|2",
+   "protocolo*",
+   "seguranca da informacao|2",
+   "confidencialidade|2",
+   "backup|2"
+  ],
+  "3": [
+   "tensao|2",
+   "corrente|2",
+   "resistor*|2",
+   "resistencia|2",
+   "ohm|3",
+   "potencia",
+   "circuito*|2",
+   "diferenca de potencial|3",
+   "volt*"
+  ],
+  "4": [
+   "analogic*|2",
+   "digital",
+   "transistor*|2",
+   "diodo*|2",
+   "led|2",
+   "portas logicas|2",
+   "binari*"
+  ],
+  "5": [
+   "expressao|2",
+   "expressoes|2",
+   "aritmetic*|2",
+   "operador*|2",
+   "condicao|2",
+   "verdadeiro",
+   "falso"
+  ],
+  "6": [
+   "pseudocodigo|3",
+   "portugol|3",
+   "enquanto|2",
+   "faca",
+   "fim enquanto|2",
+   "escreva|2",
+   "leia|2",
+   "entao"
+  ],
+  "7": [
+   "tipo* de dado*|3",
+   "primitiv*|3",
+   "vetor*|2",
+   "matriz|2",
+   "matrizes|2",
+   "lista*",
+   "pilha*|2",
+   "fila*|2",
+   "inteiro|2",
+   "string*|2",
+   "caracteres|2",
+   "variave*"
+  ],
+  "8": [
+   "busca*|2",
+   "ordena*|3",
+   "sort|3",
+   "hashing|3",
+   "hash|2",
+   "binaria"
+  ],
+  "9": [
+   "modelo conceitual|3",
+   "modelo logico|3",
+   "modelo fisico|3",
+   "modelagem fisica|3",
+   "modelagem logica|3",
+   "entidade*|2",
+   "relacionamento*|2",
+   "chave primaria|3",
+   "chave estrangeira|3",
+   "tabela*|2",
+   "coluna*",
+   "um-para-muitos|3",
+   "der"
+  ],
+  "10": [
+   "sql|3",
+   "ddl|3",
+   "dml|3",
+   "dcl|3",
+   "select|2",
+   "insert|2",
+   "create table|3",
+   "consulta*|2",
+   "join|2"
+  ],
+  "11": [
+   "normaliza*|3",
+   "forma* norma*|3",
+   "desnormaliz*|3",
+   "redundancia|2"
+  ],
+  "12": [
+   "instalacao|2",
+   "configura*|2",
+   "servico*|2",
+   "servidor*|2",
+   "inicializa*",
+   "script"
+  ],
+  "13": [
+   "linguagem estruturada|3",
+   "programacao estruturada|3",
+   "ponteiro*|3",
+   "linguagem c|2"
+  ],
+  "14": [
+   "conectividade|2",
+   "sensor*|2",
+   "atuador*|2",
+   "firmware|3",
+   "ota|2",
+   "comunicacao serial|2",
+   "wi-fi",
+   "bluetooth"
+  ],
+  "15": [
+   "robotica|3",
+   "robo*|2",
+   "prototipo"
+  ],
+  "16": [
+   "microcontrolador*|3",
+   "arduino|3",
+   "esp32|3",
+   "gpio|2",
+   "embarcad*|2"
+  ],
+  "17": [
+   "requisito*|3",
+   "regra* de negocio|3",
+   "funcionais|2",
+   "nao funcionais|3",
+   "stakeholder*|2",
+   "cliente"
+  ],
+  "18": [
+   "modelagem de sistema*|3",
+   "diagrama*|2",
+   "caso* de uso|3",
+   "fluxo"
+  ],
+  "19": [
+   "uml|3",
+   "diagrama de classe*|3",
+   "diagrama de sequencia|3",
+   "diagrama de atividade*|3"
+  ],
+  "20": [
+   "funcao|2",
+   "funcoes|2",
+   "metodo*",
+   "parametro*",
+   "retorno",
+   "recursiv*|2",
+   "estrutura de controle|2",
+   "laco*|2",
+   "repeticao|2",
+   "concatena*|2"
+  ],
+  "21": [
+   "orientad* a objetos|3",
+   "classe*|2",
+   "objeto*",
+   "heranca|3",
+   "encapsulamento|3",
+   "polimorfismo|3",
+   "atributo*|2",
+   "instancia*"
+  ],
+  "22": [
+   "scrum|3",
+   "agil|2",
+   "ageis|2",
+   "kanban|3",
+   "cascata|2",
+   "sprint*|3",
+   "metodologia*|2"
+  ],
+  "23": [
+   "integracao|2",
+   "api|3",
+   "web service*|3",
+   "rest|2",
+   "json|2",
+   "xml"
+  ],
+  "24": [
+   "plano de teste*|3",
+   "caso* de teste|3",
+   "documentacao de teste*|3",
+   "cenario*"
+  ],
+  "25": [
+   "teste* unitario*|3",
+   "teste* de integracao|3",
+   "caixa branca|3",
+   "caixa preta|3",
+   "regressao|3",
+   "teste de carga|2",
+   "homologacao|2",
+   "erro*",
+   "bug*|2"
+  ]
+ }
+}

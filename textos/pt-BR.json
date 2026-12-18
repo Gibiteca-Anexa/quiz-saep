@@ -11,14 +11,17 @@
   "preparar": {
     "banco": {
       "titulo": "Carregue o banco de questões",
-      "ajuda": "O banco é o arquivo (.json) com as questões do quiz. As questões do SAEP ficam no SISBIA (sisbia.senai.br, com o seu login do SENAI): baixe o PDF da avaliação e converta no app gerador de bancos. O arquivo fica só neste navegador enquanto a página estiver aberta.",
+      "ajuda": "O banco é o arquivo (.json) com as questões do quiz. As questões do SAEP ficam no SISBIA (sisbia.senai.br, com o seu login do SENAI): baixe o PDF da avaliação com o gabarito e converta no gerador de bancos. O arquivo fica só neste navegador enquanto a página estiver aberta.",
       "abrir": "Escolher arquivo do banco",
       "exemplo": "usar banco de exemplo",
       "resumo": "{n} questões prontas para jogar.",
       "problemas": "{n} questões foram puladas por problema no arquivo:",
       "nenhum": "Nenhum banco aberto.",
       "aberto": "Banco aberto.",
-      "trocar": "Escolher outro arquivo"
+      "trocar": "Escolher outro arquivo",
+      "gerador": "Abrir o gerador de bancos",
+      "omitidas": "{n} questões do PDF ficaram fora deste banco (o relatório da partida lista quais).",
+      "usoPessoal": "Uso pessoal: banco com questões do SISBIA. Não compartilhe nem publique este arquivo."
     },
     "historico": {
       "titulo": "Já jogou com esta turma?",
@@ -250,7 +253,8 @@
       "questoes": "Questões",
       "respostas": "Respostas",
       "quais": "Questões sem resposta",
-      "tempo": "Tempo"
+      "tempo": "Tempo",
+      "motivo": "Motivo"
     },
     "r1": {
       "titulo": "R1. Por estudante",
@@ -289,7 +293,18 @@
       "questao": "Q{n} ({id})",
       "total": "Total"
     },
-    "duracao": "Duração da partida: {min} min"
+    "duracao": "Duração da partida: {min} min",
+    "omitidas": {
+      "titulo": "Questões omitidas do banco",
+      "texto": "{n} questões do PDF original ficaram fora do banco e não apareceram no quiz:",
+      "motivos": {
+        "imagem": "tem imagem",
+        "alternativas": "alternativas faltando",
+        "gabarito": "gabarito não encontrado",
+        "capacidade": "capacidade incerta",
+        "formula": "fórmula"
+      }
+    }
   },
   "celular": {
     "tituloPagina": "Quiz SAEP · leitor de placas",
@@ -449,6 +464,78 @@
     },
     "ascendente": {
       "nome": "Estrela Ascendente"
+    }
+  },
+  "gerador": {
+    "tituloPagina": "Quiz SAEP · Gerador de bancos",
+    "titulo": "Gerador de bancos",
+    "slogan": "Transforma o PDF de uma avaliação do SISBIA no arquivo do banco de questões do Quiz SAEP.",
+    "irQuiz": "Ir para o quiz",
+    "passoDe": "Passo {n} de {total}",
+    "outroPdf": "Abrir outro PDF",
+    "pdf": {
+      "titulo": "Abra o PDF da avaliação",
+      "ajuda": "O PDF é lido só neste navegador. Nada é enviado para a internet.",
+      "passo1": "Entre no SISBIA (sisbia.senai.br) com o seu login do SENAI e monte a avaliação.",
+      "passo2": "Ao gerar o PDF, marque a opção de gerar o gabarito. Sem gabarito o gerador não consegue montar o banco.",
+      "passo3": "Abra aqui o PDF baixado. Cada PDF vira um banco.",
+      "abrir": "Escolher o PDF",
+      "arrastar": "ou arraste o arquivo para cá"
+    },
+    "lendo": {
+      "titulo": "Lendo o PDF…"
+    },
+    "matriz": {
+      "titulo": "Abra a matriz do curso",
+      "ajuda": "Para descobrir a capacidade de cada questão, o gerador precisa do arquivo da matriz do curso {curso}. Abra uma vez: o navegador guarda para as próximas.",
+      "ajudaSemCurso": "Para descobrir a capacidade de cada questão, o gerador precisa do arquivo da matriz do curso. Abra uma vez: o navegador guarda para as próximas.",
+      "ondeFica": "A matriz é um arquivo .json que fica no repositório privado dos bancos, junto dos bancos do curso. Ela não vem no site porque a matriz do SAEP não pode ser publicada.",
+      "abrir": "Escolher o arquivo da matriz",
+      "arrastar": "ou arraste o arquivo para cá",
+      "trocar": "Abrir ou atualizar uma matriz",
+      "guardada": "Matriz guardada neste navegador: {curso}.",
+      "guardadas": "Matrizes guardadas neste navegador: {lista}.",
+      "nenhumaGuardada": "Nenhuma matriz guardada neste navegador.",
+      "esquecer": "Esquecer as matrizes",
+      "esquecidas": "As matrizes foram apagadas deste navegador."
+    },
+    "resumo": {
+      "titulo": "Banco pronto",
+      "tituloNenhuma": "Nenhuma questão pôde entrar",
+      "lidas": "questões lidas",
+      "entram": "entram no quiz",
+      "omitidas": "omitidas",
+      "curso": "Curso: {curso}",
+      "omitidasTitulo": "Questões omitidas (ficam fora do quiz):",
+      "correcoesTitulo": "Correções automáticas:",
+      "sorteadas": "Questões com 5 alternativas: {n}. Em cada uma, uma alternativa errada saiu por sorteio (sempre a mesma para a mesma questão).",
+      "grudadas": "Palavras grudadas separadas: {n}.",
+      "repetidas": "Questões repetidas: {n} (ficou uma de cada).",
+      "logos": "Logos e rodapés das páginas foram ignorados.",
+      "porCapacidade": "Questões por capacidade:",
+      "quantidadeConfere": "O PDF informa {n} itens, e o gerador achou todos.",
+      "quantidadeNaoConfere": "Atenção: o PDF informa {esperada} itens, mas o gerador achou {achadas}.",
+      "usoPessoal": "Uso pessoal: as questões são do SISBIA. Não compartilhe nem publique este arquivo. Guarde no repositório privado.",
+      "baixar": "Baixar banco (.json)",
+      "baixado": "Arquivo baixado: {arquivo}",
+      "depois": "Depois, abra o arquivo no quiz, no passo 1 (Banco)."
+    },
+    "motivos": {
+      "imagem": "Tem imagem (fica para a V2)",
+      "alternativas": "Alternativas faltando",
+      "gabarito": "Gabarito não encontrado",
+      "capacidade": "Capacidade incerta",
+      "formula": "Tem fórmula que o quiz não mostra"
+    },
+    "erros": {
+      "naoEPdf": "Esse arquivo não é um PDF.",
+      "pdfIlegivel": "Não foi possível ler esse PDF. Confira se é o PDF baixado do SISBIA.",
+      "naoESisbia": "Não achei nenhuma questão nesse PDF. O gerador lê os PDFs de avaliação do SISBIA (questões que começam com \"SAEP_\").",
+      "semGabarito": "Este PDF veio sem gabarito ({n} questões, nenhuma resposta). Gere o PDF de novo no SISBIA marcando a opção de gerar o gabarito e abra o novo arquivo aqui.",
+      "matrizNaoEJson": "Esse arquivo não é uma matriz válida (JSON).",
+      "matrizFormato": "Esse arquivo não é uma matriz do curso para o gerador (formato \"quiz-saep-matriz\").",
+      "matrizOutroCurso": "Esta matriz é do curso {matriz}, mas o PDF é do curso {curso}. Abra a matriz de {curso}.",
+      "nenhumaQuestao": "Todas as questões ficaram de fora. Veja os motivos abaixo. Se o motivo for \"capacidade incerta\", a matriz do curso precisa de mais palavras-chave."
     }
   }
 }

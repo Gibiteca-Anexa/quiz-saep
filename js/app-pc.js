@@ -173,11 +173,14 @@ function desenharPreparar() {
 function desenharPassoBanco() {
   const b = S.banco;
   $('info-banco').innerHTML = b ? `<p><b>${esc(b.titulo)}</b> · ${esc(t('preparar.banco.resumo', { n: b.questoes.length }))}</p>` +
+    (b.omitidas && b.omitidas.length ? `<p>${esc(t('preparar.banco.omitidas', { n: b.omitidas.length }))}</p>` : '') +
+    (b.uso_pessoal ? `<p class="aviso">${esc(t('preparar.banco.usoPessoal'))}</p>` : '') +
     (b.problemas.length ? `<p class="aviso">${esc(t('preparar.banco.problemas', { n: b.problemas.length }))}</p><ul class="problemas">${b.problemas.slice(0, 5).map(p => `<li>${esc(t(p.chave, p.vars))}</li>`).join('')}</ul>` : '') : '';
   const lab = $('f-banco').closest('label');
   lab.classList.toggle('pri', !b); lab.classList.toggle('grande', !b);
   lab.querySelector('span').textContent = t(b ? 'preparar.banco.trocar' : 'preparar.banco.abrir');
   $('b-exemplo').hidden = !!b;
+  $('b-gerador').hidden = !!b;
   $('b-banco-seguir').hidden = !b;
 }
 async function abrirBancoDeTexto(texto) {

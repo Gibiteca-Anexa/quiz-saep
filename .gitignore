@@ -4,3 +4,6 @@ node_modules/
 *.csv
 banco*/
 !exemplo/
+# Gerador: bancos gerados (uso pessoal) e matrizes do curso ficam só no repositório privado
+*USO-PESSOAL*.json
+matriz-*.json

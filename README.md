@@ -37,11 +37,30 @@ A engrenagem na partida abre a mesma configuração do passo 5; as mudanças val
 Insígnias (V3): 🏅 Medalhinha (cada 1º lugar), 🔥5 (5 certas com certeza seguidas), 🔥10 (10 certas seguidas), 💯 Clube dos 100k, e as temporárias (só um estudante por vez, com brilho) 🎯 Melhor Precisão Coletiva e ⭐ Estrela Ascendente. As novas aparecem no Resultado; todas aparecem no placar e no pódio.
 No fim, o ranking final mostra o pódio; baixe o relatório em PDF (com os dados anexados dentro) e a planilha CSV. O nome do arquivo é `relatorio-de-fim-de-partida_<banco>_<turma>_<data>_<hora>`.
 
+## Gerador de bancos (`gerador/`)
+
+Página do mesmo site: https://gibiteca-anexa.github.io/quiz-saep/gerador/ . Transforma o PDF de uma avaliação do SISBIA no arquivo `.json` do banco. O PDF é lido só no navegador (pdf.js); nada vai para servidor, e o site não traz nenhuma questão.
+
+1. **PDF**: no SISBIA, gere o PDF da avaliação **marcando a opção de gabarito** e abra aqui. Sem gabarito, o gerador avisa e não monta o banco.
+2. **Matriz do curso** (só na primeira vez de cada curso): arquivo `.json` com as capacidades, os conhecimentos e as palavras-chave do curso. Fica no repositório **privado** (a matriz do SAEP é "não publicar"); o navegador guarda para as próximas vezes.
+3. **Resumo**: questões lidas, quantas entram, quais ficaram de fora (só código e motivo; o gerador não mostra o texto das perguntas) e as correções automáticas. Botão **Baixar banco (.json)**. O arquivo sai com o selo "uso pessoal" e vai para o repositório privado.
+
+Regras (decididas 17–18/12): questão com imagem, gabarito não encontrado, alternativas faltando ou capacidade incerta é **omitida** (o banco guarda só `omitidas: [{ id, motivo }]`, e o relatório de fim de partida lista). Fórmula em LaTeX também fica de fora. Repetida fica uma. Questão com 5 alternativas perde uma errada por sorteio **repetível** (semente = código da questão), para as letras baterem com o histórico da V3. O código do SISBIA (`SAEP_12345`) fica intacto. O curso usa o mesmo nome da lista de cursos (`config/escolas.json`). Um PDF = um banco.
+
+Formato da matriz (`quiz-saep-matriz`):
+```json
+{ "formato": "quiz-saep-matriz", "versao_formato": 1, "curso": "Técnico em ...",
+  "regra": { "minimo": 2, "vantagem": 1.3 },
+  "capacidades": { "C1": { "texto": "...", "conhecimentos": [1, 2], "palavras": ["documentacao"] } },
+  "conhecimentos": { "1": { "texto": "...", "palavras": ["planilha*|3", "editor de texto*|4"] } } }
+```
+Palavra-chave casa a palavra inteira; `*` no fim casa o começo da palavra; `|2` dá peso 2; acento e maiúscula não importam. A capacidade é a de maior pontuação (conhecimentos somados); fica **incerta** se fizer menos que `minimo` ou não passar a segunda colocada em `vantagem` vezes.
+
 ## Onde mudar cada coisa (sem mexer no código)
 
 | O quê | Arquivo |
 |---|---|
-| **Todos os textos da interface e do relatório** | `textos/pt-BR.json` |
+| **Todos os textos da interface e do relatório** (e do gerador, seção `gerador`) | `textos/pt-BR.json` |
 | Cores, fontes, molduras, durações das animações | `tema/tema.css` (tema Padrão) e `tema/tema-escolar.css` (#Escolar, provisório até a V4) |
 | Colégios, cursos e séries | `config/escolas.json` |
 | Sons de cada momento (hoje só marcadores provisórios) | `config/sons.json`: ponha o caminho do arquivo em `arquivo` |
@@ -64,13 +83,14 @@ No fim, o ranking final mostra o pódio; baixe o relatório em PDF (com os dados
 - `js/conexao.js`: PC ↔ celular por WebRTC (Trystero, sinalização por relays Nostr públicos). Leva o estado para o celular, as leituras e os comandos dos botões sincronizados para o PC. `?local=1` testa em duas abas sem rede.
 - `js/leitor-core.js`: núcleo do leitor aprovado (OpenCV.js, DICT_4X4_100, ID+50 = dúvida, troca B↔D).
 - `js/app-pc.js`, `js/app-celular.js`: telas.
-- `vendor/`: bibliotecas copiadas para funcionar sem CDN: trystero 0.27.0 (MIT), pdf-lib 1.17.1 (MIT), qrcode-generator 2.0.4 (MIT), @techstark/opencv-js 4.12.0-release.1 (Apache-2.0).
+- `js/gerador/`: gerador de bancos. `extrair.js` (linhas e imagens do PDF com o pdf.js), `sisbia.js` (layout do SISBIA: questões, gabarito, dados da avaliação), `capacidade.js` (matriz e palavras-chave), `montar.js` (regras do banco), `app-gerador.js` (tela).
+- `vendor/`: bibliotecas copiadas para funcionar sem CDN: trystero 0.27.0 (MIT), pdf-lib 1.17.1 (MIT), qrcode-generator 2.0.4 (MIT), @techstark/opencv-js 4.12.0-release.1 (Apache-2.0), pdfjs-dist 6.5.438 legacy (Apache-2.0, em `vendor/pdfjs/`).
 - `sw.js`: guarda o app no aparelho para abrir sem internet depois da primeira visita.
 
 ## Testar
 
 ```
-npm test                      # lógica, relatórios e PDF (Node 22+)
+npm test                      # lógica, relatórios, PDF e gerador (PDF fictício no layout do SISBIA) (Node 22+)
 python3 -m http.server 8080   # depois abra http://localhost:8080/?local=1&teste=1
 ```
 Com `?teste=1` aparece o botão "Leitura simulada" e o link "começar sem celular". Com `?local=1`, o link "Abrir o leitor nesta máquina" abre o celular numa aba do mesmo navegador.
@@ -79,4 +99,4 @@ A câmera ao vivo só funciona em HTTPS (GitHub Pages) ou em `localhost`.
 
 ## Nunca publicar
 
-Bancos de questões do SISBIA/SAEP, PDFs de relatórios (têm nomes) e listas de estudantes. O `.gitignore` já bloqueia `*.pdf`, `*.csv` e pastas `banco*/`.
+Bancos de questões do SISBIA/SAEP, PDFs do SISBIA, matrizes do curso (`quiz-saep-matriz`), PDFs de relatórios (têm nomes) e listas de estudantes. O `.gitignore` já bloqueia `*.pdf`, `*.csv` e pastas `banco*/`.

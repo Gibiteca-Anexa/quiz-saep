@@ -27,7 +27,7 @@ export class Partida {
     this.id = novoId();
     this.inicio = new Date().toISOString();
     this.fimEm = null;
-    this.banco = { titulo: banco.titulo, curso: banco.curso, matriz: banco.matriz, versao: banco.versao };
+    this.banco = { titulo: banco.titulo, curso: banco.curso, matriz: banco.matriz, versao: banco.versao, omitidas: banco.omitidas || [] };
     this.capacidades = banco.capacidades || {};
     this.placas = [...new Set(placas)].sort((a, b) => a - b);
     this.totais = new Map(this.placas.map(p => [p, 0]));

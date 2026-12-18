@@ -22,7 +22,8 @@ function novoId() {
 export class Partida {
   // banco: retorno de lerBanco; questoes: lista (já na ordem do jogo);
   // placas: números de placa que participam; historico: Map idQuestao -> {respostas, acertos}
-  constructor({ banco, questoes, placas, historico = new Map(), rnd = Math.random, embaralharAlt = true }) {
+  // dobroOuNada: índices (0, 1, ...) das questões que são a rodada dinâmica "O dobro ou nada" (V3).
+  constructor({ banco, questoes, placas, historico = new Map(), rnd = Math.random, embaralharAlt = true, dobroOuNada = [] }) {
     this.id = novoId();
     this.inicio = new Date().toISOString();
     this.fimEm = null;
@@ -30,11 +31,11 @@ export class Partida {
     this.capacidades = banco.capacidades || {};
     this.placas = [...new Set(placas)].sort((a, b) => a - b);
     this.totais = new Map(this.placas.map(p => [p, 0]));
-    this.rodadas = questoes.map(q => {
+    this.rodadas = questoes.map((q, i) => {
       const emb = embaralharAlt ? embaralharAlternativas(q, rnd) : { ordem: Object.keys(q.alternativas), gabarito: q.gabarito };
       const pq = pontosDaQuestao(historico.get(q.id), banco.pontos_por_nivel);
       return { q, ordem: emb.ordem, gabarito: emb.gabarito, P: pq.P, nivel: pq.nivel, respostasAntes: pq.respostas,
-        leituras: new Map(), resultado: null, totaisAntes: null };
+        leituras: new Map(), resultado: null, totaisAntes: null, dobro: dobroOuNada.includes(i), inicioEm: null, fimEm: null };
     });
     this.indice = -1;
     this.fase = null;
@@ -49,7 +50,7 @@ export class Partida {
     return r.ordem.map((orig, i) => ({ letra: LETRAS[i], texto: r.q.alternativas[orig], original: orig }));
   }
 
-  iniciar() { this.indice = 0; this.fase = 'apresentacao'; return this.fase; }
+  iniciar() { this.indice = 0; this.fase = 'apresentacao'; this.rodada.inicioEm = Date.now(); return this.fase; }
 
   // Vai para uma fase da questão atual (só para a frente).
   irPara(fase) {
@@ -74,7 +75,7 @@ export class Partida {
 
   proxima() {
     if (this.ultima) return this.encerrarPartida();
-    this.indice++; this.fase = 'apresentacao'; return this.fase;
+    this.indice++; this.fase = 'apresentacao'; this.rodada.inicioEm = Date.now(); return this.fase;
   }
 
   encerrarPartida() {
@@ -102,15 +103,19 @@ export class Partida {
     let respostas = 0, acertos = 0, pontosTurma = 0;
     for (const placa of this.placas) {
       const resp = r.leituras.get(placa) || null;
-      const { delta, correta } = pontosDaResposta(r.P, resp, r.gabarito);
+      let { delta, correta } = pontosDaResposta(r.P, resp, r.gabarito);
       const antes = this.totais.get(placa);
-      const { total, piscar } = aplicarAoTotal(antes, delta);
+      let { total, piscar } = aplicarAoTotal(antes, delta);
+      // "O dobro ou nada" (decidido 18/12): acertou dobra os pontos acumulados na partida; errou zera o total.
+      // Escolha provisória: vale com certeza e com dúvida; quem não respondeu fica como está.
+      if (r.dobro && resp) { total = correta ? total * 2 : 0; delta = total - antes; piscar = false; }
       this.totais.set(placa, total);
       if (resp) { respostas++; porLetra[resp.letra][resp.duvida ? 'duvida' : 'certeza']++; if (correta) acertos++; }
       pontosTurma += total - antes;
       linhas.push({ placa, letra: resp ? resp.letra : null, duvida: resp ? resp.duvida : null, correta, delta, antes, depois: total, piscar });
     }
     r.resultado = { linhas, respostas, acertos, taxa: respostas ? acertos / respostas : null, porLetra, pontosTurma };
+    r.fimEm = Date.now();
     this.fase = 'resultado';
     return r.resultado;
   }
@@ -137,16 +142,24 @@ export class Partida {
   // ("C" certa com certeza, "c" certa com dúvida, "E" errada com certeza, "e" errada com dúvida, "-" sem resposta)
   // e o total final. Com isso o resumo da turma calcula ranking geral, sequências e medalhas.
   // Continua sem nomes: só números de placa.
-  resumoParaHistorico(turma = '') {
+  // V3: também guarda colégio, curso e série da turma (P6), a duração da partida e de cada questão,
+  // e quantos escolheram cada alternativa pela letra ORIGINAL do banco (P4: histórico por alternativa).
+  resumoParaHistorico(turma = '', info = {}) {
     const questoes = {}, respostasPorPlaca = {}, totais = {};
     for (const placa of this.placas) { respostasPorPlaca[placa] = ''; totais[placa] = this.totais.get(placa); }
     for (const r of this.rodadas) {
       if (!r.resultado) continue;
-      questoes[r.q.id] = { respostas: r.resultado.respostas, acertos: r.resultado.acertos, capacidade: r.q.capacidade || null };
+      const alternativas = {};
+      r.ordem.forEach((orig, i) => { const c = r.resultado.porLetra[LETRAS[i]]; alternativas[orig] = c.certeza + c.duvida; });
+      questoes[r.q.id] = { respostas: r.resultado.respostas, acertos: r.resultado.acertos, capacidade: r.q.capacidade || null,
+        alternativas, duracao_s: r.inicioEm && r.fimEm ? Math.round((r.fimEm - r.inicioEm) / 1000) : null };
       for (const l of r.resultado.linhas) {
         respostasPorPlaca[l.placa] += l.letra == null ? '-' : l.correta ? (l.duvida ? 'c' : 'C') : (l.duvida ? 'e' : 'E');
       }
     }
-    return { id: this.id, data: this.inicio, banco: this.banco.titulo, turma: turma || null, questoes, placas: respostasPorPlaca, totais };
+    const fim = this.fimEm || new Date().toISOString();
+    return { id: this.id, data: this.inicio, fim, duracao_s: Math.round((Date.parse(fim) - Date.parse(this.inicio)) / 1000),
+      banco: this.banco.titulo, turma: turma || null, colegio: info.colegio || null, curso: info.curso || null, serie: info.serie || null,
+      questoes, placas: respostasPorPlaca, totais };
   }
 }

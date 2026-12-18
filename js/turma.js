@@ -3,12 +3,19 @@
 
 const CHAVE = 'quizSaep.turmas.v1';
 
-// Transforma o texto colado (um nome por linha) em lista em ordem alfabética.
+// P2 (decidido 18/12): o app corta o nome sozinho. Com mais de duas palavras, fica a primeira e a última
+// ("Mateus de Araújo Silva" -> "Mateus Silva").
+export function nomeCurto(nome) {
+  const p = String(nome || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  return p.length > 2 ? p[0] + ' ' + p[p.length - 1] : p.join(' ');
+}
+
+// Transforma o texto colado (um nome por linha) em lista em ordem alfabética, já com o nome cortado.
 export function prepararNomes(texto) {
   const vistos = new Set();
   const nomes = [];
   for (const linha of String(texto || '').split(/\r?\n/)) {
-    const n = linha.replace(/^\s*\d+\s*[-.)–]?\s+/, '').replace(/\s+/g, ' ').trim();
+    const n = nomeCurto(linha.replace(/^\s*\d+\s*[-.)–]?\s+/, ''));
     if (!n) continue;
     const k = n.toLocaleLowerCase('pt-BR');
     if (vistos.has(k)) continue;

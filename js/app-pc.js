@@ -1089,15 +1089,31 @@ function ligar() {
 
   // Página inicial: "Importar do SISBIA" abre a preparação; "Criar perguntas" abre o editor de perguntas próprias.
   $('p-sisbia').addEventListener('click', () => { mostrarTela('preparar'); irPasso(S.banco ? S.passo : 1); });
-  $('p-criar').addEventListener('click', () => {
+  const abrirMinhasPerguntas = arquivo => {
     mostrarTela('criar');
-    abrirCriar({
+    return abrirCriar({
       cursos: [...new Set([...(S.cursosTodos || []), ...S.escolas.colegios.flatMap(c => c.cursos)])].sort((a, b) => a.localeCompare(b, 'pt-BR')),
       rioVerde: [...new Set(S.escolas.colegios.flatMap(c => c.cursos))].sort((a, b) => a.localeCompare(b, 'pt-BR')),
       toast,
       // "Jogar com estas perguntas": abre o banco no quiz e segue para a Turma (passo 2).
       aoJogar: json => { S.bancoSemPalavras = false; mostrarTela('preparar'); abrirBancoDeTexto(json); },
-    });
+    }, arquivo);
+  };
+  $('p-criar').addEventListener('click', () => abrirMinhasPerguntas());
+  // Arrastar um arquivo na página inicial (pedido 18/12): o PDF do banco abre nas perguntas dele.
+  // Escolha de Claude: um PDF sem banco nem relatório dentro é tratado como avaliação do SISBIA (vai para o passo 1).
+  const inicio = $('tela-inicio');
+  inicio.addEventListener('dragover', e => { e.preventDefault(); $('p-criar').classList.add('sobre'); });
+  inicio.addEventListener('dragleave', e => { if (!inicio.contains(e.relatedTarget)) $('p-criar').classList.remove('sobre'); });
+  inicio.addEventListener('drop', async e => {
+    e.preventDefault(); $('p-criar').classList.remove('sobre');
+    const f = e.dataTransfer.files[0]; if (!f) return;
+    if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
+      const [{ lerAnexos, NOME_ANEXO }, { NOME_ANEXO_BANCO }] = await Promise.all([import('./pdf.js'), import('./pdf-banco.js')]);
+      let nomes = []; try { nomes = (await lerAnexos(new Uint8Array(await f.arrayBuffer()))).map(a => a.nome); } catch (err) { /* PDF sem anexos */ }
+      if (!nomes.includes(NOME_ANEXO_BANCO) && !nomes.includes(NOME_ANEXO)) { mostrarTela('preparar'); irPasso(1); abrirPdfDoSisbia(f); return; }
+    }
+    abrirMinhasPerguntas(f);
   });
   ligarCriar();
   for (const b of document.querySelectorAll('.b-inicio')) b.addEventListener('click', () => mostrarTela('inicio'));

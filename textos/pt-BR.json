@@ -564,7 +564,8 @@
   "inicio": {
     "sisbia": "Utilize as perguntas de uma avaliação do Sisbia",
     "sisbiaNome": "Importar do SISBIA",
-    "criar": "Crie as suas próprias perguntas",
+    "criar": "Utilize as suas próprias perguntas",
+    "criarArrastar": "ou arraste aqui o PDF do seu banco",
     "criarNome": "Criar perguntas",
     "voltar": "Início"
   },
@@ -585,7 +586,8 @@
       "ajuda": "Um banco é um arquivo com as suas perguntas. Comece um novo ou continue um que você já salvou.",
       "continuarRascunho": "Continuar o rascunho deste navegador: \"{titulo}\" ({n} perguntas)",
       "novo": "Começar um banco novo",
-      "abrirJson": "Continuar um banco salvo (abrir o arquivo .json)",
+      "abrirPdf": "Continuar um banco salvo (abrir o PDF do banco)",
+      "aberto": "Banco aberto: {titulo}.",
       "info": "{curso} · {n} perguntas",
       "marcaFixa": "Marca do banco: {marca}. Ela não muda mais, porque o banco já foi jogado.",
       "marcaTrocar": "Você pode trocar a marca até jogar o banco pela primeira vez. Os códigos das perguntas mudam junto.",
@@ -667,8 +669,8 @@
       "completas": "perguntas completas",
       "rascunhos": "rascunhos (não entram no quiz)",
       "jogar": "Jogar com estas perguntas",
-      "baixar": "Baixar o banco (.json)",
-      "ajuda": "Baixe para guardar no repositório privado ou compartilhar com colegas. Este banco é de autoria própria, então pode ser compartilhado.",
+      "baixar": "Baixar o PDF do banco",
+      "ajuda": "O PDF mostra as suas perguntas para ler ou imprimir, separando as completas das que faltam. O banco fica guardado dentro dele: para continuar depois ou jogar, abra este mesmo PDF no app. Este banco é de autoria própria, então pode ser compartilhado.",
       "baixado": "Arquivo baixado: {arquivo}",
       "voltar": "Voltar às perguntas"
     },
@@ -682,7 +684,31 @@
       "marcaCurta": "A marca precisa de 2 a 4 letras ou números.",
       "jsonInvalido": "Não consegui ler esse arquivo como banco do Quiz SAEP.",
       "jsonSisbia": "Este banco veio do SISBIA. Aqui só se abrem bancos de perguntas próprias.",
+      "pdfSemBanco": "Esse PDF não tem um banco do Quiz SAEP guardado dentro. Abra o PDF baixado no passo Salvar e jogar.",
+      "pdfRelatorio": "Esse PDF é um relatório de fim de partida, não um banco. Ele é aberto no passo \"Já jogou?\" do quiz.",
+      "pdfGerar": "Não consegui gerar o PDF. Tente de novo.",
       "imagem": "Não consegui abrir essa imagem."
+    },
+    "pdf": {
+      "tituloArquivo": "Banco de perguntas: {titulo}",
+      "info": "{curso} · códigos {codigo}-0001…",
+      "salvoEm": "Salvo em {data}, às {hora}",
+      "resumo": "Completas: {completas} · Faltam completar: {faltam}",
+      "aviso": "Este PDF guarda o banco dentro dele. Para continuar ou jogar, abra este mesmo arquivo no Quiz SAEP, na porta \"Utilize as suas próprias perguntas\". Perguntas incompletas não entram no quiz.",
+      "visaoGeral": "Visão geral",
+      "nenhuma": "Ainda não há perguntas neste banco.",
+      "colCodigo": "Código",
+      "colPergunta": "Pergunta",
+      "colSituacao": "Situação",
+      "completa": "completa",
+      "faltaCurto": "falta completar ({n})",
+      "perguntas": "Perguntas",
+      "capacidade": " · capacidade {cap}",
+      "semCapacidade": " · sem capacidade",
+      "imagemNaoCabe": "(imagem não pôde ser mostrada no PDF)",
+      "falta": "• {item}",
+      "obs": "Observação: {obs}",
+      "descricaoAnexo": "Banco de perguntas do Quiz SAEP (o app lê este arquivo)"
     }
   },
   "sisbia": {

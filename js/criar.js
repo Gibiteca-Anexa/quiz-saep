@@ -59,8 +59,10 @@ function problemas(q) {
 const novaQ = b => ({ id: codigo(b, b.proximo++), contexto: '', comando: '', alternativas: { A: '', B: '', C: '', D: '' }, gabarito: '', imagem: '', fonte: t('criar.autoriaPropria'), obs: '', capacidade_manual: '' });
 
 // ---- Abrir a tela ----
-export function abrirCriar(opcoes) {
+// arquivo (opcional): PDF do banco arrastado na página inicial; abre direto nas perguntas dele.
+export async function abrirCriar(opcoes, arquivo) {
   C = opcoes;
+  if (arquivo) { S.banco = null; S.editando = null; S.passo = 1; S.modo = ''; desenhar(); await abrirArquivo(arquivo); return; }
   if (!S.banco) { S.passo = 1; S.modo = ''; }
   desenhar();
 }
@@ -123,16 +125,30 @@ function desenharBanco(j) {
     <div class="escolha">
       ${r ? `<button class="btn pri" id="cb-rasc">${esc(t('criar.banco.continuarRascunho', { titulo: r.titulo || t('criar.semTitulo'), n: (r.questoes || []).length }))}</button>` : ''}
       <button class="btn ${r ? '' : 'pri'}" id="cb-novo">${esc(t('criar.banco.novo'))}</button>
-      <label class="btn">${esc(t('criar.banco.abrirJson'))}<input type="file" id="cb-json" accept=".json,application/json" hidden></label>
+      <label class="btn">${esc(t('criar.banco.abrirPdf'))}<input type="file" id="cb-json" accept=".pdf,application/pdf,.json,application/json" hidden></label>
     </div>
     <p class="aviso" id="cb-erro"></p></div>`;
   if (r) $('cb-rasc').onclick = () => { S.banco = r; S.modo = ''; S.passo = 2; desenhar(); };
   $('cb-novo').onclick = () => { S.modo = 'novo'; S.novo = { titulo: '', curso: C.rioVerde[0] || C.cursos[0] || '', marca: sortearMarca() }; desenhar(); };
   $('cb-json').onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    try { abrirJson(JSON.parse(await f.text())); }
-    catch (err) { $('cb-erro').textContent = t(err.chave || 'criar.erros.jsonInvalido'); }
+    await abrirArquivo(f);
   };
+}
+// Abre um banco salvo: o PDF do banco (com o .json guardado dentro) ou, por compatibilidade, o próprio .json.
+async function abrirArquivo(f) {
+  try {
+    let d;
+    if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
+      const { lerPdfBanco } = await import('./pdf-banco.js');
+      d = await lerPdfBanco(new Uint8Array(await f.arrayBuffer()));
+    } else d = JSON.parse(await f.text());
+    abrirJson(d);
+    C.toast(t('criar.banco.aberto', { titulo: S.banco.titulo || t('criar.semTitulo') }));
+  } catch (err) {
+    if ($('cb-erro')) $('cb-erro').textContent = t(err.chave || 'criar.erros.jsonInvalido');
+    else C.toast(t(err.chave || 'criar.erros.jsonInvalido'), 6000);
+  }
 }
 function abrirJson(d) {
   if (!d || d.formato !== 'quiz-saep-banco' || !Array.isArray(d.questoes)) throw Object.assign(new Error('json'), { chave: 'criar.erros.jsonInvalido' });
@@ -323,7 +339,23 @@ export function montarJson(b = S.banco) {
 }
 function nomeArquivo(b) {
   const s = String(b.titulo || 'banco').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'banco';
-  return `${s}.json`;
+  return `${s}.pdf`;
+}
+// Cores do PDF tiradas do tema (como no relatório).
+function coresPdf() {
+  const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+  const hex = x => /^#[0-9a-f]{6}$/i.test(x) ? x : undefined;
+  return { texto: hex(v('--pdf-texto')), titulo: hex(v('--pdf-titulo')), linha: hex(v('--pdf-linha')), fundoCab: hex(v('--pdf-fundo-cabecalho')) };
+}
+async function baixarPdf(b) {
+  const { gerarPdfBanco } = await import('./pdf-banco.js');
+  const json = montarJson(b);
+  const porId = new Map(b.questoes.map(q => [q.id, q]));
+  const bytes = await gerarPdfBanco(json, { t, faltas: q => problemas(porId.get(q.id)), cores: coresPdf() });
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  const a = document.createElement('a'); a.href = url; a.download = nomeArquivo(b); document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  C.toast(t('criar.salvar.baixado', { arquivo: nomeArquivo(b) }), 6000);
 }
 function desenharSalvar(j) {
   const b = S.banco, ok = b.questoes.filter(q => !problemas(q).length).length, rasc = b.questoes.length - ok;
@@ -334,11 +366,9 @@ function desenharSalvar(j) {
     <button class="btn" id="cs-baixar">${esc(t('criar.salvar.baixar'))}</button>
     <p class="explica">${esc(t('criar.salvar.ajuda'))}</p>
     <button class="link" id="cs-voltar">${esc(t('criar.salvar.voltar'))}</button></div>`;
-  $('cs-baixar').onclick = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(montarJson(), null, 1)], { type: 'application/json' }));
-    const a = document.createElement('a'); a.href = url; a.download = nomeArquivo(b); document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-    C.toast(t('criar.salvar.baixado', { arquivo: nomeArquivo(b) }), 6000);
+  $('cs-baixar').onclick = async () => {
+    const bt = $('cs-baixar'); bt.disabled = true;
+    try { await baixarPdf(b); } catch (e) { console.error(e); C.toast(t('criar.erros.pdfGerar'), 6000); } finally { bt.disabled = false; }
   };
   // Jogar fixa a marca do banco (decidido 18/12: trocável só até o banco ser jogado).
   $('cs-jogar').onclick = () => { b.jogado = true; salvar(); C.aoJogar(JSON.stringify(montarJson())); };

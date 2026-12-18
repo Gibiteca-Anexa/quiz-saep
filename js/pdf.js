@@ -7,12 +7,12 @@ import { PDFDocument, StandardFonts, rgb, PDFName, PDFDict, PDFArray, PDFRawStre
 export const NOME_ANEXO = 'quiz-saep-dados.json';
 export const FORMATO_ANEXO = 'quiz-saep-partidas';
 
-const A4 = [595.28, 841.89];
-const M = 40;
+export const A4 = [595.28, 841.89];
+export const M = 40;
 
-function cor(hex) { const n = parseInt(hex.replace('#', ''), 16); return rgb((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); }
+export function cor(hex) { const n = parseInt(hex.replace('#', ''), 16); return rgb((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); }
 
-class Escritor {
+export class Escritor {
   constructor(doc, fonte, negrito, cores) {
     Object.assign(this, { doc, fonte, negrito, cores });
     this.cacheOk = new Map();
@@ -241,12 +241,12 @@ export async function gerarPDF({ partida, rel, historico, t, turmaNome, escola =
   return await doc.save();
 }
 
-// Lê o anexo de dados de um relatório em PDF. Retorna a lista de partidas ou lança erro.
-export async function lerAnexo(bytes) {
+// Lista os arquivos anexados num PDF: [{ nome, dados (Uint8Array) }]. Usado pelo relatório e pelo banco salvo em PDF.
+export async function lerAnexos(bytes) {
   const doc = await PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true });
   const nomes = doc.catalog.lookupMaybe(PDFName.of('Names'), PDFDict);
   const ef = nomes && nomes.lookupMaybe(PDFName.of('EmbeddedFiles'), PDFDict);
-  if (!ef) throw new Error('sem-anexo');
+  if (!ef) return [];
   const achados = [];
   const visitar = no => {
     const arr = no.lookupMaybe(PDFName.of('Names'), PDFArray);
@@ -261,7 +261,12 @@ export async function lerAnexo(bytes) {
     if (kids) for (let i = 0; i < kids.size(); i++) visitar(kids.lookup(i, PDFDict));
   };
   visitar(ef);
-  const alvo = achados.find(a => a.nome === NOME_ANEXO);
+  return achados;
+}
+
+// Lê o anexo de dados de um relatório em PDF. Retorna a lista de partidas ou lança erro.
+export async function lerAnexo(bytes) {
+  const alvo = (await lerAnexos(bytes)).find(a => a.nome === NOME_ANEXO);
   if (!alvo) throw new Error('sem-anexo');
   const d = JSON.parse(new TextDecoder().decode(alvo.dados));
   if (d.formato !== FORMATO_ANEXO || !Array.isArray(d.partidas)) throw new Error('anexo-invalido');

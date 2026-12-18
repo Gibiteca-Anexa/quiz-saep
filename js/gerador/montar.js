@@ -41,7 +41,7 @@ export function montarBanco(leitura, matriz, opcoes = {}) {
   const arquivo = opcoes.arquivo || 'avaliacao.pdf';
   const cursosConhecidos = opcoes.cursosConhecidos || [];
   const resumo = {
-    lidas: leitura.questoes.length, entram: 0, omitidas: [], repetidas: 0, sorteadas: 0,
+    lidas: leitura.questoes.length, entram: 0, omitidas: [], repetidas: 0, sorteadas: 0, comImagem: 0,
     correcoes: { ...leitura.correcoes }, quantidadeEsperada: (leitura.dados && leitura.dados.quantidade) || null,
     curso: nomeDoCurso(leitura.dados && leitura.dados.curso, cursosConhecidos), porCapacidade: {},
   };
@@ -60,10 +60,14 @@ export function montarBanco(leitura, matriz, opcoes = {}) {
     if (vistos.has(q.codigo)) { resumo.repetidas++; continue; }
     vistos.add(q.codigo);
     const letras = q.letras || Object.keys(q.alternativas);
-    const textos = [q.contexto, q.comando, ...Object.values(q.alternativas)];
+    const textos = [q.contexto, q.aposImagem || '', q.comando, ...Object.values(q.alternativas)];
     const gab = leitura.gabarito.get(q.codigo);
     // A ordem das verificações define o motivo mostrado quando há mais de um.
-    if (q.imagem) { omitir(q.codigo, 'imagem'); continue; }
+    // V2: imagem do enunciado entra (recortada do PDF). Fica de fora só a alternativa em imagem (o quiz mostra
+    // alternativas em texto) e a imagem que não deu para recortar.
+    if (q.imagemNasAlternativas) { omitir(q.codigo, 'imagemAlternativas'); continue; }
+    const imagens = q.imagens || [];
+    if (q.imagem && (!imagens.length || imagens.some(i => !i.dados))) { omitir(q.codigo, 'imagem'); continue; }
     const seguidas = letras.every((L, i) => L === LETRAS[i]);
     if (!q.temAlternativas || letras.length < 4 || !seguidas || letras.some(L => !q.alternativas[L]) || !q.comando) { omitir(q.codigo, 'alternativas'); continue; }
     if (!gab || !q.alternativas[gab]) { omitir(q.codigo, 'gabarito'); continue; }
@@ -82,11 +86,18 @@ export function montarBanco(leitura, matriz, opcoes = {}) {
       resumo.sorteadas++;
     }
     const nova = { id: q.codigo, capacidade: null, conhecimentos: [], contexto: q.contexto, comando: q.comando, alternativas, gabarito, fonte: 'SISBIA' };
+    if (imagens.length) {
+      // O banco tem uma imagem por questão: duas ou mais são juntadas antes (gerar.js, juntarImagens).
+      if (imagens.length > 1) { omitir(q.codigo, 'imagem'); continue; }
+      nova.imagem = imagens[0].dados;
+      if (q.aposImagem) nova.apos_imagem = q.aposImagem;
+    }
     const cls = matriz ? classificar({ ...nova }, matriz) : { certa: false };
     if (!cls.certa) { omitir(q.codigo, 'capacidade'); continue; }
     nova.capacidade = cls.capacidade; nova.conhecimentos = cls.conhecimentos;
     if (obs) nova.obs = obs;
     questoes.push(nova);
+    if (nova.imagem) resumo.comImagem++;
     resumo.porCapacidade[cls.capacidade] = (resumo.porCapacidade[cls.capacidade] || 0) + 1;
   }
   resumo.entram = questoes.length;

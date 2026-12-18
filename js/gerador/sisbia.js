@@ -13,6 +13,8 @@
 // Também trata: logos repetidos em toda página, rodapé "Pagina 1 de 1", quebra de página no meio da questão,
 // alternativas com várias linhas (trechos de código), palavras grudadas e questão repetida.
 
+import { marcarLogos } from './extrair.js';
+
 const RE_INICIO = /^SAEP_(\d+)\s*\.$/;
 const RE_LETRA = /^([A-E])\s*\.\s*\(\s*\)?$/;
 const RE_RODAPE = /^P[aá]gina\s+\d+\s+de\s+\d+$/i;
@@ -22,15 +24,14 @@ const sem = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(
 
 // Monta a sequência de elementos (linhas e imagens) na ordem de leitura, sem logos e sem rodapé.
 export function montarSequencia(paginas) {
-  const assinaturas = new Map();
-  for (const p of paginas) for (const k of new Set(p.imagens.map(i => `${i.w}x${i.h}`))) assinaturas.set(k, (assinaturas.get(k) || 0) + 1);
-  const ehLogo = i => paginas.length > 1 && assinaturas.get(`${i.w}x${i.h}`) >= Math.max(2, paginas.length / 2);
+  if (paginas.some(p => p.imagens.some(i => i.logo == null))) marcarLogos(paginas);
+  const ehLogo = i => i.logo;
   const seq = [];
   let logos = 0, rodapes = 0;
   for (const p of paginas) {
     const els = [];
     for (const l of p.linhas) { if (RE_RODAPE.test(l.texto)) { rodapes++; continue; } els.push({ ...l, pagina: p.num }); }
-    for (const i of p.imagens) { if (ehLogo(i)) { logos++; continue; } els.push({ imagem: true, y: i.topo, w: i.w, h: i.h, pagina: p.num }); }
+    for (const i of p.imagens) { if (ehLogo(i)) { logos++; continue; } els.push({ imagem: true, y: i.topo, w: i.w, h: i.h, dados: i.dados || null, pagina: p.num }); }
     els.sort((a, b) => b.y - a.y);
     els.forEach((e, k) => { e.inicioPagina = k === 0; e.gap = k === 0 ? null : els[k - 1].y - e.y; });
     seq.push(...els);
@@ -103,12 +104,19 @@ export function lerSisbia(paginas) {
     else if (blocos.length) blocos[blocos.length - 1].els.push(e);
   }
   const questoes = blocos.map(b => {
-    const imagem = b.els.some(e => e.imagem);
     const linhas = b.els.filter(e => !e.imagem);
     let iAlt = linhas.findIndex(l => RE_ALTERNATIVAS.test(l.texto));
     const iLetra = linhas.findIndex(l => RE_LETRA.test(l.texto));
     if (iAlt < 0 || (iLetra >= 0 && iLetra < iAlt)) iAlt = iLetra >= 0 ? iLetra - 1 : linhas.length;
     const enunciado = linhas.slice(0, Math.max(0, iAlt));
+    // Imagens (V2): as que vêm antes de "Alternativas" são do enunciado; as de depois são alternativas em imagem.
+    const fimEnunciado = iAlt < linhas.length ? b.els.indexOf(linhas[iAlt]) : b.els.length;
+    const imgsEnunciado = b.els.filter((e, k) => e.imagem && k < fimEnunciado);
+    const imgsAlternativas = b.els.filter((e, k) => e.imagem && k >= fimEnunciado);
+    const imagem = imgsEnunciado.length > 0 || imgsAlternativas.length > 0;
+    // Texto que vem depois da primeira imagem fica depois dela no quiz.
+    const kImg = imgsEnunciado.length ? b.els.indexOf(imgsEnunciado[0]) : -1;
+    const depoisDaImagem = new Set(kImg < 0 ? [] : enunciado.filter(l => b.els.indexOf(l) > kImg));
     const resto = linhas.slice(iAlt + 1);
     // alternativas
     const alternativas = {}; const ordem = [];
@@ -125,16 +133,29 @@ export function lerSisbia(paginas) {
       alts[L] = corrigirGrudadas(juntarLinhas(lin, margemDireita), grudadas).trim();
     }
     // enunciado: último parágrafo = comando; o resto = contexto
-    const pars = paragrafos(enunciado).map(p => corrigirGrudadas(juntarLinhas(p, margemDireita), grudadas).trim()).filter(Boolean);
-    let comando = pars.length ? pars[pars.length - 1] : '';
-    let contexto = pars.slice(0, -1).join('\n');
-    if (!contexto && comando) {
+    const brutos = paragrafos(enunciado);
+    const pars = brutos.map(p => corrigirGrudadas(juntarLinhas(p, margemDireita), grudadas).trim());
+    const depois = brutos.map(p => depoisDaImagem.has(p[0]));
+    // Comando = último parágrafo que não é legenda de imagem ("(O autor)", "Fonte: ...").
+    const legenda = t => /^\([^()]*(\([^()]*\)[^()]*)*\)\.?$/.test(t) && t.length < 250 || /^(Fonte|Figura|Imagem|Dispon[ií]vel em)\b/i.test(t);
+    let ultimo = pars.map(t => !!t && !(kImg >= 0 && legenda(t))).lastIndexOf(true);
+    if (ultimo < 0) ultimo = pars.map(Boolean).lastIndexOf(true);
+    let comando = ultimo >= 0 ? pars[ultimo] : '';
+    const antes = pars.filter((t, k) => t && k < ultimo && !depois[k]);
+    // Depois da imagem: o texto entre a imagem e o comando, e as legendas que vêm depois do comando.
+    const aposImagem = pars.filter((t, k) => t && k !== ultimo && (k > ultimo || depois[k])).join('\n');
+    let contexto = antes.join('\n');
+    if (!contexto && !aposImagem && comando) {
       // Parágrafo único: separa a última pergunta, se houver.
       const m = comando.match(/^([\s\S]*[.!:])\s+([^.!?:]*\?)$/);
       if (m && m[1].length > 20) { contexto = m[1].trim(); comando = m[2].trim(); }
     }
     contexto = contexto.replace(/^Contexto:\s*/i, '');
-    return { codigo: b.codigo, contexto, comando, alternativas: alts, letras: ordem, imagem, temAlternativas: iLetra >= 0 };
+    return {
+      codigo: b.codigo, contexto, comando, alternativas: alts, letras: ordem, imagem, temAlternativas: iLetra >= 0,
+      imagens: imgsEnunciado.map(e => ({ dados: e.dados, w: e.w, h: e.h })), imagemNasAlternativas: imgsAlternativas.length > 0,
+      aposImagem,
+    };
   });
 
   // --- gabarito ---

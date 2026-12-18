@@ -31,7 +31,7 @@ export function calcularRelatorios(partida, nomes = new Map()) {
     // I4 (18/12): texto das alternativas na ordem do jogo e quem escolheu cada uma (placa + certeza/dúvida).
     const alternativas = cont.map(c => ({ letra: c.letra, texto: r.q.alternativas[c.original] || '', certa: c.letra === r.gabarito, total: c.total,
       quem: res.linhas.filter(l => l.letra === c.letra).map(l => ({ placa: l.placa, nome: nome(l.placa), duvida: !!l.duvida })) }));
-    return { n: partida.rodadas.indexOf(r) + 1, id: r.q.id, capacidade: r.q.capacidade, contexto: r.q.contexto || '', comando: r.q.comando, alternativas,
+    return { n: partida.rodadas.indexOf(r) + 1, id: r.q.id, capacidade: r.q.capacidade, contexto: r.q.contexto || '', imagem: !!r.q.imagem, aposImagem: r.q.apos_imagem || '', comando: r.q.comando, alternativas,
       gabarito: r.gabarito, respostas: res.respostas, acertos: res.acertos, taxa: res.taxa, contagem: cont,
       erradaMaisEscolhida: erradas[0] ? erradas[0].letra : null, P: r.P, nivelUsado: r.nivel,
       nivelNestaPartida: res.respostas ? nivelPorTaxa(res.taxa) : null,

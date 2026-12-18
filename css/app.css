@@ -529,6 +529,8 @@ body.celular { min-height: 100vh; }
 .porta svg { width: clamp(150px, 22vw, 230px); height: auto; color: var(--cor-primaria); }
 .porta .rotulo { font-family: var(--fonte-titulo); font-size: clamp(22px, 2.3vw, 30px); font-weight: 700; line-height: 1.2; max-width: 16em; text-align: center; }
 .porta .nome { font-size: 15px; color: var(--cor-texto-suave); }
+.porta .dica-arrastar { font-size: 13px; color: var(--cor-texto-suave); opacity: .8; }
+.porta.sobre { border-color: var(--cor-primaria); border-style: dashed; box-shadow: 0 0 0 2px var(--cor-primaria); }
 @media (prefers-reduced-motion: reduce) { .porta { transition: none; } .porta:hover { transform: none; } }
 
 #tela-criar .lista-q { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }

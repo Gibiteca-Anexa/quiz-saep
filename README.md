@@ -37,6 +37,10 @@ A engrenagem na partida abre a mesma configuração do passo 5; as mudanças val
 Insígnias (V3): 🏅 Medalhinha (cada 1º lugar), 🔥5 (5 certas com certeza seguidas), 🔥10 (10 certas seguidas), 💯 Clube dos 100k, e as temporárias (só um estudante por vez, com brilho) 🎯 Melhor Precisão Coletiva e ⭐ Estrela Ascendente. As novas aparecem no Resultado; todas aparecem no placar e no pódio.
 No fim, o ranking final mostra o pódio; baixe o relatório em PDF (com os dados anexados dentro) e a planilha CSV. O nome do arquivo é `relatorio-de-fim-de-partida_<banco>_<turma>_<data>_<hora>`.
 
+## Utilize as suas próprias perguntas (`js/criar.js`)
+
+Na página inicial, a porta **Utilize as suas próprias perguntas** abre o editor em 3 passos: Seu banco, Suas perguntas (com a prévia do projetor) e Salvar e jogar. O rascunho fica salvo neste navegador a cada letra. **Baixar o PDF do banco** gera um PDF para ler e imprimir (visão geral com o que está completo e o que falta, depois cada pergunta por inteiro) com o banco guardado dentro (`quiz-saep-banco.json` anexado, `js/pdf-banco.js`). Para continuar ou jogar depois, abra esse mesmo PDF em "Continuar um banco salvo" ou arraste-o na página inicial. Pergunta incompleta não entra no quiz.
+
 ## Gerador de bancos (`gerador/`)
 
 Página do mesmo site: https://gibiteca-anexa.github.io/quiz-saep/gerador/ . O quiz já monta o banco sozinho no passo 1 (mesmo código, `js/gerador/gerar.js`); esta página serve só para baixar o banco em `.json` e guardar no repositório privado. O PDF é lido só no navegador (pdf.js); nada vai para servidor, e o site não traz nenhuma questão.

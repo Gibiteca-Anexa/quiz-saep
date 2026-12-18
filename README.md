@@ -42,7 +42,7 @@ No fim, o ranking final mostra o pódio; baixe o relatório em PDF (com os dados
 Página do mesmo site: https://gibiteca-anexa.github.io/quiz-saep/gerador/ . Transforma o PDF de uma avaliação do SISBIA no arquivo `.json` do banco. O PDF é lido só no navegador (pdf.js); nada vai para servidor, e o site não traz nenhuma questão.
 
 1. **PDF**: no SISBIA, gere o PDF da avaliação **marcando a opção de gabarito** e abra aqui. Sem gabarito, o gerador avisa e não monta o banco.
-2. **Matriz do curso** (só na primeira vez de cada curso): arquivo `.json` com as capacidades, os conhecimentos e as palavras-chave do curso. Fica no repositório **privado** (a matriz do SAEP é "não publicar"); o navegador guarda para as próximas vezes.
+2. **Matriz do curso** (só na primeira vez de cada curso): a **planilha da matriz SAEP** do curso, como vem do SISBIA (`.xls`; também aceita `.xlsx`, `.ods` ou a matriz em `.json`). Da planilha saem as capacidades, os conhecimentos e qual conhecimento é de qual capacidade. As palavras-chave vêm de `config/palavras-chave/<curso>.json` (escritas pelo gerador, sem texto do SENAI; hoje só Jogos). Curso sem esse arquivo: palavras tiradas dos textos da planilha, com regra mais rígida e aviso no resumo. Fica no repositório **privado** (a matriz do SAEP é "não publicar"); o navegador guarda para as próximas vezes.
 3. **Resumo**: questões lidas, quantas entram, quais ficaram de fora (só código e motivo; o gerador não mostra o texto das perguntas) e as correções automáticas. Botão **Baixar banco (.json)**. O arquivo sai com o selo "uso pessoal" e vai para o repositório privado.
 
 Regras (decididas 17–18/12): questão com imagem, gabarito não encontrado, alternativas faltando ou capacidade incerta é **omitida** (o banco guarda só `omitidas: [{ id, motivo }]`, e o relatório de fim de partida lista). Fórmula em LaTeX também fica de fora. Repetida fica uma. Questão com 5 alternativas perde uma errada por sorteio **repetível** (semente = código da questão), para as letras baterem com o histórico da V3. O código do SISBIA (`SAEP_12345`) fica intacto. O curso usa o mesmo nome da lista de cursos (`config/escolas.json`). Um PDF = um banco.
@@ -63,6 +63,7 @@ Palavra-chave casa a palavra inteira; `*` no fim casa o começo da palavra; `|2`
 | **Todos os textos da interface e do relatório** (e do gerador, seção `gerador`) | `textos/pt-BR.json` |
 | Cores, fontes, molduras, durações das animações | `tema/tema.css` (tema Padrão) e `tema/tema-escolar.css` (#Escolar, provisório até a V4) |
 | Colégios, cursos e séries | `config/escolas.json` |
+| Palavras-chave do gerador por curso (capacidade automática) | `config/palavras-chave/<curso>.json` |
 | Sons de cada momento (hoje só marcadores provisórios) | `config/sons.json`: ponha o caminho do arquivo em `arquivo` |
 | Fontes sorteadas para os nomes (#Escolar: 100 fontes do Google Fonts escolhidas pelo professor; licenças em `tema/fontes/licencas/`) | `config/fontes.json` + arquivos em `tema/fontes/` |
 | Tempos padrão, tamanho do kit, estado inicial dos botões | `config/padrao.json` (o que está marcado PROVISÓRIO ainda não foi decidido) |
@@ -83,8 +84,8 @@ Palavra-chave casa a palavra inteira; `*` no fim casa o começo da palavra; `|2`
 - `js/conexao.js`: PC ↔ celular por WebRTC (Trystero, sinalização por relays Nostr públicos). Leva o estado para o celular, as leituras e os comandos dos botões sincronizados para o PC. `?local=1` testa em duas abas sem rede.
 - `js/leitor-core.js`: núcleo do leitor aprovado (OpenCV.js, DICT_4X4_100, ID+50 = dúvida, troca B↔D).
 - `js/app-pc.js`, `js/app-celular.js`: telas.
-- `js/gerador/`: gerador de bancos. `extrair.js` (linhas e imagens do PDF com o pdf.js), `sisbia.js` (layout do SISBIA: questões, gabarito, dados da avaliação), `capacidade.js` (matriz e palavras-chave), `montar.js` (regras do banco), `app-gerador.js` (tela).
-- `vendor/`: bibliotecas copiadas para funcionar sem CDN: trystero 0.27.0 (MIT), pdf-lib 1.17.1 (MIT), qrcode-generator 2.0.4 (MIT), @techstark/opencv-js 4.12.0-release.1 (Apache-2.0), pdfjs-dist 6.5.438 legacy (Apache-2.0, em `vendor/pdfjs/`).
+- `js/gerador/`: gerador de bancos. `extrair.js` (linhas e imagens do PDF com o pdf.js), `sisbia.js` (layout do SISBIA: questões, gabarito, dados da avaliação), `capacidade.js` (matriz e palavras-chave), `planilha.js` (matriz a partir da planilha do SISBIA), `montar.js` (regras do banco), `app-gerador.js` (tela).
+- `vendor/`: bibliotecas copiadas para funcionar sem CDN: trystero 0.27.0 (MIT), pdf-lib 1.17.1 (MIT), qrcode-generator 2.0.4 (MIT), @techstark/opencv-js 4.12.0-release.1 (Apache-2.0), pdfjs-dist 6.5.438 legacy (Apache-2.0, em `vendor/pdfjs/`), SheetJS xlsx 0.18.5 core (Apache-2.0, em `vendor/xlsx/`, lê a planilha da matriz).
 - `sw.js`: guarda o app no aparelho para abrir sem internet depois da primeira visita.
 
 ## Testar

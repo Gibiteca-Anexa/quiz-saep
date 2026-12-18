@@ -6,6 +6,7 @@ import { lerSisbia } from './sisbia.js';
 import { lerMatriz, normalizar } from './capacidade.js';
 import { montarBanco, nomeDoCurso } from './montar.js';
 import { lerBanco } from '../banco.js';
+import { matrizDaPlanilha, juntarPalavras, arquivoDePalavras } from './planilha.js';
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL('../../vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
 
@@ -90,6 +91,7 @@ function seguirComMatriz(matriz = null) {
     try { const lb = lerBanco(JSON.stringify(r.banco)); if (lb.problemas.length) console.warn(lb.problemas); }
     catch (e) { console.error(e); r.ok = false; r.erro = 'nenhumaQuestao'; }
   }
+  r.semPalavras = !!(m.original && m.original.sem_palavras_do_gerador);
   S.resultado = r;
   desenharResumo();
   mostrar('resumo');
@@ -100,11 +102,36 @@ async function abrirMatriz(arquivo, seguir = true) {
   if (!arquivo) return;
   $('matriz-erro').textContent = '';
   let m;
-  try { m = lerMatriz(await arquivo.text()); }
+  try { m = lerMatriz(/\.(xlsx?|ods)$/i.test(arquivo.name) ? await lerPlanilha(arquivo) : await arquivo.text()); }
   catch (e) { const msg = t(e.chave || 'gerador.erros.matrizFormato'); if (seguir) $('matriz-erro').textContent = msg; else toast(msg, 6000); return; }
   guardarMatriz(m);
   toast(t('gerador.matriz.guardada', { curso: nomeDoCurso(m.curso, S.cursos) || arquivo.name }));
   if (seguir && S.leitura) seguirComMatriz(m);
+}
+
+// Planilha da matriz SAEP (.xls do SISBIA, .xlsx ou .ods): lida com o SheetJS, carregado só quando precisa.
+async function lerPlanilha(arquivo) {
+  if (!window.XLSX) await new Promise((ok, erro) => {
+    const sc = document.createElement('script');
+    sc.src = new URL('../../vendor/xlsx/xlsx.core.min.js', import.meta.url).href; sc.onload = ok; sc.onerror = erro;
+    document.head.appendChild(sc);
+  });
+  const wb = window.XLSX.read(new Uint8Array(await arquivo.arrayBuffer()), { type: 'array' });
+  const abas = {};
+  for (const n of wb.SheetNames) abas[n] = window.XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '' });
+  const d = matrizDaPlanilha(abas);
+  if (!d) throw Object.assign(new Error('planilha'), { chave: 'gerador.erros.planilhaSemMatriz' });
+  // Palavras-chave do gerador para o curso (escolhido 18/12). Sem elas, só as palavras tiradas da planilha,
+  // com a regra mais rígida (omite mais, erra menos) e um aviso no resumo.
+  try {
+    const r = await fetch(new URL(`../../config/palavras-chave/${arquivoDePalavras(nomeDoCurso(d.curso, S.cursos))}.json`, import.meta.url), { cache: 'no-cache' });
+    if (!r.ok) throw new Error('sem palavras');
+    return juntarPalavras(d, await r.json());
+  } catch {
+    d.regra = { minimo: 2, vantagem: 2 };
+    d.sem_palavras_do_gerador = true;
+    return d;
+  }
 }
 
 // ---- Passo 3: resumo (sem o texto das perguntas, decidido 17/12) ----
@@ -131,6 +158,7 @@ function desenharResumo() {
   if (corr.length) partes.push(`<p><b>${esc(t('gerador.resumo.correcoesTitulo'))}</b></p><ul class="problemas">${corr.map(c => `<li>${esc(c)}</li>`).join('')}</ul>`);
   const caps = Object.entries(R.porCapacidade).sort(([a], [b]) => a.localeCompare(b, 'pt-BR', { numeric: true }));
   if (caps.length) partes.push(`<p>${esc(t('gerador.resumo.porCapacidade'))} ${caps.map(([c, n]) => `${esc(c)}: ${n}`).join(' · ')}</p>`);
+  if (r.semPalavras) partes.push(`<p class="aviso">${esc(t('gerador.resumo.semPalavras'))}</p>`);
   if (R.quantidadeConfere === false) partes.push(`<p class="aviso">${esc(t('gerador.resumo.quantidadeNaoConfere', { esperada: R.quantidadeEsperada, achadas: R.lidas }))}</p>`);
   else if (R.quantidadeConfere) partes.push(`<p>${esc(t('gerador.resumo.quantidadeConfere', { n: R.quantidadeEsperada }))}</p>`);
   $('resumo-detalhes').innerHTML = partes.join('');

@@ -57,7 +57,7 @@
       <label class="zona-soltar" id="zona-matriz">
         <span class="btn pri grande" data-t="gerador.matriz.abrir"></span>
         <span class="suave" data-t="gerador.matriz.arrastar"></span>
-        <input type="file" id="f-matriz" accept=".json,application/json" hidden>
+        <input type="file" id="f-matriz" accept=".xls,.xlsx,.ods,.json,application/json,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
       </label>
       <p class="aviso" id="matriz-erro" role="alert"></p>
       <button class="link" id="b-matriz-voltar" data-t="gerador.outroPdf"></button>
@@ -78,7 +78,7 @@
 
   <footer class="rodape-gerador">
     <p class="suave" id="matrizes-guardadas"></p>
-    <label class="link link-pequeno" id="b-trocar-matriz"><span data-t="gerador.matriz.trocar"></span><input type="file" id="f-matriz-extra" accept=".json,application/json" hidden></label>
+    <label class="link link-pequeno" id="b-trocar-matriz"><span data-t="gerador.matriz.trocar"></span><input type="file" id="f-matriz-extra" accept=".xls,.xlsx,.ods,.json,application/json,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
     <button class="link link-pequeno" id="b-esquecer-matrizes" data-t="gerador.matriz.esquecer"></button>
   </footer>
 </section>

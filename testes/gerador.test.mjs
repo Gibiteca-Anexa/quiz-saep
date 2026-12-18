@@ -179,3 +179,33 @@ test('quiz: relatório de fim de partida lista as questões omitidas pelo gerado
   assert.match(texto, /SAEP_10003/); assert.match(texto, /tem imagem/);
   assert.match(texto, /SAEP_10004/); assert.match(texto, /gabarito não encontrado/);
 });
+
+test('gerador: matriz tirada de uma planilha (fictícia) + palavras-chave do gerador', async () => {
+  const { matrizDaPlanilha, juntarPalavras, arquivoDePalavras } = await import('../js/gerador/planilha.js');
+  const abas = {
+    'Visualização': [
+      ['Habilitação Profissional: Técnico em Curso Inventado\nAno da matriz: 2030'],
+      ['C1', 'C2'], ['Programar coisas inventadas.', 'Desenhar telas inventadas.'],
+      ['1 - Produzir coisas, de acordo com metodologia.', '1.1 - Planejar', '1'],
+      ['1 - Lógica inventada', '2 - Telas inventadas'],
+    ],
+    'Detalhamento': [
+      ['CAPACIDADES SAEP', 'DETALHAMENTO', 'CONHECIMENTOS', 'MÓDULO', 'UNIDADE CURRICULAR', 'CAPACIDADES DO ITINERÁRIO'],
+      ['C1 - Programar coisas inventadas.', 'APLICAR', '1', 'BÁSICO', 'Programação inventada', 'Escrever algoritmos inventados'],
+      ['', '', '', '', '', 'Usar variáveis inventadas'],
+      ['C2 - Desenhar telas inventadas.', 'ENTENDER', '2', 'BÁSICO', 'Interface inventada', 'Desenhar menus inventados'],
+    ],
+  };
+  const d = matrizDaPlanilha(abas);
+  assert.equal(d.curso, 'Técnico em Curso Inventado');
+  assert.equal(d.matriz, '2030');
+  assert.deepEqual(Object.keys(d.capacidades), ['C1', 'C2']);
+  assert.deepEqual(d.capacidades.C1.conhecimentos, [1]);
+  assert.equal(d.conhecimentos['1'].texto, 'Lógica inventada', 'função "1 - Produzir..., de acordo com" não vira conhecimento');
+  assert.ok(d.capacidades.C1.palavras.some(p => p.startsWith('algoritm')));
+  const m = lerMatriz(juntarPalavras(d, { capacidades: { C2: ['tela*|3'] }, conhecimentos: { 1: ['variavel|3'] } }));
+  const q = { contexto: 'Uma variável guarda os pontos.', comando: 'O que usar?', alternativas: { A: 'x', B: 'y' }, gabarito: 'A' };
+  assert.equal(classificar(q, m).capacidade, 'C1');
+  assert.equal(m.capacidades.C2.texto, 'Desenhar telas inventadas.');
+  assert.equal(arquivoDePalavras('Técnico em Programação de Jogos Digitais'), 'tecnico-em-programacao-de-jogos-digitais');
+});

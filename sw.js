@@ -1,6 +1,6 @@
 // Guarda os arquivos do app no aparelho para abrir sem internet depois da primeira visita.
 // Ao publicar uma versão nova, mude VERSAO para o navegador baixar tudo de novo.
-const VERSAO = 'quiz-saep-v4.0-rodadas-alertas-webcam-2026-12-19';
+const VERSAO = 'quiz-saep-v4.1-turn-reserva-2026-12-19';
 const ARQUIVOS = [
   './', 'index.html', 'celular.html', 'manifest.webmanifest',
   'css/app.css', 'tema/tema.css', 'tema/tema-escolar.css', 'textos/pt-BR.json', 'config/padrao.json',

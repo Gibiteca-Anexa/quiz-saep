@@ -187,6 +187,10 @@ export async function gerarPDF({ partida, rel, historico, t, turmaNome, escola =
     w.espaco(70);
     const cab = [`Q${q.n}`, q.id, q.capacidade, t('relatorio.questoes.pontos', { n: num(q.P) }), t('relatorio.questoes.acerto', { p: pct(q.taxa) })].filter(Boolean).join(' · ');
     w.texto(cab, { tam: 9.5, negrito: true, cor: C.titulo, depois: 2 });
+    if (q.rodada) {
+      const duplas = q.rodada.duplas.length ? ' · ' + q.rodada.duplas.map(d => d.nomes.join(' + ') + (d.premiada ? ' ' + t('relatorio.questoes.duplaPremiada') : '')).join('; ') : '';
+      w.texto(t('relatorio.questoes.rodada', { nome: t(`jogo.rodadas.${q.rodada.tipo}.titulo`), situacao: t(q.rodada.aconteceu ? 'relatorio.questoes.rodadaSim' : 'relatorio.questoes.rodadaNao') }) + duplas, { tam: 8, cor: C.titulo, depois: 2 });
+    }
     if (q.contexto) w.texto(q.contexto, { tam: 8, depois: 2 });
     if (q.imagem) w.texto(t('relatorio.questoes.imagem'), { tam: 8, cor: C.linha, depois: 2 });
     if (q.aposImagem) w.texto(q.aposImagem, { tam: 8, depois: 2 });

@@ -1,6 +1,7 @@
 {
  "_leia": "Palavras-chave do gerador para o curso (escritas pelo gerador, sem texto da matriz do SENAI). O professor abre a planilha da matriz SAEP; o gerador junta as palavras daqui pelo código da capacidade (C1, C2...) e pelo número do conhecimento. Casa a palavra inteira; '*' no fim casa o começo da palavra; '|2' dá peso 2; acento e maiúscula não importam.",
  "curso": "Técnico em Vestuário",
+ "ano_matriz": "2023",
  "medido": false,
  "regra": {
   "minimo": 2,

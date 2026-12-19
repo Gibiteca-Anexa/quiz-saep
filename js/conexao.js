@@ -23,13 +23,26 @@ export function novoCodigo(n = 10) {
   return [...b].map(x => abc[x % abc.length]).join('');
 }
 
+// TURN precisa de endereço, usuário e senha; um item incompleto faria o navegador recusar a conexão inteira.
+export function servidoresValidos(lista) {
+  return (Array.isArray(lista) ? lista : []).filter(s => {
+    const urls = [].concat(s && s.urls || []).filter(Boolean);
+    if (!urls.length) return false;
+    const precisaSenha = urls.some(u => /^turns?:/i.test(u));
+    return !precisaSenha || (s.username && s.credential);
+  });
+}
+
 export async function abrirConexao({ sala, chave, local = false, turn = [], aoReceberEstado, aoReceberLeituras, aoReceberComando, aoMudarPares }) {
   if (local) return abrirLocal({ sala, aoReceberEstado, aoReceberLeituras, aoReceberComando, aoMudarPares });
   const { joinRoom } = await import('../vendor/trystero.mjs');
   // TURN: retransmite a conexão quando os aparelhos não se enxergam direto
   // (ex.: mesmo Wi-Fi com isolamento entre aparelhos). Lista vem de config/padrao.json.
+  // V4-11 (19/12): pode haver mais de um TURN (reserva). O navegador tenta todos ao mesmo tempo e usa o que responder;
+  // se um parar (cota acabou, fora do ar), o outro segura. Servidor sem usuário/senha ainda é ignorado (não quebra a conexão).
   const cfg = { appId: APP_ID, password: chave };
-  if (turn && turn.length) cfg.turnConfig = turn;
+  const validos = servidoresValidos(turn);
+  if (validos.length) cfg.turnConfig = validos;
   const room = joinRoom(cfg, sala);
   if (room.onError) room.onError(e => console.warn('[conexão]', e.code, e.message));
   const estado = room.makeAction('estado');

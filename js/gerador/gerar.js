@@ -5,6 +5,7 @@ import { extrairPaginas, LADO_MAX } from './extrair.js';
 import { lerSisbia } from './sisbia.js';
 import { lerMatriz, normalizar } from './capacidade.js';
 import { montarBanco, nomeDoCurso } from './montar.js';
+export { nomeDoCurso };
 import { lerBanco } from '../banco.js';
 import { matrizDaPlanilha, juntarPalavras, arquivoDePalavras } from './planilha.js';
 
@@ -15,7 +16,7 @@ const RAIZ = new URL('../../', import.meta.url);
 export function matrizesGuardadas() { try { return JSON.parse(localStorage.getItem(CHAVE_MATRIZES)) || {}; } catch { return {}; } }
 export function guardarMatriz(m, cursos = []) {
   const todas = matrizesGuardadas();
-  todas[normalizar(nomeDoCurso(m.curso, cursos)).trim()] = m.original;
+  todas[normalizar(nomeDoCurso(m.curso, cursos)).trim()] = { ...m.original, aberta_em: new Date().toISOString() };
   try { localStorage.setItem(CHAVE_MATRIZES, JSON.stringify(todas)); } catch { /* sem espaço: segue só na memória */ }
 }
 export function matrizDoCurso(curso) {
@@ -29,6 +30,41 @@ export function nomesDasMatrizes(cursos = []) {
   return Object.values(matrizesGuardadas()).map(d => nomeDoCurso(d.curso, cursos)).filter(Boolean);
 }
 export function esquecerMatrizes() { localStorage.removeItem(CHAVE_MATRIZES); }
+// V4-4: qual matriz está em uso para um curso (ano da planilha, ano das palavras-chave, quando foi aberta).
+export function infoMatriz(curso, cursos = []) {
+  const todas = matrizesGuardadas();
+  let d = curso ? todas[normalizar(curso).trim()] : null;
+  if (!d && !curso && Object.keys(todas).length === 1) d = Object.values(todas)[0];
+  if (!d) return null;
+  const ano = d.matriz ? String(d.matriz) : '', anoPalavras = d.ano_palavras ? String(d.ano_palavras) : '';
+  return { curso: nomeDoCurso(d.curso, cursos), ano, anoPalavras, abertaEm: d.aberta_em || null, semPalavras: !!d.sem_palavras_do_gerador,
+    outroAno: !!(ano && anoPalavras && ano !== anoPalavras) };
+}
+
+// ---- V4-2: alertas resolvidos pelo professor, guardados neste navegador pelo código da questão ----
+export const CHAVE_RESOLUCOES = 'quiz-saep.alertas.resolvidos';
+export function resolucoesGuardadas() { try { return JSON.parse(localStorage.getItem(CHAVE_RESOLUCOES)) || {}; } catch { return {}; } }
+export function guardarResolucao(codigo, res) {
+  const todas = resolucoesGuardadas();
+  if (res) todas[codigo] = res; else delete todas[codigo];
+  try { localStorage.setItem(CHAVE_RESOLUCOES, JSON.stringify(todas)); } catch { /* sem espaço */ }
+}
+
+// V4-3: várias avaliações do mesmo curso viram uma leitura só (as repetidas ficam uma, em montarBanco).
+// Curso diferente: lança erro com .chave.
+export function juntarLeituras(lista) {
+  if (lista.length === 1) return lista[0];
+  const cursos = [...new Set(lista.map(l => normalizar(l.dados && l.dados.curso).trim()).filter(Boolean))];
+  if (cursos.length > 1) throw Object.assign(new Error('cursos'), { chave: 'preparar.banco.pdfsOutroCurso' });
+  const gabarito = new Map();
+  for (const l of lista) for (const [k, v] of l.gabarito) if (!gabarito.has(k)) gabarito.set(k, v);
+  const correcoes = {};
+  for (const l of lista) for (const [k, v] of Object.entries(l.correcoes || {})) correcoes[k] = (correcoes[k] || 0) + (+v || 0);
+  const comCurso = lista.find(l => l.dados && l.dados.curso) || lista[0];
+  const qtd = lista.reduce((s, l) => s + ((l.dados && l.dados.quantidade) || 0), 0);
+  return { ...lista[0], questoes: lista.flatMap(l => l.questoes), gabarito, correcoes, temGabarito: lista.every(l => l.temGabarito),
+    dados: { ...comCurso.dados, quantidade: null, quantidadeSomada: qtd || null } };
+}
 
 // Cursos conhecidos (lista de fábrica), para escrever o nome do curso igual ao da turma.
 export async function cursosConhecidos() {
@@ -123,11 +159,12 @@ export async function lerPdfSisbia(arquivo, aoAvancar) {
 
 // ---- Montar o banco ----
 // Sem matriz: { precisaMatriz: true, curso }. Matriz de outro curso: r.erro === 'matrizOutroCurso'.
-export function gerarBanco(leitura, { arquivo, cursos = [], matriz = null } = {}) {
+export function gerarBanco(leitura, { arquivo, cursos = [], matriz = null, resolucoes = resolucoesGuardadas() } = {}) {
   const curso = nomeDoCurso(leitura.dados.curso, cursos);
   const m = matriz || matrizDoCurso(curso);
   if (!m) return { precisaMatriz: true, curso };
-  const r = montarBanco(leitura, m, { arquivo, cursosConhecidos: cursos });
+  const r = montarBanco(leitura, m, { arquivo, cursosConhecidos: cursos, resolucoes });
+  r.matriz = m;
   r.curso = curso;
   if (r.ok) {
     // O gerador nunca entrega um banco que o quiz recuse: confere com o mesmo código que o quiz usa.

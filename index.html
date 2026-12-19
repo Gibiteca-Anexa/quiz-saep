@@ -88,9 +88,9 @@
       <div class="banco-arquivos">
         <label class="zona-soltar" id="zona-pdf">
           <span class="zona-rotulo" data-t="preparar.banco.pdf"></span>
-          <span class="btn pri" data-t="gerador.pdf.abrir"></span>
+          <span class="btn pri" data-t="preparar.banco.escolherPdf"></span>
           <span class="suave" id="pdf-estado"></span>
-          <input type="file" id="f-pdf" accept=".pdf,application/pdf" hidden>
+          <input type="file" id="f-pdf" accept=".pdf,application/pdf" multiple hidden>
         </label>
         <label class="zona-soltar" id="zona-matriz">
           <span class="zona-rotulo" data-t="preparar.banco.matriz"></span>
@@ -104,10 +104,14 @@
         <a class="btn fino" href="https://sisbia.senai.br/main/evaluation" target="_blank" rel="noopener" data-t="sisbia.baixarAvaliacao" data-t-title="sisbia.abreNovaAba"></a>
         <a class="btn fino" href="https://sisbia.senai.br/main/matrix-saep" target="_blank" rel="noopener" data-t="sisbia.baixarMatriz" data-t-title="sisbia.abreNovaAba"></a>
       </div>
+      <ul class="lista-arquivos" id="lista-arquivos" hidden></ul>
+      <div id="matriz-info" class="matriz-info"></div>
       <p class="explica suave" data-t="preparar.banco.ondeFica"></p>
       <progress id="banco-progresso" max="1" value="0" hidden></progress>
       <p class="aviso" id="banco-erro" role="alert"></p>
       <div id="info-banco" class="info"></div>
+      <!-- V4-2: questões com alerta podem ser resolvidas e entrar no banco -->
+      <p class="alertas-linha" id="alertas-linha" hidden><span id="alertas-texto"></span> <button class="btn fino" id="b-alertas" data-t="alertas.abrir"></button></p>
       <button class="btn pri grande" id="b-banco-seguir" data-t="preparar.continuar" hidden></button>
       <button class="link" id="b-exemplo" data-t="preparar.banco.exemplo"></button>
     </div>
@@ -157,6 +161,7 @@
       <h2 id="historico-titulo"></h2>
       <p class="explica" data-t="preparar.historico.ajuda"></p>
       <div id="info-historico" class="info"></div>
+      <div id="filtro-turmas" class="filtro-turmas" hidden></div>
       <label class="btn pri grande"><span data-t="preparar.historico.abrir"></span><input type="file" id="f-historico" accept=".pdf,application/pdf" multiple hidden></label>
       <button class="btn" id="b-historico-seguir" data-t="preparar.historico.pular"></button>
       <button class="link perigo" id="b-limpar-historico" data-t="preparar.historico.limpar" hidden></button>
@@ -205,11 +210,29 @@
             <label class="toggle-ico"><input type="checkbox" id="k-proj-ganhos"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span data-t="config.ganhos"></span></label>
             <label class="toggle-ico"><input type="checkbox" id="k-nomes"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span data-t="config.nomesProjecao"></span></label>
           </fieldset>
+          <fieldset class="grupo-rodadas">
+            <legend data-t="config.grupoRodadas"></legend>
+            <p class="explica curta" data-t="config.rodadasAjuda"></p>
+            <label class="check"><input type="checkbox" id="k-dobro"><span data-t="config.rodadas.dobro"></span></label>
+            <label class="check"><input type="checkbox" id="k-r-consenso"><span data-t="config.rodadas.consenso"></span></label>
+            <label class="check"><input type="checkbox" id="k-r-meta"><span data-t="config.rodadas.meta"></span></label>
+            <label class="check"><input type="checkbox" id="k-r-mare"><span data-t="config.rodadas.mare"></span></label>
+            <label class="check"><input type="checkbox" id="k-r-tudo"><span data-t="config.rodadas.tudo"></span></label>
+            <label class="check"><input type="checkbox" id="k-r-duplas"><span data-t="config.rodadas.duplas"></span></label>
+          </fieldset>
           <fieldset>
             <legend data-t="config.grupoExtras"></legend>
-            <label class="check"><input type="checkbox" id="k-dobro"><span data-t="config.dobroOuNada"></span></label>
             <label class="campo"><span data-t="config.tema"></span><select id="s-tema"><option value="padrao" data-t="temas.padrao"></option><option value="escolar" data-t="temas.escolar"></option></select></label>
+          </fieldset>
+          <fieldset class="grupo-som">
+            <legend data-t="config.grupoSom"></legend>
             <label class="check"><input type="checkbox" id="k-sons"><span data-t="config.sons"></span></label>
+            <!-- V4-17: sliders de mesa de som por categoria -->
+            <div class="mesa-som" id="mesa-som">
+              <label class="fader"><output data-vol-out="musica"></output><input type="range" min="0" max="100" step="5" data-vol="musica"><span data-t="config.volume.musica"></span></label>
+              <label class="fader"><output data-vol-out="placar"></output><input type="range" min="0" max="100" step="5" data-vol="placar"><span data-t="config.volume.placar"></span></label>
+              <label class="fader"><output data-vol-out="comemoracao"></output><input type="range" min="0" max="100" step="5" data-vol="comemoracao"><span data-t="config.volume.comemoracao"></span></label>
+            </div>
           </fieldset>
           <label class="check suave"><input type="checkbox" id="k-teste"><span data-t="config.modoTeste"></span></label>
         </div>
@@ -258,11 +281,38 @@
         <a id="link-celular" class="link-pequeno" target="_blank" rel="noopener" data-t="preparar.celular.abrirAqui"></a>
       </div>
     </div>
+    <!-- V4-14: sem celular, escanear com a webcam deste PC -->
+    <div class="webcam-area">
+      <label class="check"><input type="checkbox" id="k-webcam"><span data-t="webcam.usar"></span></label>
+      <p class="explica suave" data-t="webcam.ajuda"></p>
+      <div id="webcam-config" hidden>
+        <label class="campo"><span data-t="webcam.camera"></span><select id="s-webcam"></select></label>
+        <p id="webcam-estado" class="suave" aria-live="polite"></p>
+        <div id="webcam-lugar-pop"></div>
+      </div>
+    </div>
     <p id="aviso-comecar" class="aviso"></p>
     <div class="linha fim">
       <button class="btn" value="fechar" id="b-pop-fechar" data-t="preparar.celular.fechar"></button>
       <button class="link" type="button" id="b-comecar-sem" data-t="preparar.comecarSemCelular" hidden></button>
       <button class="btn pri grande" type="button" id="b-comecar" data-t="preparar.comecar" disabled></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============ V4-2: RESOLVER ALERTAS (uma questão por vez) ============ -->
+<dialog id="pop-alertas" class="config pop-alertas">
+  <form method="dialog">
+    <h2 data-t="alertas.titulo"></h2>
+    <p class="explica" data-t="alertas.ajuda"></p>
+    <p class="al-num"><b id="alerta-num"></b> · <span id="alerta-motivo" class="aviso"></span></p>
+    <div id="alerta-corpo" class="alerta-corpo"></div>
+    <p class="aviso" id="al-erro" role="alert"></p>
+    <div class="linha fim">
+      <button type="button" class="btn" id="al-anterior" data-t="alertas.anterior"></button>
+      <button type="button" class="btn" id="al-proxima" data-t="alertas.deixarFora"></button>
+      <button type="button" class="btn pri" id="al-incluir" data-t="alertas.incluir"></button>
+      <button class="link" value="ok" data-t="alertas.fechar"></button>
     </div>
   </form>
 </dialog>
@@ -279,6 +329,10 @@
 
 <!-- ============ JOGO ============ -->
 <section class="tela" id="tela-jogo" hidden>
+  <!-- V4-14: prévia da webcam no escaneamento (só contorno e nome, sem certo/errado) -->
+  <div class="webcam-painel" id="webcam-painel" hidden>
+    <div class="webcam-previa" id="webcam-previa"><video id="w-video" muted playsinline></video><canvas id="w-canvas"></canvas></div>
+  </div>
   <div class="palco">
     <!-- Estado "Apresentação": dificuldade e capacidade antes da questão -->
     <div class="apresentacao" id="apres" hidden>
@@ -287,7 +341,7 @@
       <div class="apres-pips" id="a-pips" aria-hidden="true"></div>
       <p class="apres-nivel" id="a-nivel"></p>
       <p class="apres-cap" id="a-cap"></p>
-      <div class="apres-dobro" id="a-dobro" hidden><p class="dobro-titulo" data-t="jogo.dobro.titulo"></p><p class="dobro-regra" data-t="jogo.dobro.regra"></p></div>
+      <div class="apres-dobro" id="a-dobro" hidden><p class="dobro-titulo" id="a-especial-titulo"></p><p class="dobro-regra" id="a-especial-regra"></p></div>
     </div>
 
     <div class="quadro" id="quadro" data-fase="questao">

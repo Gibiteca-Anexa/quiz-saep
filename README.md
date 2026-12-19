@@ -20,12 +20,14 @@ Um projeto do selo **Gibiteca Anexa**, de fomento à cultura e à educação.
 
 A preparação é guiada: uma janela por passo, com a barra de passos no alto (dá para voltar a qualquer passo já feito).
 
-1. **Banco**: abra o PDF da avaliação do SISBIA (gerado com gabarito) e a planilha da matriz SAEP do curso (.xls do SISBIA). O app monta as questões sozinho e segue para a Turma. A matriz fica guardada no navegador: nas próximas vezes basta o PDF. Para só experimentar, há o link das questões de exemplo.
-2. **Turma**: escolha uma turma salva neste computador (o app mostra quem está nela) ou crie uma: escolha colégio, curso e série (lista de fábrica em `config/escolas.json`) e cole os nomes, um por linha. Nome com mais de duas palavras fica com a primeira e a última ("Mateus de Araújo Silva" → "Mateus Silva"). "Editar turma selecionada" muda os nomes. Também dá para jogar sem lista, só com números de placa.
-3. **Já jogou com esta turma?**: abra os PDFs das partidas anteriores, para o app saber a dificuldade de cada questão e montar o resumo. Na primeira vez, pule.
+1. **Banco**: abra os PDFs das avaliações do SISBIA (gerados com gabarito; vários do mesmo curso se somam, e as repetidas ficam uma) e a planilha da matriz SAEP do curso (.xls do SISBIA). O PDF de um banco de perguntas próprias também entra, sozinho ou junto. A caixa da matriz mostra qual está em uso (curso e ano) e avisa quando a planilha é de outro ano que o usado nas palavras-chave; para trocar, arraste a planilha nova. Questões com alerta (capacidade incerta, gabarito ou alternativas faltando, fórmula) podem ser resolvidas em **Resolver alertas**, uma por vez; a resolução fica guardada no navegador. A matriz também fica guardada: nas próximas vezes basta o PDF. Para só experimentar, há o link das questões de exemplo.
+2. **Turma**: escolha uma turma salva neste computador (o app mostra quem está nela) ou crie uma: escolha colégio, curso e série (lista de fábrica em `config/escolas.json`) e cole os nomes, um por linha. Nome com mais de duas palavras fica com a primeira e a última ("Mateus de Araújo Silva" → "Mateus Silva"). "Editar turma selecionada" muda os nomes. Também dá para jogar sem lista, só com números de placa. Na turma nova, o curso já vem marcado com o curso do banco aberto.
+3. **Já jogou com esta turma?**: abra os PDFs das partidas anteriores, para o app saber a dificuldade de cada questão e montar o resumo. Escolha quais turmas desses relatórios entram nas barras de escolha, no resumo e nas insígnias (a dificuldade usa todos). Na primeira vez, pule.
 4. **Resumo da turma** (só aparece com relatório aberto): todas as partidas (insígnias da V3, ranking geral com precisão, evolução dos acertos) e a última partida (números, ranking e as questões em que a turma mais errou).
-5. **Configuração do quiz**: número de questões (slider que começa no máximo), ordem, prazo e prorrogação (escolha rápida ou −/+), o que aparece na projeção (botões com ícone que acendem) e os extras da V3: rodada **O dobro ou nada**, tema visual (Padrão ou #Escolar) e sons provisórios.
-6. **Placas**: a lista de entrega abre num pop-up com duas colunas, #placa e estudante. Toque no número da placa de quem faltou (vira um X vermelho) e clique em **Confirmar lista**. Abre o pop-up do celular: leia o QR code; **Começar partida** acende quando o celular conecta.
+5. **Configuração do quiz**: número de questões (slider que começa no máximo), ordem, prazo e prorrogação (escolha rápida ou −/+), o que aparece na projeção (botões com ícone que acendem) as **rodadas dinâmicas** (todas desligadas no começo; cada uma ligada acontece uma vez, numa questão sorteada, nunca duas na mesma), tema visual (Padrão ou #Escolar), sons e os volumes em 3 sliders de mesa de som (música, efeitos de placar, comemoração).
+6. **Placas**: a lista de entrega abre num pop-up com duas colunas, #placa e estudante. Toque no número da placa de quem faltou (vira um X vermelho) e clique em **Confirmar lista**. Abre o pop-up do celular: leia o QR code; **Começar partida** acende quando o celular conecta. Sem celular, marque **Escanear com a webcam deste computador**: a webcam lê as placas no escaneamento, sem conexão entre aparelhos (no projetor aparece só uma prévia pequena com o contorno e o nome de quem foi lido).
+
+Rodadas dinâmicas (V4, bônus = metade dos pontos da questão): **O dobro ou nada** (última questão: acertou dobra o total da partida, errou zera), **Consenso** (todos que responderam acertaram = bônus para todos), **Meta da turma** (a turma bate a meta de acertos, 80% por padrão = bônus para todos que responderam), **Contra a maré** (só em questão difícil: menos de 30% acertam = quem acertou ganha o dobro), **Tudo ou nada** (certeza vale o triplo para mais e para menos; dúvida normal) e **Duplas secretas** (duplas sorteadas e reveladas no Resultado; os dois acertam = bônus aos dois; número ímpar = um trio).
 
 No celular, depois de ler o QR code, aparece "Conectando ao computador…" até conectar (com ajuda depois de 10 s); no PC, o QR pulsa enquanto espera.
 
@@ -70,13 +72,16 @@ Palavra-chave casa a palavra inteira; `*` no fim casa o começo da palavra; `|2`
 | Palavras-chave do gerador por curso (capacidade automática) | `config/palavras-chave/<curso>.json` |
 | Sons de cada momento (hoje só marcadores provisórios) | `config/sons.json`: ponha o caminho do arquivo em `arquivo` |
 | Fontes sorteadas para os nomes (#Escolar: 100 fontes do Google Fonts escolhidas pelo professor; licenças em `tema/fontes/licencas/`) | `config/fontes.json` + arquivos em `tema/fontes/` |
-| Tempos padrão, tamanho do kit, estado inicial dos botões | `config/padrao.json` (o que está marcado PROVISÓRIO ainda não foi decidido) |
+| Tempos padrão, tamanho do kit, estado inicial dos botões, rodadas, meta da turma | `config/padrao.json` (o que está marcado PROVISÓRIO ainda não foi decidido) |
+| Servidores TURN (o 2º é a reserva: os dois são tentados juntos) | `config/padrao.json`, `servidores_turn` |
 | Banco de exemplo (questões fictícias, pode publicar) | `exemplo/banco-exemplo.json` |
 
 ## Estrutura do código
 
 - `js/pontuacao.js`: regras de pontos (níveis SAEP 200–1000, sem nível = 500, certeza 2P/−P, dúvida P/0, total para em zero).
 - `js/banco.js`: lê e confere o banco JSON; embaralha as alternativas.
+- `js/rodadas.js`: sorteio das rodadas dinâmicas e das duplas secretas (V4).
+- `js/webcam.js`: leitura das placas pela webcam do PC (V4), com o mesmo leitor do celular.
 - `js/partida.js`: máquina de estados (apresentacao → questao → prorrogacao → escaneamento → resultado) e pontos de cada questão (só números de placa, sem nomes).
 - `js/resumo.js`: resumo da turma (medalhas, ranking geral, sequências, precisão, última partida) a partir dos anexos dos PDFs.
 - `js/insignias.js`: insígnias da V3 a partir dos anexos dos PDFs + a partida atual.

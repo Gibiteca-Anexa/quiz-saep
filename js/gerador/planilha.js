@@ -104,6 +104,8 @@ export function juntarPalavras(matriz, palavras, apenasGerador = true) {
     d.conhecimentos[n].palavras = apenasGerador ? [...ps] : [...(d.conhecimentos[n].palavras || []), ...ps];
   }
   if (palavras.regra) d.regra = palavras.regra;
+  // V4-4: ano da matriz usada para escrever as palavras-chave (aviso quando a planilha aberta é de outro ano).
+  if (palavras.ano_matriz) d.ano_palavras = String(palavras.ano_matriz);
   d.palavras_do_gerador = true;
   return d;
 }

@@ -23,6 +23,7 @@ import { calcularInsignias, insigniasDe, novasInsignias, TEMPORARIAS } from './i
 import { escolhasHistoricas, temEscolhas, fracao } from './escolhas.js';
 import * as Gerador from './gerador/gerar.js';
 import { abrirCriar, ligarCriar } from './criar.js';
+import { Webcam, listarCameras } from './webcam.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -42,8 +43,11 @@ const S = {
   turmaModo: 'nova',          // 'salva' | 'nova' | 'semLista'
   editando: null,             // { nomeOriginal } quando "editar turma selecionada"
   // V3
+  turmasFora: new Set(), // V4-9: turmas dos relatórios que ficam fora das barras, do resumo e das insígnias
   escolas: { series: [], colegios: [] }, histAlt: false, fontes: new Map(), insig: new Map(), novas: [], tema: 'padrao',
 };
+const RODADAS_SORTEADAS = ['consenso', 'meta', 'mare', 'tudo', 'duplas'];
+const camposDaPartida = () => ['n-questoes', 'k-embaralhar', 'k-dobro', ...RODADAS_SORTEADAS.map(x => 'k-r-' + x)].map($);
 const ICONE_INSIG = { medalhinha: '🏅', fogo5: '🔥', fogo10: '🔥', clube100k: '💯', precisao: '🎯', ascendente: '⭐' };
 
 // ---------- utilidades ----------
@@ -102,6 +106,8 @@ function aplicarTema(tema) {
 }
 // Nível de 1 a 5 pelos pontos (200 = 1 ... 1000 = 5; "sem nível" = 500 fica no meio).
 function nivelVisual(P) { return Math.max(1, Math.min(5, Math.round(P / 200))); }
+// Texto com singular/plural: usa a chave "...1" quando n = 1 e ela existe.
+const tn = (chave, n, vars = {}) => { const um = t(chave + '1', { n, ...vars }); return n === 1 && um !== chave + '1' ? um : t(chave, { n, ...vars }); };
 const pct = x => x == null ? '—' : Math.round(100 * x) + '%';
 const num = x => x == null ? '—' : Math.round(x).toLocaleString('pt-BR');
 
@@ -172,73 +178,221 @@ function desenharPreparar() {
 }
 
 // ---- Passo 1: banco (I1, 18/12): PDF da avaliação do SISBIA + planilha da matriz → banco montado aqui, sem JSON ----
-const G = { leitura: null, arquivo: null, matrizNova: null, cursos: null, lendo: false };
+// V4-3 (19/12): vários PDFs do mesmo curso somam num banco só (repetidas ficam uma).
+// V4-5 (19/12): o PDF de um banco próprio ("Utilize as suas próprias perguntas") também entra, sozinho ou junto.
+// V4-2 (19/12): as questões com alerta podem ser resolvidas aqui e entram no banco.
+// V4-4 (19/12): mostra a matriz em uso (curso e ano) e avisa quando o ano é diferente do usado nas palavras-chave.
+// ESCOLHA DE CLAUDE (V4): o passo 1 não pula mais sozinho para a Turma, para dar tempo de somar outros PDFs; o professor aperta "Continuar".
+const G = { sisbia: [], proprios: [], matrizNova: null, cursos: null, lendo: null, r: null, pendentes: [] };
 function desenharPassoBanco() {
   const b = S.banco;
+  const arquivos = [
+    ...G.sisbia.map((x, i) => ({ tipo: 'sisbia', i, nome: x.arquivo, txt: t('preparar.banco.pdfLido', { arquivo: x.arquivo, n: x.leitura.questoes.length }) })),
+    ...G.proprios.map((x, i) => ({ tipo: 'proprio', i, nome: x.arquivo, txt: tn('preparar.banco.proprioLido', (x.json.questoes || []).filter(q => !q.rascunho).length, { arquivo: x.arquivo }) })),
+  ];
+  $('lista-arquivos').innerHTML = arquivos.map(a => `<li><span>${esc(a.txt)}</span><button type="button" class="link perigo" data-tirar="${a.tipo}:${a.i}" aria-label="${esc(t('preparar.banco.tirar', { arquivo: a.nome }))}">✕</button></li>`).join('');
+  $('lista-arquivos').hidden = !arquivos.length;
+  $('pdf-estado').textContent = G.lendo ? t('preparar.banco.pdfLendo', { arquivo: G.lendo }) : arquivos.length ? t('preparar.banco.pdfMais') : t('preparar.banco.pdfArrastar');
+  $('zona-pdf').classList.toggle('pronta', arquivos.length > 0 && !G.lendo);
+  // Matriz em uso (V4-4)
+  const curso = G.r ? G.r.curso : (G.sisbia[0] ? Gerador.nomeDoCurso(G.sisbia[0].leitura.dados.curso, G.cursos || []) : '');
+  const info = G.sisbia.length ? Gerador.infoMatriz(curso, G.cursos || []) : null;
+  const nomes = Gerador.nomesDasMatrizes(G.cursos || []);
+  $('matriz-estado').textContent = info ? t('preparar.banco.matrizEmUso', { curso: info.curso, ano: info.ano || '—' })
+    : nomes.length ? t('preparar.banco.matrizGuardada', { lista: nomes.join(', ') }) : t('preparar.banco.matrizArrastar');
+  $('zona-matriz').classList.toggle('pronta', !!info || (!G.sisbia.length && nomes.length > 0));
+  const av = [];
+  if (info && info.outroAno) av.push(t('preparar.banco.matrizOutroAno', { ano: info.ano, anoPalavras: info.anoPalavras }));
+  if (info) av.push(t('preparar.banco.matrizTrocar'));
+  $('matriz-info').innerHTML = av.map((x, i) => `<p class="${i === 0 && info.outroAno ? 'aviso' : 'suave'}">${esc(x)}</p>`).join('');
+  // Banco montado
   $('info-banco').innerHTML = b ? `<p><b>${esc(b.titulo)}</b> · ${esc(t('preparar.banco.resumo', { n: b.questoes.length }))}</p>` +
+    (G.r && G.r.resumo.repetidas ? `<p class="suave">${esc(t('preparar.banco.repetidas', { n: G.r.resumo.repetidas }))}</p>` : '') +
+    (G.r && G.r.resumo.resolvidas ? `<p class="suave">${esc(tn('preparar.banco.resolvidas', G.r.resumo.resolvidas))}</p>` : '') +
     (b.omitidas && b.omitidas.length ? `<p>${esc(t('preparar.banco.omitidas', { n: b.omitidas.length }))}</p>` : '') +
     (b.uso_pessoal ? `<p class="suave">${esc(t('preparar.banco.usoPessoal'))}</p>` : '') +
     (S.bancoSemPalavras ? `<p class="aviso">${esc(t('gerador.resumo.semPalavras'))}</p>` : '') +
     (b.problemas.length ? `<p class="aviso">${esc(t('preparar.banco.problemas', { n: b.problemas.length }))}</p><ul class="problemas">${b.problemas.slice(0, 5).map(p => `<li>${esc(t(p.chave, p.vars))}</li>`).join('')}</ul>` : '') : '';
-  $('pdf-estado').textContent = G.lendo ? t('preparar.banco.pdfLendo', { arquivo: G.arquivo })
-    : G.leitura ? t('preparar.banco.pdfLido', { arquivo: G.arquivo, n: G.leitura.questoes.length }) : t('preparar.banco.pdfArrastar');
-  $('zona-pdf').classList.toggle('pronta', !!G.leitura && !G.lendo);
-  const nomes = Gerador.nomesDasMatrizes(G.cursos || []);
-  $('matriz-estado').textContent = nomes.length ? t('preparar.banco.matrizGuardada', { lista: nomes.join(', ') }) : t('preparar.banco.matrizArrastar');
-  $('zona-matriz').classList.toggle('pronta', nomes.length > 0);
-  $('b-exemplo').hidden = !!b;
+  const np = G.pendentes.length;
+  $('alertas-linha').hidden = !np || !b;
+  $('alertas-texto').textContent = np ? tn('alertas.linha', np) : '';
+  $('b-exemplo').hidden = !!b || arquivos.length > 0;
   $('b-banco-seguir').hidden = !b;
 }
 async function cursosDoGerador() { if (!G.cursos) G.cursos = await Gerador.cursosConhecidos(); return G.cursos; }
 function erroBanco(chave, vars) { $('banco-erro').textContent = chave ? t(chave, vars) : ''; }
-async function abrirPdfDoSisbia(arquivo) {
-  if (!arquivo || G.lendo) return;
+// Recebe arquivos soltos ou escolhidos em qualquer das duas zonas: PDF (SISBIA ou banco próprio) ou planilha da matriz.
+async function abrirArquivosPasso1(lista) {
+  const arquivos = [...(lista || [])].filter(Boolean);
+  if (!arquivos.length || G.lendo) return;
   erroBanco(); $('zona-matriz').classList.remove('falta');
-  G.lendo = true; G.arquivo = arquivo.name; G.leitura = null;
-  const pr = $('banco-progresso'); pr.value = 0; pr.hidden = false;
-  desenharPassoBanco();
-  try {
-    await cursosDoGerador();
-    G.leitura = await Gerador.lerPdfSisbia(arquivo, (n, total) => { pr.max = total; pr.value = n; });
-  } catch (e) { G.leitura = null; erroBanco(e.chave || 'gerador.erros.pdfIlegivel', e.vars); }
-  G.lendo = false; pr.hidden = true;
-  desenharPassoBanco();
-  if (G.leitura) montarBancoDoPdf();
+  await cursosDoGerador();
+  const pdfs = arquivos.filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+  for (const f of arquivos.filter(f => !pdfs.includes(f))) await abrirMatrizDoCurso(f, false);
+  const pr = $('banco-progresso');
+  for (const f of pdfs) {
+    G.lendo = f.name; pr.value = 0; pr.hidden = false; desenharPassoBanco();
+    try {
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      const { lerAnexos, NOME_ANEXO } = await import('./pdf.js');
+      const { NOME_ANEXO_BANCO, lerPdfBanco } = await import('./pdf-banco.js');
+      let nomes = []; try { nomes = (await lerAnexos(bytes)).map(a => a.nome); } catch (e) { /* PDF sem anexos */ }
+      if (nomes.includes(NOME_ANEXO_BANCO)) {
+        const json = await lerPdfBanco(bytes);
+        G.proprios = G.proprios.filter(x => x.arquivo !== f.name).concat([{ arquivo: f.name, json }]);
+      } else if (nomes.includes(NOME_ANEXO)) {
+        erroBanco('preparar.banco.ehRelatorio', { arquivo: f.name });
+      } else {
+        const leitura = await Gerador.lerPdfSisbia(f, (n, total) => { pr.max = total; pr.value = n; });
+        G.sisbia = G.sisbia.filter(x => x.arquivo !== f.name).concat([{ arquivo: f.name, leitura }]);
+      }
+    } catch (e) { console.error(e); erroBanco(e.chave || 'gerador.erros.pdfIlegivel', { arquivo: f.name, ...(e.vars || {}) }); }
+  }
+  G.lendo = null; pr.hidden = true;
+  montarBancoDoPasso1();
 }
-async function abrirMatrizDoCurso(arquivo) {
+// Compatível com a página inicial (arrastar um PDF do SISBIA lá).
+function abrirPdfDoSisbia(arquivo) { return abrirArquivosPasso1([arquivo]); }
+async function abrirMatrizDoCurso(arquivo, montar = true) {
   if (!arquivo) return;
-  erroBanco();
   let m;
   try { m = await Gerador.lerArquivoDeMatriz(arquivo, await cursosDoGerador()); }
   catch (e) { erroBanco(e.chave || 'gerador.erros.matrizFormato'); return; }
   Gerador.guardarMatriz(m, G.cursos);
   G.matrizNova = m;
   $('zona-matriz').classList.remove('falta');
-  desenharPassoBanco();
-  if (G.leitura) montarBancoDoPdf();
-  else if (!G.lendo) erroBanco('preparar.banco.faltaPdf');
-}
-function montarBancoDoPdf() {
-  let r = Gerador.gerarBanco(G.leitura, { arquivo: G.arquivo, cursos: G.cursos });
-  // PDF sem o curso escrito e várias matrizes guardadas: usa a matriz que acabou de ser aberta.
-  if (r.precisaMatriz && G.matrizNova) r = Gerador.gerarBanco(G.leitura, { arquivo: G.arquivo, cursos: G.cursos, matriz: G.matrizNova });
-  if (r.precisaMatriz) {
-    $('zona-matriz').classList.add('falta');
-    erroBanco(r.curso ? 'preparar.banco.faltaMatriz' : 'preparar.banco.faltaMatrizSemCurso', { curso: r.curso });
-    return;
+  if (montar) {
+    if (G.sisbia.length) montarBancoDoPasso1();
+    else { desenharPassoBanco(); if (!G.proprios.length) erroBanco('preparar.banco.faltaPdf'); }
   }
-  if (r.erro === 'matrizOutroCurso') { $('zona-matriz').classList.add('falta'); erroBanco('gerador.erros.matrizOutroCurso', { matriz: r.resumo.cursoMatriz, curso: r.curso }); return; }
-  if (!r.ok) { erroBanco('gerador.erros.nenhumaQuestao'); return; }
-  S.bancoSemPalavras = r.semPalavras;
-  abrirBancoDeTexto(JSON.stringify(r.banco));
 }
-async function abrirBancoDeTexto(texto) {
+function tirarArquivo(chave) {
+  const [tipo, i] = chave.split(':');
+  if (tipo === 'sisbia') G.sisbia.splice(+i, 1); else G.proprios.splice(+i, 1);
+  erroBanco(); montarBancoDoPasso1();
+}
+// Monta o banco com tudo o que foi aberto no passo 1.
+function montarBancoDoPasso1() {
+  G.r = null; G.pendentes = []; S.bancoSemPalavras = false;
+  let base = null;
+  if (G.sisbia.length) {
+    let leitura;
+    try { leitura = Gerador.juntarLeituras(G.sisbia.map(x => x.leitura)); }
+    catch (e) { erroBanco(e.chave); S.banco = null; return desenharPreparar(); }
+    const arquivo = G.sisbia.map(x => x.arquivo.replace(/\.pdf$/i, '')).join(' + ') + '.pdf';
+    let r = Gerador.gerarBanco(leitura, { arquivo, cursos: G.cursos });
+    // PDF sem o curso escrito e várias matrizes guardadas: usa a matriz que acabou de ser aberta.
+    if (r.precisaMatriz && !r.curso && G.matrizNova) r = Gerador.gerarBanco(leitura, { arquivo, cursos: G.cursos, matriz: G.matrizNova });
+    if (r.precisaMatriz) {
+      $('zona-matriz').classList.add('falta');
+      erroBanco(r.curso ? 'preparar.banco.faltaMatriz' : 'preparar.banco.faltaMatrizSemCurso', { curso: r.curso });
+      S.banco = null; return desenharPreparar();
+    }
+    if (r.erro === 'matrizOutroCurso') { $('zona-matriz').classList.add('falta'); erroBanco('gerador.erros.matrizOutroCurso', { matriz: r.resumo.cursoMatriz, curso: r.curso }); S.banco = null; return desenharPreparar(); }
+    G.r = r; G.pendentes = r.resumo.pendentes || [];
+    S.bancoSemPalavras = r.semPalavras;
+    if (r.ok) base = r.banco;
+    else if (!G.proprios.length && !G.pendentes.length) { erroBanco('gerador.erros.nenhumaQuestao'); S.banco = null; return desenharPreparar(); }
+    else base = { ...JSON.parse(JSON.stringify(r.banco || {})), formato: 'quiz-saep-banco', versao_formato: 1,
+      banco: { titulo: '', curso: r.curso, uso_pessoal: true }, capacidades: Object.fromEntries(Object.entries(r.matriz.capacidades).map(([k, c]) => [k, c.texto])), questoes: [], omitidas: r.resumo.omitidas };
+  }
+  // Bancos próprios: as perguntas se somam (V4-5). Código repetido fica uma vez.
+  const juntado = juntarProprios(base, G.proprios);
+  if (!juntado) { S.banco = null; return desenharPreparar(); }
+  abrirBancoDeTexto(JSON.stringify(juntado), false);
+}
+function juntarProprios(base, proprios) {
+  if (!base && !proprios.length) return null;
+  const b = base ? JSON.parse(JSON.stringify(base)) : JSON.parse(JSON.stringify(proprios[0].json));
+  const resto = base ? proprios : proprios.slice(1);
+  const ids = new Set((b.questoes || []).map(q => q.id));
+  const titulos = [b.banco.titulo].filter(Boolean);
+  for (const p of resto) {
+    const j = p.json;
+    titulos.push(j.banco && j.banco.titulo || p.arquivo);
+    b.capacidades = { ...(j.capacidades || {}), ...(b.capacidades || {}) };
+    for (const q of j.questoes || []) if (!q.rascunho && !ids.has(q.id)) { ids.add(q.id); b.questoes.push(q); }
+  }
+  b.banco.titulo = titulos.join(' + ') || t('preparar.banco.semTitulo');
+  if (!b.banco.curso) b.banco.curso = (proprios.find(p => p.json.banco && p.json.banco.curso) || { json: { banco: {} } }).json.banco.curso || '';
+  if (!b.questoes.length) return b; // lerBanco avisa
+  return b;
+}
+async function abrirBancoDeTexto(texto, seguir = true) {
   try { S.banco = lerBanco(texto); }
-  catch (e) { S.banco = null; toast(e.chave ? t(e.chave, e.vars) : t('erros.bancoNaoEJson'), 7000); }
+  catch (e) { S.banco = null; if (seguir || G.sisbia.length || G.proprios.length) toast(e.chave ? t(e.chave, e.vars) : t('erros.bancoNaoEJson'), 7000); }
   ajustarNumeroQuestoes();
   desenharPreparar();
-  if (S.banco && !S.banco.problemas.length) irPasso(2);
+  if (seguir && S.banco && !S.banco.problemas.length) irPasso(2);
 }
+
+// ---- V4-2: tela para resolver alertas. Uma questão por vez: o professor escolhe a capacidade, marca a certa,
+// completa alternativas ou inclui a fórmula. A resolução fica guardada neste navegador pelo código da questão:
+// abrindo o mesmo PDF de novo, a questão já entra.
+const A = { i: 0 };
+function abrirAlertas() { A.i = 0; desenharAlerta(); $('pop-alertas').showModal(); }
+function desenharAlerta() {
+  const lista = G.pendentes, el = $('alerta-corpo');
+  if (!lista.length) { $('pop-alertas').close(); return; }
+  A.i = Math.max(0, Math.min(lista.length - 1, A.i));
+  const p = lista[A.i], m = G.r && G.r.matriz;
+  $('alerta-num').textContent = t('alertas.num', { n: A.i + 1, total: lista.length, codigo: p.id });
+  $('alerta-motivo').textContent = t('alertas.motivo.' + p.motivo);
+  const editar = p.motivo === 'alternativas' || p.motivo === 'formula';
+  const letras = [...new Set([...Object.keys(p.alternativas || {}), ...(p.motivo === 'alternativas' ? ['A', 'B', 'C', 'D'] : [])])].sort();
+  const caps = m ? Object.entries(m.capacidades) : [];
+  const sug = p.sugestoes || [];
+  let h = '';
+  if (editar) {
+    h += `<label class="campo"><span>${esc(t('criar.editor.contexto'))}</span><textarea id="al-contexto" rows="3">${esc(p.contexto || '')}</textarea></label>`;
+    h += `<label class="campo"><span>${esc(t('criar.editor.comando'))}</span><textarea id="al-comando" rows="2">${esc(p.comando || '')}</textarea></label>`;
+  } else {
+    if (p.contexto) h += `<p class="al-contexto">${esc(p.contexto)}</p>`;
+  }
+  if (p.imagem) h += `<img class="al-imagem" src="${p.imagem}" alt="">`;
+  if (!editar) h += `<p class="al-comando"><b>${esc(p.comando || '')}</b></p>`;
+  h += `<fieldset class="al-alternativas"><legend>${esc(t(p.motivo === 'capacidade' || p.motivo === 'formula' ? 'alertas.alternativas' : 'alertas.marqueCerta'))}</legend>`;
+  for (const L of letras) {
+    const marcada = p.gabarito === L ? ' checked' : '';
+    const podeMarcar = p.motivo === 'gabarito' || p.motivo === 'alternativas';
+    h += `<div class="al-alt${p.gabarito === L ? ' certa' : ''}">${podeMarcar ? `<input type="radio" name="al-gab" value="${L}"${marcada} aria-label="${esc(t('alertas.certaE', { letra: L }))}">` : `<span class="al-marca" aria-label="${p.gabarito === L ? esc(t('alertas.certaE', { letra: L })) : ''}">${p.gabarito === L ? '✓' : ''}</span>`}<b>${L})</b> ` +
+      (editar ? `<textarea data-letra="${L}" rows="1">${esc((p.alternativas || {})[L] || '')}</textarea>` : `<span>${esc((p.alternativas || {})[L] || '')}</span>`) + '</div>';
+  }
+  h += '</fieldset>';
+  if (p.motivo === 'capacidade') {
+    h += `<label class="campo"><span>${esc(t('alertas.capacidade'))}</span><select id="al-cap"><option value="">${esc(t('alertas.escolha'))}</option>` +
+      caps.map(([k, c]) => `<option value="${esc(k)}">${esc(k)}${sug.includes(k) ? ' ★' : ''} · ${esc(String(c.texto || '').slice(0, 110))}</option>`).join('') + '</select></label>';
+    if (sug.length) h += `<p class="suave">${esc(t('alertas.sugestoes', { lista: sug.slice(0, 2).join(' ou ') }))}</p>`;
+  }
+  if (p.motivo === 'formula') h += `<p class="suave">${esc(t('alertas.formulaAjuda'))}</p>`;
+  el.innerHTML = h;
+  $('al-anterior').disabled = A.i === 0;
+  $('al-proxima').disabled = A.i >= lista.length - 1;
+  $('al-erro').textContent = '';
+}
+function incluirAlerta() {
+  const p = G.pendentes[A.i]; if (!p) return;
+  const res = {};
+  if (p.motivo === 'alternativas' || p.motivo === 'formula') {
+    res.contexto = $('al-contexto').value.trim(); res.comando = $('al-comando').value.trim();
+    res.alternativas = {}; for (const ta of document.querySelectorAll('#alerta-corpo textarea[data-letra]')) res.alternativas[ta.dataset.letra] = ta.value.trim();
+    if (p.motivo === 'formula') res.incluirFormula = true;
+  }
+  const g = document.querySelector('#alerta-corpo input[name="al-gab"]:checked');
+  if (g) res.gabarito = g.value;
+  if (p.motivo === 'capacidade') { res.capacidade = $('al-cap').value; if (!res.capacidade) { $('al-erro').textContent = t('alertas.faltaCapacidade'); return; } }
+  if ((p.motivo === 'gabarito' || p.motivo === 'alternativas') && !res.gabarito) { $('al-erro').textContent = t('alertas.faltaCerta'); return; }
+  if (res.alternativas && Object.values(res.alternativas).filter(Boolean).length < 4) { $('al-erro').textContent = t('alertas.faltaAlternativas'); return; }
+  Gerador.guardarResolucao(p.id, res);
+  const antes = G.pendentes.length;
+  montarBancoDoPasso1();
+  // Resolveu um alerta e apareceu outro (ex.: marcou a certa, mas a capacidade ficou incerta): a mesma questão continua na tela.
+  const mesma = G.pendentes.findIndex(x => x.id === p.id);
+  if (mesma >= 0) { A.i = mesma; desenharAlerta(); $('al-erro').textContent = t('alertas.aindaFalta'); return; }
+  if (G.pendentes.length < antes) toast(t('alertas.incluida', { codigo: p.id }));
+  desenharAlerta();
+}
+
 // P1 (aprovado 18/12): slider que começa no máximo (= questões sem alerta; as com alerta já ficam fora do banco).
 function ajustarNumeroQuestoes() {
   const b = S.banco, n = $('n-questoes'); if (!b) return;
@@ -261,8 +415,18 @@ function mudarTempo(w, valor) {
 }
 
 // ---- Passo 2: turma (M1: ao escolher a turma, mostra quem está nela; M2: "editar turma selecionada") ----
+// V4-6 (19/12): ao criar a turma, o curso já vem marcado com o curso do banco aberto (se estiver na lista de cursos).
+function cursoDoBanco() {
+  const c = S.banco && S.banco.curso; if (!c) return '';
+  const todos = [...new Set([...(S.cursosTodos || []), ...S.escolas.colegios.flatMap(x => x.cursos)])];
+  return todos.find(x => semAcento(x) === semAcento(c)) || '';
+}
 function desenharPassoTurma() {
   const salvas = S.turmas.turmas, modo = S.turmaModo;
+  // Turma nova com o curso ainda vazio: marca o curso do banco (uma vez por banco aberto).
+  if (modo === 'nova' && !S.editando && S.cursoDoBancoUsado !== S.banco && !$('t-curso').value && cursoDoBanco()) {
+    S.cursoDoBancoUsado = S.banco; preencherEscolas($('t-colegio').value, cursoDoBanco(), $('t-serie').value);
+  }
   $('turma-salvas').hidden = modo !== 'salva';
   $('turma-nova').hidden = modo !== 'nova';
   $('turma-sem-lista').hidden = modo !== 'semLista';
@@ -334,7 +498,7 @@ async function carregarCursos() {
 }
 function mudarModoTurma(modo) {
   S.turmaModo = modo; $('t-aviso').textContent = '';
-  if (modo === 'nova') { S.editando = null; $('t-nome').value = t('turma.nomePadrao', { n: S.turmas.turmas.length + 1 }); $('t-nomes').value = ''; preencherEscolas('', '', ''); }
+  if (modo === 'nova') { S.editando = null; $('t-nome').value = t('turma.nomePadrao', { n: S.turmas.turmas.length + 1 }); $('t-nomes').value = ''; preencherEscolas('', cursoDoBanco(), ''); S.cursoDoBancoUsado = S.banco; }
   if (modo === 'editar') {
     const tu = S.turmas.turmas.find(x => x.nome === S.turmas.atual); if (!tu) return;
     S.editando = { nomeOriginal: tu.nome }; S.turmaModo = 'nova';
@@ -390,6 +554,27 @@ function desenharPassoHistorico() {
   seguir.textContent = t(nPart ? 'preparar.historico.verResumo' : 'preparar.historico.pular');
   seguir.classList.toggle('pri', !!nPart); seguir.classList.toggle('grande', !!nPart);
   $('b-limpar-historico').hidden = !nPart;
+  desenharFiltroTurmas();
+}
+// V4-9 (19/12): o professor escolhe quais turmas dos relatórios abertos entram nas barras de escolha, no resumo e nas insígnias.
+// ESCOLHA DE CLAUDE: a dificuldade (pontos) continua usando todos os relatórios abertos; todas começam marcadas.
+const chaveTurma = p => p.turma || '';
+function historicoFiltrado() { return S.historico.filter(p => !S.turmasFora.has(chaveTurma(p))); }
+function desenharFiltroTurmas() {
+  const grupos = new Map();
+  for (const p of S.historico) {
+    const k = chaveTurma(p), g = grupos.get(k) || { ids: new Set(), info: [p.colegio, p.serie].filter(Boolean).join(' · ') };
+    g.ids.add(p.id); grupos.set(k, g);
+  }
+  const el = $('filtro-turmas');
+  el.hidden = grupos.size < 1 || !S.historico.length;
+  if (el.hidden) { el.innerHTML = ''; return; }
+  const atual = (turmaAtual() || {}).nome;
+  const itens = [...grupos].sort(([a], [b]) => (b === atual) - (a === atual) || a.localeCompare(b, 'pt-BR', { numeric: true }));
+  el.innerHTML = `<p class="filtro-titulo">${esc(t('preparar.historico.filtroTitulo'))}</p><div class="filtro-lista">` + itens.map(([k, g]) =>
+    `<label class="check filtro-turma${k === atual ? ' atual' : ''}"><input type="checkbox" data-turma="${esc(k)}"${S.turmasFora.has(k) ? '' : ' checked'}>
+      <span><b>${esc(k || t('preparar.historico.semTurma'))}</b>${k === atual ? ` <small>${esc(t('preparar.historico.estaTurma'))}</small>` : ''}
+      <small class="suave">${esc(tn('preparar.historico.partidas', g.ids.size))}${g.info ? ' · ' + esc(g.info) : ''}</small></span></label>`).join('') + '</div>';
 }
 async function abrirHistorico(arquivos) {
   const { lerAnexo } = await import('./pdf.js');
@@ -406,8 +591,8 @@ async function abrirHistorico(arquivos) {
 // Só entram as partidas desta turma (o anexo guarda o nome da turma desde a V2) e as antigas sem turma.
 function partidasDaTurma() {
   const tu = turmaAtual();
-  if (!tu) return S.historico;
-  return S.historico.filter(p => !p.turma || p.turma === tu.nome);
+  if (!tu) return historicoFiltrado();
+  return historicoFiltrado().filter(p => !p.turma || p.turma === tu.nome);
 }
 function graficoEvolucao(ev) {
   const pts = ev.filter(e => e.taxa != null);
@@ -468,7 +653,7 @@ function desenharResumo() {
 
 // ---- Passo 5: configuração do quiz (V2-5). A engrenagem da partida abre estes mesmos campos (V2-6). ----
 function desenharPassoConfig() {
-  $('n-questoes').disabled = false; $('k-embaralhar').disabled = false;
+  for (const el of camposDaPartida()) el.disabled = false;
 }
 // Lê os campos da configuração. Na partida, vale na hora: o prazo da questão em andamento muda pela diferença.
 function lerConfiguracao() {
@@ -481,6 +666,14 @@ function lerConfiguracao() {
   Som.ligarSons($('k-sons').checked);
   if ($('s-tema').value !== S.tema) aplicarTema($('s-tema').value);
   $('o-questoes').textContent = $('n-questoes').value;
+}
+
+// V4-17: sliders de volume (mesa de som). Mudam na hora, também na engrenagem durante a partida.
+function desenharVolumes() {
+  const v = Som.volumesAtuais();
+  for (const el of document.querySelectorAll('[data-vol]')) el.value = Math.round(100 * v[el.dataset.vol]);
+  for (const el of document.querySelectorAll('[data-vol-out]')) el.textContent = Math.round(100 * v[el.dataset.volOut]);
+  $('mesa-som').classList.toggle('desligada', !$('k-sons').checked);
 }
 
 // ---- Passo 6: entrega das placas (P2, V3): a lista abre num pop-up ----
@@ -535,13 +728,14 @@ function abrirPopCelular() {
 }
 // A preparação terminou ("Confirmar lista") e ainda não há partida: o botão "Começar partida" vale no PC e no celular.
 function podeComecarAgora(semCelular = false) {
-  return !S.partida && !!S.banco && S.alcancado >= PASSOS.length && document.body.dataset.tela === 'preparar' && (semCelular || S.pares > 0);
+  return !S.partida && !!S.banco && S.alcancado >= PASSOS.length && document.body.dataset.tela === 'preparar' && (semCelular || S.pares > 0 || S.webcamModo);
 }
 function desenharPopCelular() {
   mostrarConexao();
   const naPartida = !!S.partida && S.partida.fase !== 'fim';
   const podeComecar = !naPartida && podeComecarAgora(true);
-  const ok = S.pares > 0;
+  const ok = S.pares > 0 || S.webcamModo;
+  desenharWebcamPop();
   $('pop-celular').classList.toggle('na-partida', naPartida);
   $('pop-celular').classList.toggle('conectado', ok);
   // P5 (decidido 18/12): sinal visual de "esperando o celular ler o QR code".
@@ -550,7 +744,7 @@ function desenharPopCelular() {
   $('b-comecar').hidden = !podeComecar;
   $('b-comecar').disabled = !ok;
   $('b-comecar-sem').hidden = !podeComecar || ok || !$('k-teste').checked;
-  $('aviso-comecar').textContent = podeComecar && !ok ? t('preparar.avisoSemCelular') : (naPartida ? t(ok ? 'preparar.celular.partidaConectado' : 'preparar.celular.partidaCaiu') : '');
+  $('aviso-comecar').textContent = podeComecar && !ok ? t('preparar.avisoSemCelular') : (naPartida ? t(S.pares > 0 ? 'preparar.celular.partidaConectado' : S.webcamModo ? 'webcam.naPartida' : 'preparar.celular.partidaCaiu') : '');
   $('b-pop-fechar').textContent = t(naPartida ? 'preparar.celular.voltarPartida' : 'preparar.celular.fechar');
 }
 
@@ -578,7 +772,7 @@ async function iniciarConexao() {
         const antes = S.pares; S.pares = n; mostrarConexao();
         if (document.body.dataset.tela === 'preparar') desenharPassos();
         const emJogo = S.partida && S.partida.fase !== 'fim';
-        if (emJogo && n === 0 && antes > 0) { abrirPopCelular(); toast(t('preparar.celular.partidaCaiu'), 6000); }
+        if (emJogo && n === 0 && antes > 0 && !S.webcamModo) { abrirPopCelular(); toast(t('preparar.celular.partidaCaiu'), 6000); }
         if ($('pop-celular').open) desenharPopCelular();
         // Reconectou durante a partida: avisa e fecha o pop-up sozinho.
         if (emJogo && n > 0 && antes === 0 && $('pop-celular').open) setTimeout(() => { if (S.pares > 0 && $('pop-celular').open) $('pop-celular').close(); }, 1500);
@@ -591,13 +785,50 @@ async function iniciarConexao() {
     $('estado-conexao').textContent = t('preparar.celular.semInternet');
   }
 }
+// ---------- V4-14: webcam do PC ----------
+function webcam() {
+  if (!S.webcam) S.webcam = new Webcam({ video: $('w-video'), canvas: $('w-canvas'), aoLer: receberLeituras, rotulo: rotuloPlaca,
+    placasValidas: () => S.partida ? S.partida.placas : Turma.placasDaPartida(turmaAtual(), nSemLista()), quadros: S.cfg.leitura_quadros_para_confirmar || 2 });
+  return S.webcam;
+}
+function moverPrevia(destino) { const d = $(destino); if ($('webcam-previa').parentElement !== d) d.appendChild($('webcam-previa')); }
+async function preencherCameras() {
+  const cams = await listarCameras(), sel = $('s-webcam'), atual = sel.value || (S.webcam && S.webcam.deviceId) || '';
+  sel.innerHTML = cams.map((c, i) => `<option value="${esc(c.deviceId)}">${esc(c.label || t('webcam.cameraN', { n: i + 1 }))}</option>`).join('');
+  if (atual && cams.some(c => c.deviceId === atual)) sel.value = atual;
+}
+function desenharWebcamPop() {
+  $('k-webcam').checked = !!S.webcamModo;
+  $('webcam-config').hidden = !S.webcamModo;
+}
+// Na preparação, a prévia aparece no pop-up para mirar a câmera; na partida, só no escaneamento.
+async function ligarWebcamPrevia() {
+  const naPartida = !!S.partida && S.partida.fase !== 'fim';
+  if (naPartida) return;
+  moverPrevia('webcam-lugar-pop');
+  $('webcam-estado').textContent = t('webcam.ligando');
+  try { await webcam().ligar($('s-webcam').value || null); $('webcam-estado').textContent = t('webcam.mire'); await preencherCameras(); }
+  catch (e) { console.warn(e); $('webcam-estado').textContent = t(String(e && e.message) === 'opencv' ? 'webcam.erroLeitor' : 'webcam.erroCamera'); }
+}
+function sincronizarWebcam() {
+  const p = S.partida;
+  if (!S.webcamModo || !p || p.fase === 'fim') { $('webcam-painel').hidden = true; if (S.webcam && !$('pop-celular').open) S.webcam.desligar(); return; }
+  const escaneando = p.fase === 'escaneamento' && document.body.dataset.tela === 'jogo';
+  $('webcam-painel').hidden = !escaneando;
+  if (escaneando) {
+    moverPrevia('webcam-painel');
+    const chave = p.indice;
+    if (S.webcamQuestao !== chave) { webcam().zerar(); S.webcamQuestao = chave; }
+    webcam().ligar(S.webcam.deviceId).catch(e => { console.warn(e); toast(t('webcam.erroCamera'), 7000); });
+  } else if (S.webcam) S.webcam.desligar();
+}
 function mostrarConexao() {
   const txt = S.pares ? t(S.pares === 1 ? 'preparar.celular.conectado1' : 'preparar.celular.conectadoN', { n: S.pares }) : t('preparar.celular.aguardando');
   $('estado-conexao').textContent = txt;
   $('estado-conexao').classList.toggle('ok', S.pares > 0);
   for (const id of ['j-celulares', 'b-celular-prep']) {
-    $(id).textContent = S.pares ? t('jogo.celulares', { n: S.pares }) : t('jogo.semCelular');
-    $(id).classList.toggle('ok', S.pares > 0);
+    $(id).textContent = S.pares ? t('jogo.celulares', { n: S.pares }) : S.webcamModo ? t('webcam.botao') : t('jogo.semCelular');
+    $(id).classList.toggle('ok', S.pares > 0 || !!S.webcamModo);
   }
 }
 
@@ -666,15 +897,18 @@ function comecarPartida() {
   S.turmaNome = tu ? tu.nome : '';
   const tuInfo = tu || {};
   S.turmaInfo = { colegio: tuInfo.colegio || null, curso: tuInfo.curso || null, serie: tuInfo.serie || null };
-  // Rodada dinâmica "O dobro ou nada" (V3): PROVISÓRIO, na última questão quando ligada na configuração.
-  const dobro = $('k-dobro').checked ? [n - 1] : [];
-  S.partida = new Partida({ banco: b, questoes: lista.slice(0, n), placas, historico: somarHistorico(S.historico), dobroOuNada: dobro });
+  // Rodadas dinâmicas (V4-7): "O dobro ou nada" na última questão; as outras em questões sorteadas.
+  const rodadas = [...($('k-dobro').checked ? ['dobro'] : []), ...RODADAS_SORTEADAS.filter(x => $('k-r-' + x).checked)];
+  S.partida = new Partida({ banco: b, questoes: lista.slice(0, n), placas, historico: somarHistorico(S.historico), rodadas,
+    metaTurma: Math.max(0.05, Math.min(1, (+S.cfg.meta_turma_pct || 80) / 100)) });
+  if (S.partida.rodadasFora.includes('mare')) toast(t('config.rodadaFora'), 7000);
   S.historicoGravado = false;
   S.fontes = sortearFontes(placas, S.tema);
   S.insigBase = partidasDaTurma();
   S.insig = calcularInsignias(S.insigBase); S.novas = [];
   S.histAlt = false;
   S.partida.iniciar();
+  Som.tocarMusica();
   if ($('pop-celular').open) $('pop-celular').close();
   mostrarTela('jogo');
   entrarFase();
@@ -692,8 +926,9 @@ function desenharQuestao() {
   const img = $('q-imagem');
   if (r.q.imagem) { img.src = r.q.imagem; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; }
   $('q-apos').textContent = r.q.apos_imagem || ''; $('q-apos').hidden = !r.q.apos_imagem;
-  $('quadro').classList.toggle('dobro', !!r.dobro);
-  if (r.dobro) selo.textContent = t('jogo.dobro.selo');
+  $('quadro').classList.toggle('dobro', !!r.especial);
+  if (r.especial) $('quadro').dataset.especial = r.especial; else delete $('quadro').dataset.especial;
+  if (r.especial) selo.textContent = textoRodada(r, 'selo');
   $('q-alternativas').innerHTML = p.alternativasNaTela().map(a => `<li data-letra="${a.letra}" data-original="${esc(a.original)}"><span class="letra">${a.letra}</span><span class="texto">${esc(a.texto)}</span><span class="hist" aria-hidden="true"></span></li>`).join('');
   $('quadro').scrollTop = 0;
   desenharHistAlt();
@@ -705,7 +940,7 @@ function desenharQuestao() {
 // no Resultado, uma barra sólida a mais = esta partida.
 function histDaQuestao() {
   const p = S.partida; if (!p || !p.rodada) return null;
-  return escolhasHistoricas(S.historico, p.rodada.q.id, { turma: S.turmaNome || null, serie: (S.turmaInfo || {}).serie || null });
+  return escolhasHistoricas(historicoFiltrado(), p.rodada.q.id, { turma: S.turmaNome || null, serie: (S.turmaInfo || {}).serie || null });
 }
 function histDisponivel() {
   const p = S.partida; if (!p || !p.rodada || p.fase === 'fim') return false;
@@ -751,11 +986,24 @@ function desenharApresentacao() {
   $('a-nivel').textContent = r.nivel ? t('jogo.apresentacao.nivel', { nivel: t('niveis.' + r.nivel) }) : t('jogo.apresentacao.semNivel');
   const cod = r.q.capacidade, txt = cod ? p.capacidades[cod] : null;
   $('a-cap').textContent = cod ? (txt ? t('jogo.apresentacao.capacidade', { codigo: cod, texto: txt }) : t('jogo.apresentacao.capacidadeSoCodigo', { codigo: cod })) : t('jogo.apresentacao.semCapacidade');
-  $('a-dobro').hidden = !r.dobro;
-  $('apres').classList.toggle('dobro', !!r.dobro);
+  $('a-dobro').hidden = !r.especial;
+  $('apres').classList.toggle('dobro', !!r.especial);
+  if (r.especial) {
+    $('apres').dataset.especial = r.especial;
+    $('a-especial-titulo').textContent = textoRodada(r, 'titulo');
+    $('a-especial-regra').textContent = textoRodada(r, 'regra');
+  } else delete $('apres').dataset.especial;
   const a = $('apres'); a.classList.remove('entrando'); void a.offsetWidth; a.classList.add('entrando');
   animarContadores(a);
-  Som.tocar(r.dobro ? 'dobroOuNada' : 'apresentacao');
+  Som.tocar(r.especial ? 'dobroOuNada' : 'apresentacao');
+}
+// Textos das rodadas dinâmicas, com bônus (metade dos pontos), meta e % de acertos.
+function textoRodada(r, parte) {
+  const P = r.P, res = r.resultado;
+  return t(`jogo.rodadas.${r.especial}.${parte}`, {
+    bonus: num(Math.round(P / 2)), ganha: num(3 * P), meta: Math.round(100 * (S.partida.metaTurma || 0.8)),
+    pct: res && res.taxa != null ? Math.round(100 * res.taxa) : 0,
+  });
 }
 
 // A questão nunca sai da tela: se não couber, a letra diminui até caber (mínimo 60%).
@@ -830,6 +1078,7 @@ function entrarFase() {
   if (p.fase !== 'apresentacao') desenharHistAlt();
   iniciarTimer();
   desenharFaixa();
+  sincronizarWebcam();
   desenharControles();
   requestAnimationFrame(ajustarTamanho);
   enviarEstado();
@@ -897,6 +1146,14 @@ function desenharFaixa() {
     if (S.proj.ganhos) {
       const mud = res.linhas.filter(l => l.delta !== 0 || l.piscar);
       h += `<div class="bloco"><p class="bloco-titulo">${esc(t('jogo.faixa.ganhos'))}</p><div class="chips">${mud.length ? mud.map(l => `<span class="chip ${l.delta > 0 ? 'ganhou' : 'perdeu'}${l.piscar ? ' piscar' : ''}">${nomeHTML(l.placa)} <b data-de="0" data-ate="${l.delta}" data-sinal="1">0</b></span>`).join('') : `<span class="suave">${esc(t('jogo.faixa.ninguem'))}</span>`}</div></div>`;
+    }
+    if (res.especial) {
+      const e = res.especial;
+      h += `<div class="bloco rodada-res${e.aconteceu ? ' aconteceu' : ''}" data-especial="${e.tipo}"><p class="bloco-titulo">${esc(textoRodada(r, e.aconteceu ? 'sim' : 'nao'))}</p>`;
+      if (e.tipo === 'duplas') {
+        h += `<div class="chips duplas">${e.duplas.map(d => `<span class="chip dupla${d.premiada ? ' certo' : ''}">${d.placas.map(x => nomeHTML(x)).join(' <i class="dupla-e">+</i> ')}${d.premiada ? ` <b data-de="0" data-ate="${e.bonus}" data-sinal="1">0</b>` : ''}</span>`).join('')}</div>`;
+      }
+      h += '</div>';
     }
     if (S.novas.length) {
       h += `<div class="bloco novas-insig"><p class="bloco-titulo">${esc(t('insignias.novas'))}</p><div class="chips">${S.novas.map(x => `<span class="chip insig-nova${TEMPORARIAS.has(x.tipo) ? ' temporaria' : ''}">${ICONE_INSIG[x.tipo]} ${nomeHTML(x.placa)} <small>${esc(t('insignias.' + x.tipo + '.nome'))}</small></span>`).join('')}</div></div>`;
@@ -981,7 +1238,7 @@ function simularLeituras() {
 function abrirEngrenagem() {
   $('lugar-config-dialogo').appendChild($('form-config'));
   const naPartida = !!S.partida && S.partida.fase !== 'fim';
-  $('n-questoes').disabled = naPartida; $('k-embaralhar').disabled = naPartida;
+  for (const el of camposDaPartida()) el.disabled = naPartida;
   $('config').showModal();
 }
 function aoMudarConfig() {
@@ -1045,6 +1302,7 @@ function desenharPodio() {
 }
 function mostrarFim() {
   const p = S.partida;
+  Som.pararMusica();
   mostrarTela('fim');
   if (!S.historicoGravado) { S.historico.push(p.resumoParaHistorico(S.turmaNome, S.turmaInfo)); S.historicoGravado = true; }
   atualizarInsignias(true);
@@ -1120,14 +1378,18 @@ function ligar() {
   for (const b of document.querySelectorAll('.b-inicio')) b.addEventListener('click', () => mostrarTela('inicio'));
 
   // Passo 1: banco
-  $('f-pdf').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; abrirPdfDoSisbia(f); });
-  $('f-matriz').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; abrirMatrizDoCurso(f); });
-  for (const [zona, abrir] of [['zona-pdf', abrirPdfDoSisbia], ['zona-matriz', abrirMatrizDoCurso]]) {
+  for (const id of ['f-pdf', 'f-matriz']) $(id).addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; abrirArquivosPasso1(fs); });
+  for (const zona of ['zona-pdf', 'zona-matriz']) {
     const z = $(zona);
     z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('sobre'); });
     z.addEventListener('dragleave', () => z.classList.remove('sobre'));
-    z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('sobre'); abrir(e.dataTransfer.files[0]); });
+    z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('sobre'); abrirArquivosPasso1(e.dataTransfer.files); });
   }
+  $('lista-arquivos').addEventListener('click', e => { const b = e.target.closest('[data-tirar]'); if (b) tirarArquivo(b.dataset.tirar); });
+  $('b-alertas').addEventListener('click', abrirAlertas);
+  $('al-incluir').addEventListener('click', incluirAlerta);
+  $('al-anterior').addEventListener('click', () => { A.i--; desenharAlerta(); });
+  $('al-proxima').addEventListener('click', () => { A.i++; desenharAlerta(); });
   $('b-exemplo').addEventListener('click', async () => { S.bancoSemPalavras = false; abrirBancoDeTexto(await (await fetch('exemplo/banco-exemplo.json')).text()); });
   $('b-banco-seguir').addEventListener('click', () => irPasso(2));
   // Passo 2: turma
@@ -1152,7 +1414,12 @@ function ligar() {
     if (!S.historico.length) { S.historicoPulado = true; S.alcancado = Math.max(S.alcancado, 4); irPasso(5); }
     else irPasso(4);
   });
-  confirmarDuplo($('b-limpar-historico'), () => { S.historico = []; desenharPreparar(); });
+  confirmarDuplo($('b-limpar-historico'), () => { S.historico = []; S.turmasFora.clear(); desenharPreparar(); });
+  $('filtro-turmas').addEventListener('change', e => {
+    const k = e.target.dataset.turma; if (k == null) return;
+    if (e.target.checked) S.turmasFora.delete(k); else S.turmasFora.add(k);
+    S.alcancado = Math.min(S.alcancado, 3); desenharPassos();
+  });
   // Passo 4: resumo
   $('b-resumo-seguir').addEventListener('click', () => irPasso(5));
   // Passo 5: configuração
@@ -1174,6 +1441,9 @@ function ligar() {
   });
   $('curso-lista').addEventListener('input', e => { if (e.target.id === 't-curso-filtro') { S.cursosFiltro = e.target.value; desenharCursos(); } });
   $('form-config').addEventListener('change', aoMudarConfig);
+  $('mesa-som').addEventListener('input', e => { const c = e.target.dataset.vol; if (c) { Som.mudarVolume(c, e.target.value / 100); desenharVolumes(); } });
+  $('mesa-som').addEventListener('change', e => { const c = e.target.dataset.vol; if (c) Som.tocar(c === 'comemoracao' ? 'cemPorCento' : 'resultado'); });
+  $('k-sons').addEventListener('change', desenharVolumes);
   $('form-config').addEventListener('input', e => { if (e.target.type === 'number') aoMudarConfig(); });
   // Passo 6: entrega das placas
   $('t-lista').addEventListener('click', e => {
@@ -1191,13 +1461,22 @@ function ligar() {
   // Pop-up do celular
   $('b-celular-prep').addEventListener('click', abrirPopCelular);
   $('j-celulares').addEventListener('click', abrirPopCelular);
+  // V4-14: webcam do PC
+  $('k-webcam').addEventListener('change', e => {
+    S.webcamModo = e.target.checked;
+    desenharPopCelular(); mostrarConexao();
+    if (S.webcamModo) ligarWebcamPrevia(); else if (S.webcam) S.webcam.desligar();
+    if (document.body.dataset.tela === 'preparar') desenharPassos();
+  });
+  $('s-webcam').addEventListener('change', () => { if (S.webcam) S.webcam.deviceId = $('s-webcam').value; ligarWebcamPrevia(); });
+  $('pop-celular').addEventListener('close', () => { if (!S.partida || S.partida.fase === 'fim') { if (S.webcam) S.webcam.desligar(); } });
   $('b-comecar').addEventListener('click', comecarPartida);
   $('b-comecar-sem').addEventListener('click', comecarPartida);
   // Engrenagem na partida
   $('b-engrenagem').addEventListener('click', abrirEngrenagem);
   $('config').addEventListener('close', () => {
     $('lugar-config').appendChild($('form-config'));
-    $('n-questoes').disabled = false; $('k-embaralhar').disabled = false;
+    for (const el of camposDaPartida()) el.disabled = false;
     aoMudarConfig();
   });
 
@@ -1253,7 +1532,9 @@ async function iniciar() {
   $('k-nomes').checked = S.cfg.nomes_na_projecao !== false;
   $('k-teste').checked = params.has('teste');
   $('k-dobro').checked = !!S.cfg.dobro_ou_nada;
+  for (const x of RODADAS_SORTEADAS) $('k-r-' + x).checked = !!(S.cfg.rodadas || {})[x];
   $('k-sons').checked = !!S.cfg.sons_provisorios;
+  desenharVolumes();
   desenharTempos();
   lerConfiguracao();
   S.turmaModo = S.turmas.turmas.length ? 'salva' : 'nova';

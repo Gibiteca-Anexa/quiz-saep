@@ -10,11 +10,11 @@
   },
   "preparar": {
     "banco": {
-      "titulo": "Abra a avaliação do SISBIA",
-      "ajuda": "Coloque aqui o PDF da avaliação e a planilha da matriz SAEP do curso. O app monta as questões sozinho. Tudo é lido só neste navegador; nada vai para a internet.",
-      "pdf": "PDF da avaliação",
+      "titulo": "Abra as perguntas",
+      "ajuda": "Coloque aqui o PDF da avaliação do SISBIA (pode ser mais de um, do mesmo curso) e a planilha da matriz SAEP do curso. O PDF do seu banco de perguntas próprias também entra, sozinho ou junto. Tudo é lido só neste navegador; nada vai para a internet.",
+      "pdf": "PDFs das avaliações ou do seu banco",
       "matriz": "Planilha da matriz SAEP",
-      "pdfArrastar": "ou arraste o PDF para cá",
+      "pdfArrastar": "ou arraste os PDFs para cá",
       "pdfLendo": "Lendo {arquivo}…",
       "pdfLido": "{arquivo}: {n} questões",
       "matrizArrastar": "ou arraste a planilha (.xls) para cá",
@@ -27,7 +27,21 @@
       "resumo": "{n} questões prontas para jogar.",
       "problemas": "{n} questões foram puladas por problema no arquivo:",
       "omitidas": "{n} questões do PDF ficaram fora do quiz (o relatório da partida lista quais).",
-      "usoPessoal": "As questões são do SISBIA: uso pessoal, em sala."
+      "usoPessoal": "As questões são do SISBIA: uso pessoal, em sala.",
+      "pdfMais": "Para somar, arraste mais PDFs para cá",
+      "proprioLido": "{arquivo}: {n} perguntas próprias",
+      "tirar": "Tirar {arquivo}",
+      "matrizEmUso": "Em uso: {curso}, matriz de {ano}",
+      "matrizOutroAno": "Atenção: esta planilha é da matriz de {ano}, mas as palavras-chave do app foram feitas com a de {anoPalavras}. Algumas capacidades podem sair erradas; confira nos testes.",
+      "matrizTrocar": "Para trocar a matriz, arraste a planilha nova na caixa da matriz.",
+      "repetidas": "{n} questões repetidas entre os PDFs ficaram uma vez só.",
+      "resolvidas": "{n} questões com alerta resolvido por você entraram.",
+      "pdfsOutroCurso": "Os PDFs são de cursos diferentes. Para somar, use avaliações do mesmo curso.",
+      "ehRelatorio": "{arquivo} é um relatório de partida. Abra-o no passo \"Já jogou com esta turma?\".",
+      "semTitulo": "Banco",
+      "proprioLido1": "{arquivo}: 1 pergunta própria",
+      "resolvidas1": "1 questão com alerta resolvido por você entrou.",
+      "escolherPdf": "Escolher PDFs"
     },
     "historico": {
       "titulo": "Já jogou com esta turma?",
@@ -42,7 +56,12 @@
       "abrirMais": "Abrir mais relatórios",
       "pular": "Pular",
       "tituloTurma": "Já jogou com a turma {turma}?",
-      "verResumo": "Ver resumo da turma"
+      "verResumo": "Ver resumo da turma",
+      "filtroTitulo": "Turmas que entram nas barras de escolha, no resumo e nas insígnias:",
+      "semTurma": "Sem turma (relatórios antigos)",
+      "estaTurma": "esta turma",
+      "partidas": "{n} partidas",
+      "partidas1": "1 partida"
     },
     "turma": {
       "titulo": "Monte a turma",
@@ -201,11 +220,6 @@
       "capacidadeSoCodigo": "Capacidade {codigo}",
       "semCapacidade": "Capacidade não informada no banco"
     },
-    "dobro": {
-      "titulo": "O dobro ou nada",
-      "regra": "Acertou: o seu total da partida dobra. Errou: o seu total da partida zera.",
-      "selo": "O dobro ou nada"
-    },
     "hist": {
       "estaPartida": "esta partida",
       "estaTurma": "esta turma ({n} respostas)",
@@ -213,6 +227,51 @@
       "outrasSeries": "outras séries",
       "outrasTurmasN": "outras turmas ({n})",
       "outrasSeriesN": "outras séries ({n})"
+    },
+    "rodadas": {
+      "dobro": {
+        "titulo": "O dobro ou nada",
+        "regra": "Acertou: o seu total da partida dobra. Errou: o seu total da partida zera.",
+        "selo": "O dobro ou nada",
+        "sim": "O dobro ou nada: quem acertou dobrou o total; quem errou zerou.",
+        "nao": "O dobro ou nada: ninguém respondeu."
+      },
+      "consenso": {
+        "titulo": "Consenso",
+        "regra": "Se todos mostrarem a mesma letra e ela for a certa, todos ganham {bonus} pontos de bônus.",
+        "selo": "Consenso",
+        "sim": "Consenso! Todos acertaram: +{bonus} para cada um.",
+        "nao": "Sem consenso: a questão valeu os pontos normais."
+      },
+      "meta": {
+        "titulo": "Meta da turma",
+        "regra": "Meta: {meta}% de acertos. Se a turma bater a meta, todos que responderam ganham {bonus} pontos, até quem errou.",
+        "selo": "Meta da turma: {meta}%",
+        "sim": "Meta batida ({pct}%)! Todos que responderam: +{bonus}.",
+        "nao": "Meta não batida ({pct}% de {meta}%)."
+      },
+      "mare": {
+        "titulo": "Contra a maré",
+        "regra": "Questão difícil. Se menos de 30% acertarem, quem acertou ganha o dobro.",
+        "selo": "Contra a maré",
+        "sim": "Contra a maré! Só {pct}% acertaram: quem acertou ganhou o dobro.",
+        "nao": "{pct}% acertaram: a questão valeu os pontos normais."
+      },
+      "tudo": {
+        "titulo": "Tudo ou nada",
+        "regra": "Certeza e acerto: o triplo ({ganha} pontos). Certeza e erro: perde o triplo. Dúvida joga normal.",
+        "selo": "Tudo ou nada",
+        "sim": "Tudo ou nada: certeza valeu o triplo.",
+        "nao": "Tudo ou nada: ninguém respondeu."
+      },
+      "duplas": {
+        "titulo": "Duplas secretas",
+        "regra": "O app sorteou duplas escondidas. Se os dois da dupla acertarem, os dois ganham {bonus} pontos.",
+        "selo": "Duplas secretas",
+        "sim": "Duplas secretas reveladas! Dupla em que os dois acertaram: +{bonus} para cada um.",
+        "nao": "Duplas secretas reveladas: nenhuma dupla acertou junta.",
+        "titulo2": "As duplas"
+      }
     }
   },
   "placar": {
@@ -285,7 +344,11 @@
       "imagem": "[imagem da questão: veja no quiz]",
       "pontos": "{n} pts",
       "acerto": "{p} de acerto",
-      "semResposta": "Sem resposta: {lista}"
+      "semResposta": "Sem resposta: {lista}",
+      "rodada": "Rodada dinâmica: {nome} ({situacao})",
+      "rodadaSim": "aconteceu",
+      "rodadaNao": "não aconteceu",
+      "duplaPremiada": "(bônus)"
     },
     "r3": {
       "titulo": "R3. Certeza x acerto",
@@ -402,10 +465,26 @@
     "mais": "Mais meio minuto",
     "minutos": "{n} min",
     "minutosCurto": "{n}",
-    "grupoExtras": "Extras (V3, provisórios)",
-    "dobroOuNada": "Rodada O dobro ou nada na última questão",
+    "grupoExtras": "Extras",
     "tema": "Tema visual",
-    "sons": "Sons provisórios (marcadores para revisar)"
+    "sons": "Sons ligados (por enquanto, marcadores provisórios)",
+    "grupoRodadas": "Rodadas dinâmicas",
+    "rodadasAjuda": "Cada rodada ligada acontece uma vez, numa questão sorteada. O dobro ou nada fica na última.",
+    "rodadas": {
+      "dobro": "O dobro ou nada",
+      "consenso": "Consenso",
+      "meta": "Meta da turma",
+      "mare": "Contra a maré (só em questão difícil)",
+      "tudo": "Tudo ou nada",
+      "duplas": "Duplas secretas"
+    },
+    "rodadaFora": "Contra a maré não entrou nesta partida: nenhuma questão é difícil pelo histórico.",
+    "grupoSom": "Som",
+    "volume": {
+      "musica": "Música",
+      "placar": "Efeitos de placar",
+      "comemoracao": "Comemoração"
+    }
   },
   "resumo": {
     "titulo": "Resumo da turma {turma}",
@@ -719,5 +798,47 @@
     "baixarMatriz": "Baixar matriz SAEP do SISBIA",
     "baixarAvaliacao": "Baixar avaliação do SISBIA",
     "abreNovaAba": "Abre o SISBIA em outra aba. Precisa do login do SENAI."
+  },
+  "alertas": {
+    "linha": "{n} questões ficaram de fora por alerta.",
+    "abrir": "Resolver alertas",
+    "titulo": "Resolver alertas",
+    "ajuda": "Uma questão por vez. Resolva e clique em \"Incluir no banco\", ou passe para a próxima e ela fica de fora. O que você resolver fica guardado neste navegador: abrindo o mesmo PDF de novo, a questão já entra.",
+    "num": "Questão {n} de {total} · código {codigo}",
+    "motivo": {
+      "capacidade": "O app não teve certeza da capacidade",
+      "gabarito": "O gabarito desta questão não veio no PDF",
+      "alternativas": "Faltam alternativas ou o comando",
+      "formula": "Tem fórmula escrita em código (LaTeX)"
+    },
+    "alternativas": "Alternativas (a certa está marcada)",
+    "marqueCerta": "Marque a alternativa certa",
+    "certaE": "A certa é a {letra}",
+    "capacidade": "Capacidade desta questão",
+    "escolha": "Escolha a capacidade",
+    "sugestoes": "As palavras-chave apontaram para {lista} (★), sem certeza.",
+    "formulaAjuda": "O projetor mostra o texto como está. Se quiser, troque a fórmula por texto simples (ex.: x² + 1) antes de incluir.",
+    "faltaCapacidade": "Escolha a capacidade.",
+    "faltaCerta": "Marque a alternativa certa.",
+    "faltaAlternativas": "Preencha pelo menos 4 alternativas.",
+    "aindaFalta": "Resolvido. Ainda falta um detalhe nesta questão:",
+    "incluida": "Questão {codigo} incluída no banco.",
+    "anterior": "Anterior",
+    "deixarFora": "Deixar de fora, próxima",
+    "incluir": "Incluir no banco",
+    "fechar": "Fechar",
+    "linha1": "1 questão ficou de fora por alerta."
+  },
+  "webcam": {
+    "usar": "Sem celular? Escanear com a webcam deste computador",
+    "ajuda": "A webcam lê as placas sem conexão entre aparelhos. Você perde a mobilidade de andar pela sala: os estudantes mostram a placa para a câmera.",
+    "camera": "Câmera",
+    "cameraN": "Câmera {n}",
+    "ligando": "Ligando a câmera e o leitor…",
+    "mire": "Câmera ligada. Mire na turma: placas lidas ganham um contorno.",
+    "erroCamera": "Não foi possível ligar a webcam. Confira se ela está conectada e se o navegador tem permissão.",
+    "erroLeitor": "Não foi possível carregar o leitor de placas.",
+    "botao": "📷 Webcam",
+    "naPartida": "A webcam deste computador lê as placas no escaneamento."
   }
 }

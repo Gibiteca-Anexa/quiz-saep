@@ -1,20 +1,21 @@
 {
-  "_leia": "Pontos de som da V3 (decidido 18/12: por enquanto SEM som). Cada evento tem um marcador provisório (bip, plim, brilho, botao ou buzina) que só toca com 'Sons provisórios' ligado na engrenagem, para o professor revisar onde cada efeito entra. Quando um efeito for escolhido, coloque o caminho do arquivo em 'arquivo' (ex.: 'tema/sons/pausar.mp3') e ele passa a tocar no lugar do marcador. 'categoria' = grupo da futura mixagem de volume.",
+  "_leia": "Pontos de som da V3 (decidido 18/12: por enquanto SEM som). Cada evento tem um marcador provisório (bip, plim, brilho, botao ou buzina) que só toca com 'Sons provisórios' ligado na engrenagem, para o professor revisar onde cada efeito entra. Quando um efeito for escolhido, coloque o caminho do arquivo em 'arquivo' (ex.: 'tema/sons/pausar.mp3') e ele passa a tocar no lugar do marcador. 'categoria' = slider de volume na engrenagem (decidido 19/12, V4-17): musica, placar (efeitos de placar: todos os outros) ou comemoracao.",
   "eventos": {
-    "apresentacao":   { "provisorio": "brilho", "categoria": "transicoes", "arquivo": null, "quando": "começa a Apresentação de uma questão" },
-    "questao":        { "provisorio": "botao",  "categoria": "transicoes", "arquivo": null, "quando": "a questão aparece" },
-    "barra":          { "provisorio": "bip",    "categoria": "tempo",      "arquivo": null, "quando": "a barra em pavio aparece" },
-    "prorrogacao":    { "provisorio": "buzina", "categoria": "tempo",      "arquivo": null, "quando": "começa a prorrogação" },
-    "pausar":         { "provisorio": "botao",  "categoria": "tempo",      "arquivo": null, "quando": "o professor pausa o tempo (V3-3)" },
-    "despausar":      { "provisorio": "botao",  "categoria": "tempo",      "arquivo": null, "quando": "o professor despausa o tempo (V3-3)" },
-    "mais2":          { "provisorio": "botao",  "categoria": "tempo",      "arquivo": null, "quando": "+2 min" },
-    "escaneamento":   { "provisorio": "bip",    "categoria": "leitura",    "arquivo": null, "quando": "começa o escaneamento" },
-    "leitura":        { "provisorio": "plim",   "categoria": "leitura",    "arquivo": null, "quando": "uma placa é lida" },
+    "apresentacao":   { "provisorio": "brilho", "categoria": "placar", "arquivo": null, "quando": "começa a Apresentação de uma questão" },
+    "questao":        { "provisorio": "botao",  "categoria": "placar", "arquivo": null, "quando": "a questão aparece" },
+    "barra":          { "provisorio": "bip",    "categoria": "placar",      "arquivo": null, "quando": "a barra em pavio aparece" },
+    "prorrogacao":    { "provisorio": "buzina", "categoria": "placar",      "arquivo": null, "quando": "começa a prorrogação" },
+    "pausar":         { "provisorio": "botao",  "categoria": "placar",      "arquivo": null, "quando": "o professor pausa o tempo (V3-3)" },
+    "despausar":      { "provisorio": "botao",  "categoria": "placar",      "arquivo": null, "quando": "o professor despausa o tempo (V3-3)" },
+    "mais2":          { "provisorio": "botao",  "categoria": "placar",      "arquivo": null, "quando": "+2 min" },
+    "escaneamento":   { "provisorio": "bip",    "categoria": "placar",     "arquivo": null, "quando": "começa o escaneamento" },
+    "leitura":        { "provisorio": "plim",   "categoria": "placar",     "arquivo": null, "quando": "uma placa é lida" },
     "resultado":      { "provisorio": "brilho", "categoria": "placar",     "arquivo": null, "quando": "o resultado aparece" },
     "cemPorCento":    { "provisorio": "brilho", "categoria": "comemoracao","arquivo": null, "quando": "100% de acerto na questão" },
     "insignia":       { "provisorio": "plim",   "categoria": "comemoracao","arquivo": null, "quando": "alguém ganha uma insígnia" },
-    "dobroOuNada":    { "provisorio": "buzina", "categoria": "comemoracao","arquivo": null, "quando": "anúncio da rodada O dobro ou nada" },
+    "dobroOuNada":    { "provisorio": "buzina", "categoria": "placar",     "arquivo": null, "quando": "anúncio de uma rodada dinâmica (O dobro ou nada, Consenso, Meta da turma, Contra a maré, Tudo ou nada, Duplas secretas)" },
     "placar":         { "provisorio": "brilho", "categoria": "placar",     "arquivo": null, "quando": "placar entre questões" },
+    "musica":         { "provisorio": null,     "categoria": "musica",     "arquivo": null, "repetir": true, "quando": "música de fundo durante a partida (só toca quando houver arquivo)" },
     "podio":          { "provisorio": "brilho", "categoria": "comemoracao","arquivo": null, "quando": "ranking final (pódio)" }
   }
 }

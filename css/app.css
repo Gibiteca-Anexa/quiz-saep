@@ -458,6 +458,17 @@ body.celular { min-height: 100vh; }
 .dobro-regra { margin: 4px 0 0; font-size: clamp(16px, 1.5vw, 22px); }
 .quadro.dobro { border-color: var(--cor-perigo); }
 .quadro.dobro .q-valor { background: var(--cor-perigo); color: #fff; }
+/* Rodadas dinâmicas da V4 (arte provisória: mesma moldura do dobro ou nada, cor dourada nas de bônus) */
+.apresentacao[data-especial="consenso"] .apres-dobro, .apresentacao[data-especial="meta"] .apres-dobro,
+.apresentacao[data-especial="duplas"] .apres-dobro, .apresentacao[data-especial="mare"] .apres-dobro { border-color: var(--cor-ouro); background: color-mix(in srgb, var(--cor-ouro) 12%, transparent); }
+.apresentacao[data-especial="consenso"] .dobro-titulo, .apresentacao[data-especial="meta"] .dobro-titulo,
+.apresentacao[data-especial="duplas"] .dobro-titulo, .apresentacao[data-especial="mare"] .dobro-titulo { color: var(--cor-ouro); }
+.quadro[data-especial="consenso"], .quadro[data-especial="meta"], .quadro[data-especial="duplas"], .quadro[data-especial="mare"] { border-color: var(--cor-ouro); }
+.quadro[data-especial="consenso"] .q-valor, .quadro[data-especial="meta"] .q-valor, .quadro[data-especial="duplas"] .q-valor, .quadro[data-especial="mare"] .q-valor { background: var(--cor-ouro); color: #1b1530; }
+.rodada-res .bloco-titulo { font-weight: 700; }
+.rodada-res.aconteceu .bloco-titulo { color: var(--cor-ouro); }
+.chip.dupla .dupla-e { opacity: .6; font-style: normal; margin: 0 2px; }
+.explica.curta { margin: 0 0 6px; font-size: 14px; }
 
 /* Celular: carregando, quem falta escanear, switch do histórico */
 .cel-carregando { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; background: var(--cor-fundo); }
@@ -580,3 +591,41 @@ body.celular { min-height: 100vh; }
 #tela-criar .resumo-num { display: flex; gap: 12px; flex-wrap: wrap; }
 #tela-criar .resumo-num div { flex: 1 1 140px; padding: 10px 14px; border-radius: var(--raio-pequeno); background: #fbf8f1; border: 1px solid var(--janela-linha); color: var(--janela-texto); }
 #tela-criar .resumo-num b { display: block; font-size: 30px; font-family: var(--fonte-numeros); }
+
+/* V4: passo 1 com vários arquivos, matriz em uso e alertas */
+.lista-arquivos { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
+.lista-arquivos li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 10px; border-radius: var(--raio-pequeno); border: 1px solid var(--janela-linha); font-size: 15px; }
+.matriz-info p { margin: 4px 0; font-size: 14px; }
+.alertas-linha { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.config.pop-alertas { width: min(860px, 94vw); }
+.alerta-corpo { max-height: 58vh; overflow: auto; padding-right: 6px; }
+.alerta-corpo .al-contexto { white-space: pre-line; color: var(--cor-texto-suave); }
+.alerta-corpo .al-imagem { max-width: 100%; max-height: 240px; display: block; margin: 8px 0; background: #fff; }
+.al-alternativas { border: 0; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
+.al-alt { display: flex; align-items: flex-start; gap: 8px; padding: 4px 8px; border-radius: var(--raio-pequeno); }
+.al-alt.certa { background: color-mix(in srgb, var(--cor-certo) 22%, transparent); }
+.al-alt textarea { flex: 1; min-height: 2.2em; }
+.al-alt span { flex: 1; white-space: pre-line; }
+.alerta-corpo select { max-width: 100%; }
+.alerta-corpo textarea { width: 100%; }
+/* V4-9: filtro do histórico por turma */
+.filtro-turmas { margin: 10px 0; text-align: left; }
+.filtro-titulo { margin: 0 0 6px; font-weight: 600; }
+.filtro-lista { display: grid; gap: 4px; }
+.filtro-turma span { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.filtro-turma.atual b { text-decoration: underline; text-underline-offset: 3px; }
+/* V4-14: webcam do PC */
+.webcam-area { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--cor-linha); }
+.webcam-area .explica { margin: 2px 0 6px; font-size: 14px; }
+.webcam-previa { position: relative; width: 100%; max-width: 520px; aspect-ratio: 16 / 9; background: #000; border-radius: var(--raio-pequeno); overflow: hidden; }
+.webcam-previa video, .webcam-previa canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.webcam-painel { position: fixed; right: 16px; bottom: 96px; width: min(360px, 30vw); z-index: 30; box-shadow: 0 8px 30px rgba(0,0,0,.5); border-radius: var(--raio-pequeno); }
+.pop-celular .webcam-previa { max-width: 340px; }
+/* V4-17: mesa de som (sliders verticais por categoria) */
+.mesa-som { display: flex; gap: 22px; padding: 8px 4px 2px; }
+.mesa-som.desligada { opacity: .5; }
+.fader { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; text-align: center; width: 86px; }
+.fader input[type=range] { writing-mode: vertical-lr; direction: rtl; height: 110px; width: 28px; accent-color: var(--cor-primaria); }
+.fader output { font: 700 14px var(--fonte-numeros, inherit); }
+.alerta-corpo textarea { background: var(--cor-superficie-2); color: var(--cor-texto); border: 1px solid var(--cor-linha); border-radius: var(--raio-pequeno); padding: 6px 8px; font: inherit; font-size: 15px; resize: vertical; }
+.al-marca { width: 1.1em; color: var(--cor-certo); font-weight: 900; }

@@ -34,8 +34,71 @@ export function nomeDoCurso(curso, cursosConhecidos = []) {
 const curto = curso => curso.replace(/^T[ée]cnico (em|de)\s+/i, '');
 const slug = s => normalizar(s).trim().replace(/\s+/g, '-').slice(0, 60) || 'banco';
 
+export const RESOLVIVEIS = new Set(['capacidade', 'gabarito', 'alternativas', 'formula']);
+const LATEX = /\\\(|\\\[|\\frac|\\text\{/;
+
+// Uma questão do PDF → questão do banco, ou { motivo, pendente } quando fica de fora.
+// res (V4-2, resolução do professor guardada neste navegador): { gabarito, contexto, comando, alternativas, capacidade, incluirFormula }.
+export function prepararQuestao(q0, gab0, matriz, res = null) {
+  const q = { ...q0, alternativas: { ...q0.alternativas } };
+  let gab = gab0;
+  if (res) {
+    if (res.contexto != null) q.contexto = res.contexto;
+    if (res.comando != null) q.comando = res.comando;
+    if (res.alternativas) {
+      q.alternativas = {}; for (const [L, v] of Object.entries(res.alternativas)) if (String(v).trim()) q.alternativas[L] = String(v).trim();
+      q.letras = Object.keys(q.alternativas).sort(); q.temAlternativas = true;
+    }
+    if (res.gabarito) gab = res.gabarito;
+  }
+  const letras = q.letras || Object.keys(q.alternativas);
+  const pendente = { contexto: q.contexto, comando: q.comando, alternativas: { ...q.alternativas }, gabarito: gab && q.alternativas[gab] ? gab : null,
+    imagem: (q.imagens || [])[0]?.dados || null, apos_imagem: q.aposImagem || '' };
+  const fora = (motivo, extra = {}) => ({ motivo, pendente: { ...pendente, ...extra } });
+  // A ordem das verificações define o motivo mostrado quando há mais de um.
+  // V2: imagem do enunciado entra (recortada do PDF). Fica de fora só a alternativa em imagem (o quiz mostra
+  // alternativas em texto) e a imagem que não deu para recortar.
+  if (q.imagemNasAlternativas) return fora('imagemAlternativas');
+  const imagens = q.imagens || [];
+  if (q.imagem && (!imagens.length || imagens.some(i => !i.dados))) return fora('imagem');
+  if (imagens.length > 1) return fora('imagem'); // o banco tem uma imagem por questão: duas ou mais são juntadas antes (gerar.js)
+  const seguidas = letras.every((L, i) => L === LETRAS[i]);
+  if (!q.temAlternativas || letras.length < 4 || letras.length > 5 || !seguidas || letras.some(L => !q.alternativas[L]) || !q.comando) return fora('alternativas');
+  if (!gab || !q.alternativas[gab]) return fora('gabarito');
+  // Fórmula escrita em LaTeX (\( ... \)) não aparece direito no quiz: fica de fora, a não ser que o professor a inclua (V4-2).
+  const textos = [q.contexto, q.aposImagem || '', q.comando, ...Object.values(q.alternativas)];
+  if (!(res && res.incluirFormula) && textos.some(s => LATEX.test(s))) return fora('formula');
+
+  // 5 → 4: tira uma alternativa errada por sorteio repetível; as que ficam são renomeadas A–D na ordem do PDF.
+  let alternativas = { ...q.alternativas }, gabarito = gab, obs = '', sorteada = false;
+  if (letras.length === 5) {
+    const erradas = letras.filter(L => L !== gab);
+    const sai = erradas[Math.floor(aleatorio(sementeDe(q.codigo))() * erradas.length)];
+    const ficam = letras.filter(L => L !== sai);
+    alternativas = {}; ficam.forEach((L, i) => { alternativas[LETRAS[i]] = q.alternativas[L]; });
+    gabarito = LETRAS[ficam.indexOf(gab)];
+    obs = `Alternativa ${sai} do PDF removida por sorteio (semente = código); gabarito no PDF: ${gab}.`;
+    sorteada = true;
+  }
+  const nova = { id: q.codigo, capacidade: null, conhecimentos: [], contexto: q.contexto, comando: q.comando, alternativas, gabarito, fonte: 'SISBIA' };
+  if (imagens.length) {
+    nova.imagem = imagens[0].dados;
+    if (q.aposImagem) nova.apos_imagem = q.aposImagem;
+  }
+  if (res && res.capacidade && matriz && matriz.capacidades[res.capacidade]) {
+    nova.capacidade = res.capacidade; nova.capacidade_manual = true;
+  } else {
+    const cls = matriz ? classificar({ ...nova }, matriz) : { certa: false, placar: [] };
+    if (!cls.certa) return fora('capacidade', { sugestoes: (cls.placar || []).filter(x => x.s > 0).map(x => x.c) });
+    nova.capacidade = cls.capacidade; nova.conhecimentos = cls.conhecimentos;
+  }
+  if (obs) nova.obs = obs;
+  if (res) nova.alerta_resolvido = true;
+  return { questao: nova, sorteada };
+}
+
 // leitura: retorno de lerSisbia; matriz: retorno de lerMatriz (pode ser null: aí toda capacidade fica incerta).
-// opcoes: { arquivo: nome do PDF, cursosConhecidos: [...], agora: Date }
+// opcoes: { arquivo: nome do PDF, cursosConhecidos: [...], agora: Date, resolucoes: { codigo: resolução do professor } }
 // Retorna { ok, erro?, banco?, nomeArquivo?, resumo }
 export function montarBanco(leitura, matriz, opcoes = {}) {
   const arquivo = opcoes.arquivo || 'avaliacao.pdf';
@@ -55,50 +118,25 @@ export function montarBanco(leitura, matriz, opcoes = {}) {
 
   const vistos = new Set();
   const questoes = [];
-  const omitir = (id, motivo) => resumo.omitidas.push({ id, motivo });
+  const resolucoes = opcoes.resolucoes || {};
+  // V4-2: as omitidas que o professor pode resolver (capacidade, gabarito, alternativas, fórmula) voltam em "pendentes",
+  // com o texto lido do PDF, para a tela de alertas. Imagem nas alternativas não tem como resolver.
+  resumo.pendentes = []; resumo.resolvidas = 0;
   for (const q of leitura.questoes) {
     if (vistos.has(q.codigo)) { resumo.repetidas++; continue; }
     vistos.add(q.codigo);
-    const letras = q.letras || Object.keys(q.alternativas);
-    const textos = [q.contexto, q.aposImagem || '', q.comando, ...Object.values(q.alternativas)];
-    const gab = leitura.gabarito.get(q.codigo);
-    // A ordem das verificações define o motivo mostrado quando há mais de um.
-    // V2: imagem do enunciado entra (recortada do PDF). Fica de fora só a alternativa em imagem (o quiz mostra
-    // alternativas em texto) e a imagem que não deu para recortar.
-    if (q.imagemNasAlternativas) { omitir(q.codigo, 'imagemAlternativas'); continue; }
-    const imagens = q.imagens || [];
-    if (q.imagem && (!imagens.length || imagens.some(i => !i.dados))) { omitir(q.codigo, 'imagem'); continue; }
-    const seguidas = letras.every((L, i) => L === LETRAS[i]);
-    if (!q.temAlternativas || letras.length < 4 || !seguidas || letras.some(L => !q.alternativas[L]) || !q.comando) { omitir(q.codigo, 'alternativas'); continue; }
-    if (!gab || !q.alternativas[gab]) { omitir(q.codigo, 'gabarito'); continue; }
-    // Fórmula escrita em LaTeX (\( ... \)) não aparece direito no quiz: fica de fora como as imagens.
-    if (textos.some(s => /\\\(|\\\[|\\frac|\\text\{/.test(s))) { omitir(q.codigo, 'formula'); continue; }
-
-    // 5 → 4: tira uma alternativa errada por sorteio repetível; as que ficam são renomeadas A–D na ordem do PDF.
-    let alternativas = { ...q.alternativas }, gabarito = gab, obs = '';
-    if (letras.length === 5) {
-      const erradas = letras.filter(L => L !== gab);
-      const sai = erradas[Math.floor(aleatorio(sementeDe(q.codigo))() * erradas.length)];
-      const ficam = letras.filter(L => L !== sai);
-      alternativas = {}; ficam.forEach((L, i) => { alternativas[LETRAS[i]] = q.alternativas[L]; });
-      gabarito = LETRAS[ficam.indexOf(gab)];
-      obs = `Alternativa ${sai} do PDF removida por sorteio (semente = código); gabarito no PDF: ${gab}.`;
-      resumo.sorteadas++;
+    const res = resolucoes[q.codigo] || null;
+    const r = prepararQuestao(q, leitura.gabarito.get(q.codigo), matriz, res);
+    if (r.motivo) {
+      resumo.omitidas.push({ id: q.codigo, motivo: r.motivo });
+      if (RESOLVIVEIS.has(r.motivo)) resumo.pendentes.push({ id: q.codigo, motivo: r.motivo, ...r.pendente });
+      continue;
     }
-    const nova = { id: q.codigo, capacidade: null, conhecimentos: [], contexto: q.contexto, comando: q.comando, alternativas, gabarito, fonte: 'SISBIA' };
-    if (imagens.length) {
-      // O banco tem uma imagem por questão: duas ou mais são juntadas antes (gerar.js, juntarImagens).
-      if (imagens.length > 1) { omitir(q.codigo, 'imagem'); continue; }
-      nova.imagem = imagens[0].dados;
-      if (q.aposImagem) nova.apos_imagem = q.aposImagem;
-    }
-    const cls = matriz ? classificar({ ...nova }, matriz) : { certa: false };
-    if (!cls.certa) { omitir(q.codigo, 'capacidade'); continue; }
-    nova.capacidade = cls.capacidade; nova.conhecimentos = cls.conhecimentos;
-    if (obs) nova.obs = obs;
-    questoes.push(nova);
-    if (nova.imagem) resumo.comImagem++;
-    resumo.porCapacidade[cls.capacidade] = (resumo.porCapacidade[cls.capacidade] || 0) + 1;
+    if (res) resumo.resolvidas++;
+    if (r.sorteada) resumo.sorteadas++;
+    questoes.push(r.questao);
+    if (r.questao.imagem) resumo.comImagem++;
+    resumo.porCapacidade[r.questao.capacidade] = (resumo.porCapacidade[r.questao.capacidade] || 0) + 1;
   }
   resumo.entram = questoes.length;
   resumo.quantidadeConfere = resumo.quantidadeEsperada == null ? null : resumo.quantidadeEsperada === vistos.size;

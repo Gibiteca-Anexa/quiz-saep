@@ -1,6 +1,6 @@
 // Guarda os arquivos do app no aparelho para abrir sem internet depois da primeira visita.
 // Ao publicar uma versão nova, mude VERSAO para o navegador baixar tudo de novo.
-const VERSAO = 'quiz-saep-v4.0-rodadas-alertas-webcam-2026-12-19';
+const VERSAO = 'quiz-saep-v4.2-sons-2026-12-19';
 const ARQUIVOS = [
   './', 'index.html', 'celular.html', 'manifest.webmanifest',
   'css/app.css', 'tema/tema.css', 'tema/tema-escolar.css', 'textos/pt-BR.json', 'config/padrao.json',
@@ -10,6 +10,7 @@ const ARQUIVOS = [
   'js/som.js', 'js/fontes.js', 'js/insignias.js', 'js/escolhas.js', 'js/criar.js', 'js/pdf-banco.js', 'js/rodadas.js', 'js/webcam.js',
   'vendor/trystero.mjs', 'vendor/pdf-lib.mjs', 'vendor/qrcode.mjs', 'vendor/opencv.js',
   'tema/icones/ampulheta.svg', 'tema/icones/relogio.svg', 'tema/icones/podio.svg', 'tema/icones/olho-fechado.svg', 'tema/icones/icone.svg',
+  'tema/sons/apresentacao.mp3', 'tema/sons/questao.mp3', 'tema/sons/barra.mp3', 'tema/sons/prorrogacao.mp3', 'tema/sons/mais2.mp3', 'tema/sons/escaneamento.mp3', 'tema/sons/leitura.mp3', 'tema/sons/resultado.mp3', 'tema/sons/cemPorCento.mp3', 'tema/sons/insignia.mp3', 'tema/sons/dobroOuNada.mp3', 'tema/sons/placar.mp3', 'tema/sons/podio.mp3', 'tema/sons/musica.mp3',
   'exemplo/banco-exemplo.json',
   'gerador/', 'gerador/index.html', 'css/gerador.css',
   'js/gerador/app-gerador.js', 'js/gerador/extrair.js', 'js/gerador/sisbia.js', 'js/gerador/capacidade.js', 'js/gerador/montar.js', 'js/gerador/planilha.js', 'js/gerador/gerar.js',

@@ -32,9 +32,19 @@
       ],
       "username": "000000002112996909",
       "credential": "QSwvTm2m95q67FMwRfEdtVQ36Hc="
+    },
+    {
+      "urls": [
+        "turn:standard.relay.metered.ca:80",
+        "turn:standard.relay.metered.ca:80?transport=tcp",
+        "turn:standard.relay.metered.ca:443",
+        "turns:standard.relay.metered.ca:443?transport=tcp"
+      ],
+      "username": "a6c1b2eb9db4ab17c7f15972",
+      "credential": "IvqXHAYvs/SnYQnj"
     }
   ],
-  "_servidores_turn_reserva": "V4-11 (decidido 19/12): para ter um TURN de reserva, acrescente um segundo item na lista servidores_turn (ex.: conta grátis da Metered Open Relay ou outra conta ExpressTURN), no mesmo formato. Os dois são tentados ao mesmo tempo; item sem usuário/senha é ignorado.",
+  "_servidores_turn_reserva": "V4-11 (decidido 19/12): o 2º item de servidores_turn é a reserva: conta grátis da Metered (app quiz-saep, do Gibitecário; plano grátis usa standard.relay.metered.ca). Para trocar, mude usuário/senha ali. Os dois são tentados ao mesmo tempo; item sem usuário/senha é ignorado.",
   "_servidores_turn": "DECIDIDO 17/12: ExpressTURN grátis (conta do Gibitecário, 1000 GB/mês). Se parar, troque usuário/senha aqui. Servidor TURN para o celular conectar quando está no mesmo Wi-Fi do PC (sem ele, só conecta em redes diferentes). Formato: [{ \"urls\": \"turn:endereco:3478\", \"username\": \"...\", \"credential\": \"...\" }]",
   "leitura_quadros_para_confirmar": 2,
   "_leitura_quadros_para_confirmar": "Do leitor aprovado: no vídeo, a placa só conta depois de aparecer igual em 2 quadros.",
@@ -44,6 +54,6 @@
   "_rodadas": "DECIDIDO 19/12 (V4-7): cada rodada começa desligada; ligada, acontece uma vez numa questão sorteada, nunca duas na mesma; Contra a maré só em questão difícil. Bônus = metade dos pontos da questão.",
   "meta_turma_pct": 80,
   "_meta_turma_pct": "PROVISÓRIO (exemplo do plano): meta da rodada Meta da turma, em % de acertos de quem respondeu.",
-  "sons_provisorios": false,
-  "_sons_provisorios": "DECIDIDO 18/12: sem som por enquanto. Ligado na configuração, toca os marcadores provisórios (config/sons.json)."
+  "sons_provisorios": true,
+  "_sons_provisorios": "V4-16 (19/12): sons reais em config/sons.json. PROVISÓRIO (escolha de Claude): começa ligado. Desligado = silêncio."
 }

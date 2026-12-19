@@ -467,7 +467,7 @@
     "minutosCurto": "{n}",
     "grupoExtras": "Extras",
     "tema": "Tema visual",
-    "sons": "Sons ligados (por enquanto, marcadores provisórios)",
+    "sons": "Sons ligados",
     "grupoRodadas": "Rodadas dinâmicas",
     "rodadasAjuda": "Cada rodada ligada acontece uma vez, numa questão sorteada. O dobro ou nada fica na última.",
     "rodadas": {

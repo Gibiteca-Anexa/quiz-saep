@@ -70,7 +70,7 @@ Palavra-chave casa a palavra inteira; `*` no fim casa o começo da palavra; `|2`
 | Cores, fontes, molduras, durações das animações | `tema/tema.css` (tema Padrão) e `tema/tema-escolar.css` (#Escolar, provisório até a V4) |
 | Colégios, cursos e séries | `config/escolas.json` |
 | Palavras-chave do gerador por curso (capacidade automática) | `config/palavras-chave/<curso>.json` |
-| Sons de cada momento (hoje só marcadores provisórios) | `config/sons.json`: ponha o caminho do arquivo em `arquivo` |
+| Sons de cada momento (arquivos em `tema/sons/`, todos CC0; créditos em `tema/sons/CREDITOS.md`) | `config/sons.json`: caminho do arquivo em `arquivo` |
 | Fontes sorteadas para os nomes (#Escolar: 100 fontes do Google Fonts escolhidas pelo professor; licenças em `tema/fontes/licencas/`) | `config/fontes.json` + arquivos em `tema/fontes/` |
 | Tempos padrão, tamanho do kit, estado inicial dos botões, rodadas, meta da turma | `config/padrao.json` (o que está marcado PROVISÓRIO ainda não foi decidido) |
 | Servidores TURN (o 2º é a reserva: os dois são tentados juntos) | `config/padrao.json`, `servidores_turn` |

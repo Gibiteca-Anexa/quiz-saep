@@ -54,6 +54,6 @@
   "_rodadas": "DECIDIDO 19/12 (V4-7): cada rodada começa desligada; ligada, acontece uma vez numa questão sorteada, nunca duas na mesma; Contra a maré só em questão difícil. Bônus = metade dos pontos da questão.",
   "meta_turma_pct": 80,
   "_meta_turma_pct": "PROVISÓRIO (exemplo do plano): meta da rodada Meta da turma, em % de acertos de quem respondeu.",
-  "sons_provisorios": false,
-  "_sons_provisorios": "DECIDIDO 18/12: sem som por enquanto. Ligado na configuração, toca os marcadores provisórios (config/sons.json)."
+  "sons_provisorios": true,
+  "_sons_provisorios": "V4-16 (19/12): sons reais em config/sons.json. PROVISÓRIO (escolha de Claude): começa ligado. Desligado = silêncio."
 }

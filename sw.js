@@ -1,6 +1,6 @@
 // Guarda os arquivos do app no aparelho para abrir sem internet depois da primeira visita.
 // Ao publicar uma versão nova, mude VERSAO para o navegador baixar tudo de novo.
-const VERSAO = 'quiz-saep-v4.3-marcoA-2026-12-20';
+const VERSAO = 'quiz-saep-v4.3-etapa1-2026-12-20';
 const ARQUIVOS = [
   './', 'index.html', 'celular.html', 'manifest.webmanifest',
   'css/app.css', 'tema/tema.css', 'tema/tema-escolar.css', 'textos/pt-BR.json', 'config/padrao.json',

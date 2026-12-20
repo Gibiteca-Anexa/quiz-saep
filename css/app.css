@@ -7,7 +7,7 @@ h1, h2 { font-family: var(--fonte-titulo); line-height: 1.15; margin: 0 0 .4em; 
 h1 { font-size: clamp(26px, 3.2vw, 42px); }
 h2 { font-size: 20px; }
 .suave { color: var(--cor-texto-suave); }
-.aviso { color: var(--cor-aviso); min-height: 1.2em; margin: .4em 0; }
+.aviso { color: var(--cor-aviso-texto, var(--cor-aviso)); min-height: 1.2em; margin: .4em 0; }
 .centro { text-align: center; }
 .sub { color: var(--cor-texto-suave); margin: 0; }
 a { color: var(--cor-primaria); }
@@ -21,7 +21,7 @@ a { color: var(--cor-primaria); }
 .btn.pri { background: var(--cor-primaria); color: var(--cor-texto-primaria); border-color: var(--cor-primaria); }
 .btn.grande { min-height: 56px; padding: 10px 28px; font-size: 20px; }
 .btn.fino { min-height: 36px; padding: 4px 12px; font-size: 14px; font-weight: 500; }
-.btn.perigo { border-color: var(--cor-perigo); color: var(--cor-perigo); background: transparent; }
+.btn.perigo { border-color: var(--cor-perigo); color: var(--cor-perigo-texto, var(--cor-perigo)); background: transparent; }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; pointer-events: none; }
 .btn[data-armado] { background: var(--cor-perigo); color: #fff; }
 .btn.toggle[aria-pressed="true"] { background: var(--cor-primaria); color: var(--cor-texto-primaria); border-color: var(--cor-primaria); }
@@ -48,7 +48,7 @@ a { color: var(--cor-primaria); }
 .qr { width: 180px; height: 180px; background: #fff; border-radius: var(--raio-pequeno); padding: 6px; }
 .qr svg { width: 100%; height: 100%; display: block; }
 .conexao { font-weight: 600; color: var(--cor-texto-suave); margin: 0 0 6px; }
-.conexao.ok { color: var(--cor-certo); }
+.conexao.ok { color: var(--cor-certo-texto, var(--cor-certo)); }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; visibility: hidden; background: var(--cor-superficie-2); color: var(--cor-texto);
   border: 1px solid var(--cor-linha); padding: 12px 18px; border-radius: var(--raio); box-shadow: var(--sombra); transition: transform var(--dur-entrada), opacity var(--dur-entrada), visibility var(--dur-entrada); z-index: 50; max-width: 90vw; }
 .toast.on { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; }
@@ -67,10 +67,12 @@ a { color: var(--cor-primaria); }
 .passo-pilula span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .passo-pilula .passo-n { flex: 0 0 auto; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--cor-superficie-2); font-family: var(--fonte-numeros); }
 .passo-pilula.pronto { color: var(--cor-texto); }
-.passo-pilula.pronto .passo-n { background: var(--cor-certo); color: #fff; }
+.passo-pilula.pronto .passo-n { background: var(--cor-certo); color: var(--cor-texto-sobre-verde); }
 .passo-pilula.atual { border-color: var(--cor-primaria); color: var(--cor-texto); background: color-mix(in srgb, var(--cor-primaria) 14%, transparent); }
 .passo-pilula.atual .passo-n { background: var(--cor-primaria); color: var(--cor-texto-primaria); }
-.passo-pilula:disabled { opacity: .45; cursor: default; }
+/* Item 4 (20/12): passo futuro legível (antes era transparência, 2,3:1); fica diferente pelo contorno tracejado e pelo número sem fundo. */
+.passo-pilula:disabled { cursor: default; border-style: dashed; color: var(--cor-texto-suave); font-weight: 500; }
+.passo-pilula:disabled .passo-n { background: transparent; border: 1px dashed var(--cor-linha); }
 .passo-pilula:focus-visible { outline: 3px solid var(--cor-primaria); outline-offset: 2px; }
 
 .janela { width: min(620px, 100%); background: var(--janela-fundo); color: var(--janela-texto); border-radius: calc(var(--raio) + 4px); padding: 28px 34px 30px; box-shadow: var(--janela-sombra); }
@@ -106,7 +108,6 @@ a { color: var(--cor-primaria); }
 
 /* Entrega das placas: "Placa 1 → Ana" com a marca de quem recebeu */
 .entrega { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 18px; max-height: 46vh; overflow: auto; }
-.entrega.muitos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .entrega li { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 18px; border-bottom: 1px solid var(--janela-linha); }
 .entrega .check { margin: 0; }
 .entrega .check-vazio { width: 20px; }
@@ -142,7 +143,7 @@ a { color: var(--cor-primaria); }
 /* Pop-up do celular (V2-2 e V2-3) */
 .config.pop-celular { width: min(640px, 94vw); }
 .pop-celular .link { color: var(--cor-texto-suave); }
-.pop-celular .aviso { color: var(--cor-aviso); }
+.pop-celular .aviso { color: var(--cor-aviso-texto, var(--cor-aviso)); }
 .pop-celular .linha.fim { align-items: center; }
 
 /* Resumo da turma (V2, passo 4): todas as partidas + última partida */
@@ -217,7 +218,9 @@ body.pc[data-tela="jogo"] { overflow: hidden; }
 .alternativas li[data-letra="D"] .letra { background: var(--cor-letra-D); color: var(--cor-texto-letra-D); }
 .alternativas .texto { padding-top: .15em; flex: 1 1 0; min-width: 0; }
 .alternativas li.certa { border-color: var(--destaque-certa); background: color-mix(in srgb, var(--destaque-certa) 14%, transparent); }
-.alternativas li.esmaecida { opacity: .4; }
+/* Item 4 (20/12): as erradas ficam mais discretas mas legíveis (texto suave, pelo menos 4,5:1); só a bolinha da letra apaga. */
+.alternativas li.esmaecida .texto { color: var(--cor-texto-suave); }
+.alternativas li.esmaecida .letra { opacity: .45; }
 /* M3: hover com borda sutil que brilha (referência: cartas em jogos de cartas digitais) */
 .alternativas li:not(.certa):not(.esmaecida):hover { border-color: var(--hover-alternativa); box-shadow: 0 0 14px color-mix(in srgb, var(--hover-alternativa) 60%, transparent), inset 0 0 10px color-mix(in srgb, var(--hover-alternativa) 25%, transparent); }
 
@@ -237,7 +240,7 @@ body.pc[data-tela="jogo"] { overflow: hidden; }
 /* Pausar (M6): congela também as animações da tela */
 body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-state: paused !important; }
 .faixa[data-fase="prorrogacao"] { background: color-mix(in srgb, var(--cor-prorrogacao) 12%, var(--cor-superficie)); }
-.faltam { margin: 0; color: var(--cor-aviso); font-weight: 700; font-size: clamp(16px, 1.4vw, 20px); }
+.faltam { margin: 0; color: var(--cor-aviso-texto, var(--cor-aviso)); font-weight: 700; font-size: clamp(16px, 1.4vw, 20px); }
 .faltam:empty { display: none; }
 .grade-placas.nomes .placa-num { min-width: 0; padding: 0 .7em; font-family: var(--fonte-texto); }
 .placa-num.falta { border-color: var(--cor-aviso); border-style: dashed; }
@@ -271,7 +274,7 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
 .grade-placas { display: flex; flex-wrap: wrap; gap: 6px; }
 .placa-num { display: inline-grid; place-items: center; min-width: 2.3em; height: 2.3em; padding: 0 .3em; border-radius: var(--raio-pequeno); font: 700 16px var(--fonte-numeros);
   background: var(--cor-superficie-2); color: var(--cor-texto-suave); border: 2px solid var(--cor-linha); }
-.placa-num.lida { background: var(--cor-certo); color: #fff; border-color: var(--cor-certo); }
+.placa-num.lida { background: var(--cor-certo); color: var(--cor-texto-sobre-verde); border-color: var(--cor-certo); }
 .placa-num.enviada { border-color: var(--cor-certo); color: var(--cor-texto); }
 .barra { position: relative; height: 34px; border-radius: 999px; background: var(--cor-superficie-2); overflow: hidden; }
 .barra-cheia { height: 100%; width: 0; background: var(--cor-certo); transition: width var(--dur-barra) cubic-bezier(.2, .8, .2, 1); }
@@ -402,6 +405,10 @@ body.celular { min-height: 100vh; }
   .tela { padding: 0; min-height: 0; }
   .janela { box-shadow: none; padding: 0; width: 100%; background: #fff; }
   .entrega { max-height: none; overflow: visible; font-size: 15pt; color: #000; }
+  .config.pop-entrega { height: auto; }
+  .pop-entrega .entrega { display: block !important; columns: 2; max-width: none; }
+  .pop-entrega .entrega li { break-inside: avoid; }
+  .entrega-cab { display: none !important; }
   .entrega li { border-bottom: 1px solid #999; }
   .entrega li.nao-recebeu { display: none; }
   .entrega .check { display: none; }
@@ -417,10 +424,20 @@ body.celular { min-height: 100vh; }
 @media (max-width: 720px) { .campos-escola { grid-template-columns: 1fr; } }
 
 /* P2: pop-up da entrega, colunas #placa | estudante, número da placa é um switch */
-.config.pop-entrega { width: min(760px, 94vw); }
-.entrega-cab { display: grid; grid-template-columns: 5.4em 1fr; gap: 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--cor-texto-suave); padding: 0 0 4px; border-bottom: 1px solid var(--cor-linha); }
+/* Item 5 da consultoria (20/12): a lista de entrega ocupa a tela inteira, em colunas lidas de cima para baixo
+   (placa 1, 2, 3… descendo), e os botões ficam sempre visíveis embaixo (item 3: nada cortado no #Escolar). */
+.config.pop-entrega { width: calc(100vw - 32px); max-width: none; height: calc(100vh - 32px); max-height: none; padding: 18px 28px 16px; }
+.pop-entrega[open] > form { display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 0; }
+.pop-entrega h2 { margin: 0; }
+.pop-entrega .explica { margin: 0; }
+.pop-entrega .entrega-cab, .pop-entrega .entrega { width: 100%; max-width: calc(var(--colunas, 1) * 440px); margin: 0 auto; }
+.entrega-cab { display: grid; grid-template-columns: repeat(var(--colunas, 1), minmax(0, 1fr)); column-gap: 28px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--cor-texto-suave); padding: 0 0 4px; border-bottom: 1px solid var(--cor-linha); }
+.entrega-cab .cab-col { display: grid; grid-template-columns: 5.4em 1fr; gap: 10px; }
+.pop-entrega .entrega { flex: 1 1 auto; min-height: 0; max-height: none; align-content: start; column-gap: 28px;
+  grid-auto-flow: column; grid-template-columns: repeat(var(--colunas, 1), minmax(0, 1fr)); grid-template-rows: repeat(var(--linhas, 1), auto); }
 .pop-entrega .entrega li { border-bottom-color: var(--cor-linha); }
-.pop-entrega .entrega { max-height: 58vh; }
+.pop-entrega .linha.fim { flex: none; margin: 0; padding-top: 8px; border-top: 1px solid var(--cor-linha); align-items: center; }
+.pop-entrega #placas-resumo { flex: none; margin: 0; }
 .switch-placa { flex: none; position: relative; width: 4.6em; height: 1.9em; border-radius: 999px; border: 2px solid var(--cor-certo); background: color-mix(in srgb, var(--cor-certo) 22%, transparent);
   color: var(--cor-texto); font: 700 17px var(--fonte-numeros); cursor: pointer; transition: background-color var(--dur-entrada), border-color var(--dur-entrada); }
 .switch-placa::after { content: ""; position: absolute; top: 3px; right: 4px; width: calc(1.9em - 12px); height: calc(1.9em - 12px); border-radius: 50%; background: var(--cor-certo); transition: right var(--dur-entrada), background-color var(--dur-entrada); }
@@ -430,7 +447,7 @@ body.celular { min-height: 100vh; }
 .switch-placa:not(.on)::after { right: calc(100% - 1.9em + 8px); background: var(--cor-perigo); }
 .switch-placa:not(.on) .sw-num { display: none; }
 .switch-placa:not(.on) .sw-x { display: block; }
-.switch-vazio { flex: none; width: 5.4em; font-size: 13px; color: var(--cor-aviso); }
+.switch-vazio { flex: none; width: 5.4em; font-size: 13px; color: var(--cor-aviso-texto, var(--cor-aviso)); }
 .pop-entrega .entrega li.nao-recebeu .nome-col { opacity: .45; text-decoration: line-through; }
 
 /* P5: QR esperando o celular (pulso lento a cada 2 s, celular desenhado) */
@@ -669,3 +686,9 @@ body.celular { min-height: 100vh; }
 .fader output { font: 700 14px var(--fonte-numeros, inherit); }
 .alerta-corpo textarea { background: var(--cor-superficie-2); color: var(--cor-texto); border: 1px solid var(--cor-linha); border-radius: var(--raio-pequeno); padding: 6px 8px; font: inherit; font-size: 15px; resize: vertical; }
 .al-marca { width: 1.1em; color: var(--cor-certo); font-weight: 900; }
+
+/* Item 6 da consultoria (20/12): no celular, a ajuda só aparece na tela de espera; o botão de encerrar
+   pede confirmação quando faltam placas (fica vermelho) e acende quando todas foram lidas. */
+body.celular:not(.esperando) .so-espera { display: none; }
+#c-principal[data-armado] { background: var(--cor-perigo); border-color: var(--cor-perigo); color: #fff; font-size: 18px; }
+#c-principal.todos-lidos { box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor-certo) 55%, transparent); }

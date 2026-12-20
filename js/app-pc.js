@@ -137,6 +137,8 @@ function animarContadores(raiz) {
 function irPasso(n) {
   S.passo = n; S.alcancado = Math.max(S.alcancado, n);
   desenharPreparar();
+  // Item 5 (20/12): o passo 6 é a própria lista de entrega em tela cheia, sem janela intermediária.
+  if (PASSOS[n - 1] === 'placas') abrirEntrega();
   const j = $('janela'); j.classList.remove('entrando'); void j.offsetWidth; j.classList.add('entrando');
   const foco = j.querySelector(`.passo[data-passo="${n}"] .btn.pri:not([hidden])`);
   if (foco) foco.focus({ preventScroll: true });
@@ -403,7 +405,8 @@ function ajustarNumeroQuestoes() {
 // P1: tempos com escolha rápida e −/+ com relógio. O valor fica num campo escondido (minutos).
 function desenharTempos() {
   for (const w of document.querySelectorAll('.tempo')) {
-    const alvo = $(w.dataset.alvo), v = +alvo.value;
+    // Item 8 (20/12): o tempo aparece sempre arredondado para meio minuto (antes chegou a mostrar "0,2333333 min").
+    const alvo = $(w.dataset.alvo), v = Math.round(+alvo.value * 2) / 2;
     w.querySelector('.tempo-valor').textContent = t('config.minutos', { n: String(v).replace('.', ',') });
     w.querySelector('.rapidos').innerHTML = w.dataset.rapidos.split(',').map(x => `<button type="button" class="rapido${+x === v ? ' on' : ''}" data-valor="${x}" aria-pressed="${+x === v}">${esc(t('config.minutosCurto', { n: x }))}</button>`).join('');
   }
@@ -683,10 +686,21 @@ function desenharPassoPlacas() {
   desenharEntrega();
   const tu = turmaAtual();
   $('placas-resumo-passo').textContent = tu ? $('placas-resumo').textContent : t('preparar.placas.ajudaSemLista', { n: nSemLista() });
-  // Ao chegar no passo, a lista já abre (a janela de trás continua com o botão para reabrir).
-  if (!$('pop-entrega').open && !desenharPassoPlacas.aberto) { desenharPassoPlacas.aberto = true; abrirEntrega(); }
 }
-function abrirEntrega() { desenharEntrega(); if (!$('pop-entrega').open) $('pop-entrega').showModal(); }
+function abrirEntrega() { desenharEntrega(); if (!$('pop-entrega').open) $('pop-entrega').showModal(); ajustarEntrega(); }
+// Item 5 (20/12): colunas lidas de cima para baixo (placa 1, 2, 3… descendo). Usa o menor número de colunas
+// em que a lista cabe na altura da tela, até 4; se nem assim couber, a lista rola.
+function ajustarEntrega() {
+  const el = $('t-lista'), cab = $('pop-entrega').querySelector('.entrega-cab'), n = el.children.length;
+  if (!$('pop-entrega').open || !n) { el.style.setProperty('--colunas', 1); cab.style.setProperty('--colunas', 1); return; }
+  el.style.setProperty('--colunas', 1); el.style.setProperty('--linhas', n);
+  const gap = parseFloat(getComputedStyle(el).rowGap) || 0, hLi = el.firstElementChild.offsetHeight + gap;
+  const porColuna = Math.max(1, Math.floor((el.clientHeight + gap) / hLi));
+  const cols = Math.min(4, Math.max(1, Math.ceil(n / porColuna)));
+  for (const x of [el, cab]) x.style.setProperty('--colunas', cols);
+  el.style.setProperty('--linhas', Math.ceil(n / cols));
+  cab.innerHTML = Array.from({ length: cols }, () => `<span class="cab-col"><span>${esc(t('preparar.placas.colPlaca'))}</span><span>${esc(t('preparar.placas.colEstudante'))}</span></span>`).join('');
+}
 function desenharEntrega() {
   const tu = turmaAtual();
   $('t-titulo-impressao').textContent = t('turma.tituloImpressao', { turma: tu ? tu.nome : '' });
@@ -704,8 +718,8 @@ function desenharEntrega() {
         aria-label="${esc(t(a.recebeu ? 'preparar.placas.recebeu' : 'preparar.placas.faltou', { n: a.placa, nome: a.nome }))}"><span class="sw-num">${a.placa}</span><span class="sw-x" aria-hidden="true">✕</span></button>`
         : `<span class="switch-vazio">${esc(t('turma.semPlaca'))}</span>`}
       <span class="nome-col">${esc(a.nome)}</span></li>`).join('');
-  $('t-lista').classList.toggle('muitos', tu.alunos.length > 12);
   atualizarResumoPlacas();
+  ajustarEntrega();
 }
 function atualizarResumoPlacas() {
   const tu = turmaAtual(); if (!tu) return;
@@ -746,6 +760,8 @@ function desenharPopCelular() {
   $('b-comecar-sem').hidden = !podeComecar || ok || !$('k-teste').checked;
   $('aviso-comecar').textContent = podeComecar && !ok ? t('preparar.avisoSemCelular') : (naPartida ? t(S.pares > 0 ? 'preparar.celular.partidaConectado' : S.webcamModo ? 'webcam.naPartida' : 'preparar.celular.partidaCaiu') : '');
   $('b-pop-fechar').textContent = t(naPartida ? 'preparar.celular.voltarPartida' : 'preparar.celular.fechar');
+  // Item 8 (20/12): "Abrir o leitor nesta máquina (teste)" só aparece no modo de teste.
+  $('link-celular').hidden = !$('k-teste').checked;
 }
 
 // =====================================================================
@@ -1512,7 +1528,11 @@ function ligar() {
   });
   $('b-abrir-entrega').addEventListener('click', abrirEntrega);
   $('t-imprimir').addEventListener('click', () => { document.body.classList.add('imprimindo-lista'); window.print(); document.body.classList.remove('imprimindo-lista'); });
-  $('b-confirmar-lista').addEventListener('click', () => { lerConfiguracao(); S.alcancado = PASSOS.length; desenharPassos(); abrirPopCelular(); enviarEstado(); });
+  $('b-confirmar-lista').addEventListener('click', () => { lerConfiguracao(); S.alcancado = PASSOS.length; S.listaConfirmada = true; desenharPassos(); abrirPopCelular(); enviarEstado(); });
+  // Item 5 (20/12): sem janela intermediária no passo 6. Fechar a lista antes de confirmar volta para a configuração.
+  $('pop-entrega').addEventListener('close', () => {
+    if (!S.listaConfirmada && !S.partida && S.passo === PASSOS.indexOf('placas') + 1) irPasso(S.passo - 1);
+  });
   // Pop-up do celular
   $('b-celular-prep').addEventListener('click', abrirPopCelular);
   $('j-celulares').addEventListener('click', abrirPopCelular);
@@ -1550,7 +1570,7 @@ function ligar() {
   $('b-csv').addEventListener('click', baixarCSV);
   // Item 7 (20/12): sem o relatório baixado, Nova partida pede um segundo clique e lembra que o app não guarda nada.
   const novaPartida = () => {
-    S.partida = null; S.timer = null; mostrarTela('preparar');
+    S.partida = null; S.timer = null; S.listaConfirmada = false; mostrarTela('preparar');
     irPasso(PASSOS.indexOf('resumo') + 1); enviarEstado();
   };
   $('b-nova').addEventListener('click', () => {
@@ -1569,6 +1589,7 @@ function ligar() {
   setInterval(tique, 250);
   addEventListener('resize', () => requestAnimationFrame(() => {
     ajustarTamanho();
+    ajustarEntrega();
     const tela = document.body.dataset.tela;
     if (tela === 'placar') ajustarColunas($('placar-lista'));
     if (tela === 'fim') ajustarColunas($('fim-lista'));

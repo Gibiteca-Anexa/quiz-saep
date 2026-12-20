@@ -429,6 +429,8 @@
     "carregando": "Conectando ao computador…",
     "carregandoAjuda": "Está demorando? Confira se o computador está com o código na tela e se os dois têm internet. Se precisar, leia o código de novo.",
     "faltam": "Faltam {n}: {nomes}",
+    "faltamN": "Faltam {n}.",
+    "encerrarFaltando": "Faltam {n}. Encerrar mesmo assim?",
     "todosLidos": "Todas as placas foram lidas.",
     "historico": "Mostrar escolhas (barras e %)",
     "historicoVazio": "Sem histórico desta questão nos relatórios carregados."
@@ -646,7 +648,7 @@
     }
   },
   "inicio": {
-    "sisbia": "Utilize as perguntas de uma avaliação do Sisbia",
+    "sisbia": "Utilize as perguntas de uma avaliação do SISBIA",
     "sisbiaNome": "Importar do SISBIA",
     "criar": "Utilize as suas próprias perguntas",
     "criarArrastar": "ou arraste aqui o PDF do seu banco",

@@ -20,6 +20,8 @@
   --cor-certo: #3fb67a;
   --cor-errado: #e0605a;
   --cor-aviso: #f0a64a;
+  /* Item 4 da consultoria (20/12): cores de TEXTO quando a cor de estado não dá contraste (mínimo 4,5:1) */
+  --cor-texto-sobre-verde: #0e2a1a;  /* chip de placa lida e passo feito: 6,0:1 sobre o verde */
 
   /* Letras das alternativas (mesmas cores do leitor aprovado) */
   --cor-letra-A: #d62828;

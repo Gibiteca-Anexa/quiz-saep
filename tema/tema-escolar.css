@@ -15,10 +15,15 @@
   --cor-texto-suave: #5a6787;
   --cor-linha: #c9d4ea;
   --cor-primaria: #f07c22;
-  --cor-texto-primaria: #ffffff;
+  --cor-texto-primaria: #1d2f5c;   /* item 4 (20/12): azul-escuro sobre o laranja = 4,7:1 (o branco dava 2,8:1) */
   --cor-perigo: #d8432f;
   --cor-certo: #2f9a5a;
   --cor-aviso: #f0a030;
+  /* Item 4 (20/12): laranja, dourado, vermelho e verde só como fundo ou contorno; como texto, versões escuras */
+  --cor-aviso-texto: #9a4a00;       /* 5,5:1 sobre o creme (o laranja dava 1,9:1) */
+  --cor-perigo-texto: #a8321f;      /* 6,4:1 (antes 4,2:1) */
+  --cor-certo-texto: #1a6e42;       /* 5,5:1 (antes 3,4:1) */
+  --cor-texto-sobre-verde: #04120a; /* chip de placa lida e passo feito */
 
   --quadro-fundo: #fffdf6;
   --moldura-questao: #2b57a8;
@@ -75,3 +80,15 @@
 }
 [data-tema="escolar"] .switch-placa { font-family: var(--fonte-numeros); }
 [data-tema="escolar"] .btn.pri { box-shadow: 3px 3px 0 var(--moldura-questao); }
+
+/* Item 4 (20/12): títulos e números que eram dourados ou laranja sobre o creme passam para azul-escuro;
+   o dourado fica no contorno, no fundo e na sombra. Títulos pequenos (janelas e pop-ups) sem a sombra laranja. */
+[data-tema="escolar"] .placar-titulo.final { color: var(--cor-texto); text-shadow: 2px 2px 0 var(--cor-ouro); }
+[data-tema="escolar"] .lugar1 .podio-nome, [data-tema="escolar"] .lugar1 .podio-pts,
+[data-tema="escolar"] .placar-top li.top1 .pos, [data-tema="escolar"] .placar-top li.top1 .pts { color: var(--cor-texto); }
+[data-tema="escolar"] .apres-pontos { color: var(--cor-aviso-texto); }
+[data-tema="escolar"] .config h2, [data-tema="escolar"] .janela h2 { text-shadow: none; }
+/* Item 3 (20/12): prancheta sem a pauta no fundo (ela não batia com as linhas e atravessava os nomes);
+   as linhas da própria lista fazem o papel da pauta. */
+[data-tema="escolar"] .config.pop-entrega { background-image: none; }
+[data-tema="escolar"] .pop-entrega .entrega li { border-bottom-color: rgba(43, 87, 168, .25); }

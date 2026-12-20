@@ -346,7 +346,7 @@ async function iniciar() {
   if (!sala || !chave) { $('c-sem-sala').hidden = false; }
   else {
     try {
-      C.conexao = await abrirConexao({ sala, chave, local: hash.has('local'), turn: C.cfg.servidores_turn || [], aoReceberEstado: receberEstado,
+      C.conexao = await abrirConexao({ sala, chave, local: hash.has('local'), turn: C.cfg.servidores_turn || [], testeTurn: ['reserva', 'principal'].includes(hash.get('turn')) ? hash.get('turn') : '', aoReceberEstado: receberEstado,
         aoMudarPares: n => { C.pares = n; atualizarTela(); } });
     } catch (e) { console.warn(e); toast(t('celular.semInternet'), 8000); }
   }

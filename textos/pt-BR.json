@@ -92,7 +92,13 @@
       "voltarPartida": "Voltar para a partida",
       "partidaCaiu": "O celular desconectou. Leia o código de novo com o celular; a partida continua de onde parou.",
       "partidaConectado": "Celular conectado. A partida continua.",
-      "esperandoQr": "Esperando o celular ler o código…"
+      "esperandoQr": "Esperando o celular ler o código…",
+      "rotaTeste": "Teste do TURN: só o servidor {qual}, sempre passando por ele.",
+      "turn_reserva": "de reserva (Metered)",
+      "turn_principal": "principal (ExpressTURN)",
+      "rotaDireta": "Conexão direta (sem TURN).",
+      "rotaTurn": "Conexão passando pelo TURN {host}.",
+      "rotaDesconhecida": "Não deu para ver por onde a conexão passa."
     },
     "comecar": "Começar partida",
     "avisoSemBanco": "Abra um banco de questões para começar.",
@@ -252,7 +258,7 @@
       },
       "mare": {
         "titulo": "Contra a maré",
-        "regra": "Questão difícil. Se menos de 30% acertarem, quem acertou ganha o dobro.",
+        "regra": "Se menos de 30% acertarem, quem acertou ganha o dobro.",
         "selo": "Contra a maré",
         "sim": "Contra a maré! Só {pct}% acertaram: quem acertou ganhou o dobro.",
         "nao": "{pct}% acertaram: a questão valeu os pontos normais."
@@ -477,11 +483,11 @@
       "dobro": "O dobro ou nada",
       "consenso": "Consenso",
       "meta": "Meta da turma",
-      "mare": "Contra a maré (só em questão difícil)",
+      "mare": "Contra a maré",
       "tudo": "Tudo ou nada",
       "duplas": "Duplas secretas"
     },
-    "rodadaFora": "Contra a maré não entrou nesta partida: nenhuma questão é difícil pelo histórico.",
+    "rodadaFora": "Alguma rodada ligada não entrou nesta partida: há mais rodadas ligadas que questões.",
     "grupoSom": "Som",
     "volume": {
       "musica": "Música",

@@ -769,10 +769,13 @@ function desenharPopCelular() {
 // =====================================================================
 async function iniciarConexao() {
   const local = params.has('local');
+  // Teste do TURN (20/12): ?turn=reserva (só a Metered) ou ?turn=principal (só a ExpressTURN). Vai junto no QR.
+  const testeTurn = ['reserva', 'principal'].includes(params.get('turn')) ? params.get('turn') : '';
+  S.testeTurn = testeTurn;
   let sala = sessionStorage.getItem('quizSaep.sala'), chave = sessionStorage.getItem('quizSaep.chave');
   if (!sala || !chave) { sala = novoCodigo(10); chave = novoCodigo(16); sessionStorage.setItem('quizSaep.sala', sala); sessionStorage.setItem('quizSaep.chave', chave); }
   const url = new URL('celular.html', location.href);
-  url.search = ''; url.hash = `sala=${sala}&chave=${chave}${local ? '&local=1' : ''}`;
+  url.search = ''; url.hash = `sala=${sala}&chave=${chave}${local ? '&local=1' : ''}${testeTurn ? '&turn=' + testeTurn : ''}`;
   $('link-celular').href = url.href;
   try {
     const q = qrcode(0, 'M'); q.addData(url.href); q.make();
@@ -781,7 +784,7 @@ async function iniciarConexao() {
   mostrarConexao();
   try {
     S.conexao = await abrirConexao({
-      sala, chave, local, turn: S.cfg.servidores_turn || [],
+      sala, chave, local, turn: S.cfg.servidores_turn || [], testeTurn,
       aoReceberLeituras: receberLeituras,
       aoReceberComando: receberComando,
       aoMudarPares: n => {
@@ -842,10 +845,24 @@ function mostrarConexao() {
   const txt = S.pares ? t(S.pares === 1 ? 'preparar.celular.conectado1' : 'preparar.celular.conectadoN', { n: S.pares }) : t('preparar.celular.aguardando');
   $('estado-conexao').textContent = txt;
   $('estado-conexao').classList.toggle('ok', S.pares > 0);
+  desenharRota();
   for (const id of ['j-celulares', 'b-celular-prep']) {
     $(id).textContent = S.pares ? t('jogo.celulares', { n: S.pares }) : S.webcamModo ? t('webcam.botao') : t('jogo.semCelular');
     $(id).classList.toggle('ok', S.pares > 0 || !!S.webcamModo);
   }
+}
+
+// Teste do TURN (20/12): mostra no pop-up do celular por onde a conexão passa.
+function desenharRota() {
+  const el = $('rota-conexao'); if (!el) return;
+  const mostrar = !!S.testeTurn || $('k-teste').checked;
+  if (!mostrar || !S.pares || !S.conexao || !S.conexao.rota) { el.hidden = !S.testeTurn; el.textContent = S.testeTurn ? t('preparar.celular.rotaTeste', { qual: t('preparar.celular.turn_' + S.testeTurn) }) : ''; return; }
+  clearTimeout(S.rotaTimer);
+  S.rotaTimer = setTimeout(async () => {
+    const r = await S.conexao.rota();
+    el.hidden = false;
+    el.textContent = !r ? t('preparar.celular.rotaDesconhecida') : r.tipo === 'direta' ? t('preparar.celular.rotaDireta') : t('preparar.celular.rotaTurn', { host: r.host || '?' });
+  }, 1500);
 }
 
 // Estado que o celular vê, incluindo o botão principal (o mesmo do PC) e o prazo, para desenhar a barra.
@@ -917,7 +934,7 @@ function comecarPartida() {
   const rodadas = [...($('k-dobro').checked ? ['dobro'] : []), ...RODADAS_SORTEADAS.filter(x => $('k-r-' + x).checked)];
   S.partida = new Partida({ banco: b, questoes: lista.slice(0, n), placas, historico: somarHistorico(S.historico), rodadas,
     metaTurma: Math.max(0.05, Math.min(1, (+S.cfg.meta_turma_pct || 80) / 100)) });
-  if (S.partida.rodadasFora.includes('mare')) toast(t('config.rodadaFora'), 7000);
+  if (S.partida.rodadasFora.length) toast(t('config.rodadaFora'), 7000);
   S.historicoGravado = false;
   S.fontes = sortearFontes(placas, S.tema);
   S.insigBase = partidasDaTurma();

@@ -22,16 +22,15 @@ function umaQuestao(tipo, placas = [1, 2, 3, 4], extra = {}) {
   return p;
 }
 
-test('sorteio: uma questão por rodada, nunca duas na mesma, dobro na última, maré só em difícil', () => {
+test('sorteio: uma questão por rodada, nunca duas na mesma, dobro na última, maré em qualquer nível', () => {
   const rod = [{ nivel: 'facil' }, { nivel: 'dificil' }, { nivel: null }, { nivel: 'media' }, { nivel: 'muito_facil' }, { nivel: null }];
   for (let k = 0; k < 50; k++) {
     const { porIndice, fora } = sortearRodadas(['dobro', 'consenso', 'meta', 'mare', 'tudo', 'duplas'], rod);
     assert.equal(porIndice.size, 6); assert.deepEqual(fora, []);
     assert.equal(porIndice.get(5), 'dobro');
-    assert.equal([...porIndice].find(([, t]) => t === 'mare')[0], 1);
   }
   const semDificil = sortearRodadas(['mare', 'consenso'], [{ nivel: 'facil' }, { nivel: null }]);
-  assert.deepEqual(semDificil.fora, ['mare']);
+  assert.deepEqual(semDificil.fora, []); assert.equal(semDificil.porIndice.size, 2);
   const poucas = sortearRodadas(['consenso', 'meta', 'tudo'], [{ nivel: null }, { nivel: null }]);
   assert.equal(poucas.porIndice.size, 2); assert.equal(poucas.fora.length, 1);
 });
@@ -62,8 +61,8 @@ test('Meta da turma: bateu a meta, todos que responderam ganham bônus, até que
 
 test('Contra a maré: menos de 30% acertam, quem acertou ganha o dobro', () => {
   const p = umaQuestao('mare', [1, 2, 3, 4], {});
-  // Questão sem histórico não é difícil: a rodada não entra.
-  assert.equal(p.rodada.especial, null); assert.deepEqual(p.rodadasFora, ['mare']);
+  // Decidido 20/12: entra em questão de qualquer nível, até sem histórico.
+  assert.equal(p.rodada.especial, 'mare'); assert.deepEqual(p.rodadasFora, []);
   const b = banco(), q0 = b.questoes[0];
   const hist = new Map([[q0.id, { respostas: 20, acertos: 2 }]]);
   const m = new Partida({ banco: b, questoes: [q0], placas: [1, 2, 3, 4], rodadas: ['mare'], historico: hist });

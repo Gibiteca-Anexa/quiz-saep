@@ -9,7 +9,7 @@
 // rodada "O dobro ou nada", pontos de som (marcadores provisórios), fontes sorteadas e tema #Escolar.
 import { carregarTextos, t, aplicarTextos } from './textos.js';
 import { lerBanco, embaralhar } from './banco.js';
-import { somarHistorico, pontosDaQuestao } from './pontuacao.js';
+import { somarHistorico, pontosDaQuestao, NIVEIS } from './pontuacao.js';
 import { Partida } from './partida.js';
 import * as Turma from './turma.js';
 import { calcularRelatorios, csvPorAluno } from './relatorios.js';
@@ -34,7 +34,7 @@ const PASSOS = ['banco', 'turma', 'historico', 'resumo', 'config', 'placas'];
 const MAIS_MS = 120000; // botão +2 min
 
 const S = {
-  cfg: {}, banco: null, historico: [], turmas: Turma.carregarTurmas(),
+  cfg: {}, banco: null, historico: [], niveisFora: new Set(), turmas: Turma.carregarTurmas(),
   partida: null, nomes: new Map(), turmaNome: '', conexao: null, pares: 0,
   placar: true, proj: { acertou: false, pct: true, ganhos: false },
   nomesProj: true, modoTeste: false, timer: null, rankingAntes: null, historicoGravado: false, pavio: null,
@@ -47,7 +47,7 @@ const S = {
   escolas: { series: [], colegios: [] }, histAlt: false, fontes: new Map(), insig: new Map(), novas: [], tema: 'padrao',
 };
 const RODADAS_SORTEADAS = ['consenso', 'meta', 'mare', 'tudo', 'duplas'];
-const camposDaPartida = () => ['n-questoes', 'k-embaralhar', 'k-dobro', ...RODADAS_SORTEADAS.map(x => 'k-r-' + x)].map($);
+const camposDaPartida = () => ['n-questoes', 'filtro-niveis', 'k-embaralhar', 'k-dobro', ...RODADAS_SORTEADAS.map(x => 'k-r-' + x)].map($);
 const ICONE_INSIG = { medalhinha: '🏅', fogo5: '🔥', fogo10: '🔥', clube100k: '💯', precisao: '🎯', ascendente: '⭐' };
 
 // ---------- utilidades ----------
@@ -398,9 +398,42 @@ function incluirAlerta() {
 // P1 (aprovado 18/12): slider que começa no máximo (= questões sem alerta; as com alerta já ficam fora do banco).
 function ajustarNumeroQuestoes() {
   const b = S.banco, n = $('n-questoes'); if (!b) return;
-  n.max = b.questoes.length;
-  if (!n.dataset.mexeu || +n.value > b.questoes.length) n.value = b.questoes.length;
+  const total = questoesDisponiveis().length;
+  n.max = Math.max(1, total);
+  if (!n.dataset.mexeu || +n.value > total) n.value = Math.max(1, total);
   $('o-questoes').textContent = n.value;
+}
+
+// Pedido 20/12: escolher o nível de dificuldade das questões. O nível vem dos relatórios abertos no passo 3
+// (mesma conta da pontuação: todos os relatórios abertos, sem o filtro de turmas). Sem relatório, o menu não aparece.
+const NIVEIS_MENU = [...NIVEIS, 'sem_nivel'];
+function nivelDaQuestao(q, h) { return pontosDaQuestao(h.get(q.id), S.banco.pontos_por_nivel).nivel || 'sem_nivel'; }
+function filtroNiveisAtivo() { return !!S.banco && nPartidas() > 0; }
+function questoesDisponiveis() {
+  const b = S.banco; if (!b) return [];
+  if (!filtroNiveisAtivo() || !S.niveisFora.size) return b.questoes;
+  const h = somarHistorico(S.historico);
+  return b.questoes.filter(q => !S.niveisFora.has(nivelDaQuestao(q, h)));
+}
+function desenharFiltroNiveis() {
+  const el = $('filtro-niveis');
+  const h = filtroNiveisAtivo() ? somarHistorico(S.historico) : null;
+  const conta = new Map();
+  if (h) for (const q of S.banco.questoes) { const nv = nivelDaQuestao(q, h); conta.set(nv, (conta.get(nv) || 0) + 1); }
+  // Só faz sentido se pelo menos uma questão já tem nível medido.
+  const temNivel = [...conta.keys()].some(k => k !== 'sem_nivel');
+  el.hidden = !temNivel;
+  if (!temNivel) { S.niveisFora.clear(); return; }
+  for (const k of [...S.niveisFora]) if (!conta.has(k)) S.niveisFora.delete(k);
+  $('lista-niveis').innerHTML = NIVEIS_MENU.filter(k => conta.has(k)).map(k =>
+    `<label class="chip-nivel nivel-${k}"><input type="checkbox" data-nivel="${k}"${S.niveisFora.has(k) ? '' : ' checked'}>
+      <span class="nome">${esc(t('niveis.' + k))}</span><small>${esc(tn('config.niveis.questoes', conta.get(k)))}</small></label>`).join('');
+}
+function mudarNivel(input) {
+  const k = input.dataset.nivel;
+  if (input.checked) S.niveisFora.delete(k); else S.niveisFora.add(k);
+  if (!questoesDisponiveis().length) { S.niveisFora.delete(k); input.checked = true; toast(t('config.niveis.umPeloMenos'), 4000); }
+  ajustarNumeroQuestoes();
 }
 // P1: tempos com escolha rápida e −/+ com relógio. O valor fica num campo escondido (minutos).
 function desenharTempos() {
@@ -657,6 +690,8 @@ function desenharResumo() {
 // ---- Passo 5: configuração do quiz (V2-5). A engrenagem da partida abre estes mesmos campos (V2-6). ----
 function desenharPassoConfig() {
   for (const el of camposDaPartida()) el.disabled = false;
+  desenharFiltroNiveis();
+  ajustarNumeroQuestoes();
 }
 // Lê os campos da configuração. Na partida, vale na hora: o prazo da questão em andamento muda pela diferença.
 function lerConfiguracao() {
@@ -923,8 +958,9 @@ function comecarPartida() {
   const b = S.banco; if (!b) return;
   const tu = turmaAtual();
   const placas = Turma.placasDaPartida(tu, nSemLista());
-  const n = Math.max(1, Math.min(b.questoes.length, +$('n-questoes').value || b.questoes.length));
-  const lista = $('k-embaralhar').checked ? embaralhar(b.questoes) : b.questoes;
+  const disp = questoesDisponiveis().length ? questoesDisponiveis() : b.questoes;
+  const n = Math.max(1, Math.min(disp.length, +$('n-questoes').value || disp.length));
+  const lista = $('k-embaralhar').checked ? embaralhar(disp) : disp;
   lerConfiguracao();
   S.nomes = Turma.nomesPorPlaca(tu);
   S.turmaNome = tu ? tu.nome : '';
@@ -1512,6 +1548,7 @@ function ligar() {
   $('b-resumo-seguir').addEventListener('click', () => irPasso(5));
   // Passo 5: configuração
   $('b-config-seguir').addEventListener('click', () => { lerConfiguracao(); desenharPassoPlacas.aberto = false; irPasso(6); });
+  $('lista-niveis').addEventListener('change', e => { if (e.target.dataset.nivel) mudarNivel(e.target); });
   $('n-questoes').addEventListener('input', e => { e.target.dataset.mexeu = '1'; $('o-questoes').textContent = e.target.value; });
   for (const w of document.querySelectorAll('.tempo')) w.addEventListener('click', e => {
     const r = e.target.closest('.rapido'), b = e.target.closest('.btn-tempo');

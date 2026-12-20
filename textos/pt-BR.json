@@ -286,6 +286,7 @@
     "gerando": "Gerando PDF…",
     "lembrete": "O app não guarda nada: baixe o relatório para usar os níveis de dificuldade nas próximas partidas.",
     "lugar": "{n}º lugar",
+    "baixado": "Relatório baixado ✓",
     "arquivo": "relatorio-de-fim-de-partida"
   },
   "niveis": {

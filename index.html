@@ -385,25 +385,29 @@
 </section>
 
 <!-- ============ PLACAR ENTRE QUESTÕES ============ -->
-<section class="tela" id="tela-placar" hidden>
+<!-- Item 2 da consultoria (20/12): cinco primeiros em destaque, o resto em colunas lidas de cima para baixo, rodapé fixo. -->
+<section class="tela tela-ranking" id="tela-placar" hidden>
   <h1 class="placar-titulo" data-t="placar.titulo"></h1>
-  <ol id="placar-lista" class="placar-lista"></ol>
-  <footer class="rodape-acao">
+  <ol id="placar-top" class="placar-top"></ol>
+  <ol id="placar-lista" class="placar-resto"></ol>
+  <footer class="rodape-acao rodape-fixo">
     <button class="btn pri grande" id="b-placar-seguir"></button>
   </footer>
 </section>
 
 <!-- ============ FIM: ranking final com pódio ============ -->
-<section class="tela" id="tela-fim" hidden>
+<!-- Item 7 da consultoria (20/12): só sobe ao pódio quem pontuou, empatados dividem o degrau, o nome quebra em vez de cortar,
+     e o aviso do relatório faz parte do botão (pendente até baixar). -->
+<section class="tela tela-ranking" id="tela-fim" hidden>
   <h1 class="placar-titulo final" data-t="fim.titulo"></h1>
   <p id="fim-resumo" class="sub centro"></p>
   <div class="podio" id="podio" aria-live="polite"></div>
-  <ol id="fim-lista" class="placar-lista resto"></ol>
-  <footer class="rodape-acao">
-    <button class="btn pri grande" id="b-pdf" data-t="fim.baixarPdf"></button>
+  <ol id="fim-lista" class="placar-resto aparece-depois"></ol>
+  <footer class="rodape-acao rodape-fixo">
+    <button class="btn pri grande b-relatorio" id="b-pdf" aria-describedby="fim-aviso"><span class="rot"></span><span class="pendente" aria-hidden="true">!</span></button>
     <button class="btn" id="b-csv" data-t="fim.baixarCsv"></button>
     <button class="btn" id="b-nova" data-t="fim.novaPartida"></button>
-    <p id="fim-aviso" class="aviso"></p>
+    <p id="fim-aviso" class="so-leitor"></p>
   </footer>
 </section>
 

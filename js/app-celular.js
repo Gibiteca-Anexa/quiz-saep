@@ -239,8 +239,14 @@ function desenharFaltam() {
   if (e.fase !== 'escaneamento') { el.textContent = ''; return; }
   const lidas = new Set([...e.lidas, ...C.enviadas.keys()]);
   const faltam = e.placas.filter(n => !lidas.has(n));
-  el.textContent = faltam.length ? t('celular.faltam', { n: faltam.length, nomes: faltam.map(rotulo).join(', ') }) : t('celular.todosLidos');
+  // Item 6 (20/12): os nomes de quem falta aparecem uma vez só, nos chips; aqui fica só a contagem.
+  el.textContent = faltam.length ? t('celular.faltamN', { n: faltam.length }) : t('celular.todosLidos');
   el.classList.toggle('todos', !faltam.length);
+}
+function quantosFaltam() {
+  const e = C.estado; if (e.fase !== 'escaneamento') return 0;
+  const lidas = new Set([...e.lidas, ...C.enviadas.keys()]);
+  return e.placas.filter(n => !lidas.has(n)).length;
 }
 
 function atualizarTela() {
@@ -248,6 +254,8 @@ function atualizarTela() {
   atualizarCarregando();
   const txtCon = !C.conexao ? t('celular.conectando') : C.pares ? t('celular.conectado') : t('celular.procurandoPC');
   $('c-conexao').textContent = txtCon; $('c-conexao').classList.toggle('ok', C.pares > 0);
+  // Item 6 (20/12): a ajuda aparece só na tela de espera, antes da partida.
+  document.body.classList.toggle('esperando', !e.questao || e.fase === 'preparando');
   if (!C.leitor) { desenharGrade(); return; }
   if (e.fase === 'escaneamento') {
     const lidas = e.lidas.length;
@@ -271,14 +279,32 @@ function desenharBotoes() {
   const e = C.estado, on = !!(C.pares && e.botao && e.fase !== 'fim');
   $('c-acoes').hidden = !on;
   if (!on) return;
-  $('c-principal').textContent = t(e.botao);
+  const btn = $('c-principal'), faltam = quantosFaltam();
+  if (!faltam) desarmar();
+  btn.textContent = btn.dataset.armado ? t('celular.encerrarFaltando', { n: faltam }) : t(e.botao);
+  btn.classList.toggle('todos-lidos', e.fase === 'escaneamento' && !faltam && e.placas.length > 0);
   $('c-prorrogar').hidden = !e.prorrogar;
   $('c-mais2').hidden = !e.mais2;
   const comHist = ['apresentacao', 'questao', 'prorrogacao', 'escaneamento', 'resultado'].includes(e.fase);
-  $('c-hist-linha').hidden = !comHist;
+  // Item 6 (20/12): sem histórico (toda primeira partida), o interruptor não aparece.
+  $('c-hist-linha').hidden = !comHist || !e.histDisponivel;
   $('c-hist').checked = !!e.historico;
   $('c-hist').disabled = !e.histDisponivel;
-  $('c-hist-vazio').hidden = !comHist || e.histDisponivel;
+  $('c-hist-vazio').hidden = true;
+}
+// Item 6 (20/12): encerrar o escaneamento faltando placas pede um segundo toque ("Faltam 9. Encerrar mesmo assim?").
+// Com todas lidas, o botão acende e vale no primeiro toque.
+function desarmar() { const b = $('c-principal'); if (b.dataset.armado) { delete b.dataset.armado; clearTimeout(desarmar.h); } }
+function apertarPrincipal() {
+  const b = $('c-principal'), faltam = quantosFaltam();
+  if (C.estado.fase === 'escaneamento' && faltam && !b.dataset.armado) {
+    b.dataset.armado = '1'; b.textContent = t('celular.encerrarFaltando', { n: faltam });
+    if (navigator.vibrate) navigator.vibrate(20);
+    clearTimeout(desarmar.h); desarmar.h = setTimeout(() => { desarmar(); desenharBotoes(); }, 4000);
+    return;
+  }
+  desarmar();
+  comando('principal');
 }
 function comando(acao, valor) {
   const e = C.estado;
@@ -309,7 +335,7 @@ async function iniciar() {
   document.title = t('celular.tituloPagina');
   C.cfg = await (await fetch('config/padrao.json', { cache: 'no-cache' })).json();
   $('c-camera').addEventListener('click', () => { C.cameraFalhou = false; ligarCamera(); });
-  $('c-principal').addEventListener('click', () => comando('principal'));
+  $('c-principal').addEventListener('click', apertarPrincipal);
   $('c-prorrogar').addEventListener('click', () => comando('prorrogacao'));
   $('c-mais2').addEventListener('click', () => comando('mais2'));
   $('c-hist').addEventListener('change', ev => { if (!comando('historico', ev.target.checked)) ev.target.checked = !ev.target.checked; });

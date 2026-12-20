@@ -7,7 +7,7 @@ h1, h2 { font-family: var(--fonte-titulo); line-height: 1.15; margin: 0 0 .4em; 
 h1 { font-size: clamp(26px, 3.2vw, 42px); }
 h2 { font-size: 20px; }
 .suave { color: var(--cor-texto-suave); }
-.aviso { color: var(--cor-aviso); min-height: 1.2em; margin: .4em 0; }
+.aviso { color: var(--cor-aviso-texto, var(--cor-aviso)); min-height: 1.2em; margin: .4em 0; }
 .centro { text-align: center; }
 .sub { color: var(--cor-texto-suave); margin: 0; }
 a { color: var(--cor-primaria); }
@@ -21,7 +21,7 @@ a { color: var(--cor-primaria); }
 .btn.pri { background: var(--cor-primaria); color: var(--cor-texto-primaria); border-color: var(--cor-primaria); }
 .btn.grande { min-height: 56px; padding: 10px 28px; font-size: 20px; }
 .btn.fino { min-height: 36px; padding: 4px 12px; font-size: 14px; font-weight: 500; }
-.btn.perigo { border-color: var(--cor-perigo); color: var(--cor-perigo); background: transparent; }
+.btn.perigo { border-color: var(--cor-perigo); color: var(--cor-perigo-texto, var(--cor-perigo)); background: transparent; }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; pointer-events: none; }
 .btn[data-armado] { background: var(--cor-perigo); color: #fff; }
 .btn.toggle[aria-pressed="true"] { background: var(--cor-primaria); color: var(--cor-texto-primaria); border-color: var(--cor-primaria); }
@@ -48,7 +48,7 @@ a { color: var(--cor-primaria); }
 .qr { width: 180px; height: 180px; background: #fff; border-radius: var(--raio-pequeno); padding: 6px; }
 .qr svg { width: 100%; height: 100%; display: block; }
 .conexao { font-weight: 600; color: var(--cor-texto-suave); margin: 0 0 6px; }
-.conexao.ok { color: var(--cor-certo); }
+.conexao.ok { color: var(--cor-certo-texto, var(--cor-certo)); }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; visibility: hidden; background: var(--cor-superficie-2); color: var(--cor-texto);
   border: 1px solid var(--cor-linha); padding: 12px 18px; border-radius: var(--raio); box-shadow: var(--sombra); transition: transform var(--dur-entrada), opacity var(--dur-entrada), visibility var(--dur-entrada); z-index: 50; max-width: 90vw; }
 .toast.on { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; }
@@ -67,10 +67,12 @@ a { color: var(--cor-primaria); }
 .passo-pilula span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .passo-pilula .passo-n { flex: 0 0 auto; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--cor-superficie-2); font-family: var(--fonte-numeros); }
 .passo-pilula.pronto { color: var(--cor-texto); }
-.passo-pilula.pronto .passo-n { background: var(--cor-certo); color: #fff; }
+.passo-pilula.pronto .passo-n { background: var(--cor-certo); color: var(--cor-texto-sobre-verde); }
 .passo-pilula.atual { border-color: var(--cor-primaria); color: var(--cor-texto); background: color-mix(in srgb, var(--cor-primaria) 14%, transparent); }
 .passo-pilula.atual .passo-n { background: var(--cor-primaria); color: var(--cor-texto-primaria); }
-.passo-pilula:disabled { opacity: .45; cursor: default; }
+/* Item 4 (20/12): passo futuro legível (antes era transparência, 2,3:1); fica diferente pelo contorno tracejado e pelo número sem fundo. */
+.passo-pilula:disabled { cursor: default; border-style: dashed; color: var(--cor-texto-suave); font-weight: 500; }
+.passo-pilula:disabled .passo-n { background: transparent; border: 1px dashed var(--cor-linha); }
 .passo-pilula:focus-visible { outline: 3px solid var(--cor-primaria); outline-offset: 2px; }
 
 .janela { width: min(620px, 100%); background: var(--janela-fundo); color: var(--janela-texto); border-radius: calc(var(--raio) + 4px); padding: 28px 34px 30px; box-shadow: var(--janela-sombra); }
@@ -106,7 +108,6 @@ a { color: var(--cor-primaria); }
 
 /* Entrega das placas: "Placa 1 → Ana" com a marca de quem recebeu */
 .entrega { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 18px; max-height: 46vh; overflow: auto; }
-.entrega.muitos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .entrega li { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 18px; border-bottom: 1px solid var(--janela-linha); }
 .entrega .check { margin: 0; }
 .entrega .check-vazio { width: 20px; }
@@ -142,7 +143,7 @@ a { color: var(--cor-primaria); }
 /* Pop-up do celular (V2-2 e V2-3) */
 .config.pop-celular { width: min(640px, 94vw); }
 .pop-celular .link { color: var(--cor-texto-suave); }
-.pop-celular .aviso { color: var(--cor-aviso); }
+.pop-celular .aviso { color: var(--cor-aviso-texto, var(--cor-aviso)); }
 .pop-celular .linha.fim { align-items: center; }
 
 /* Resumo da turma (V2, passo 4): todas as partidas + última partida */
@@ -217,12 +218,21 @@ body.pc[data-tela="jogo"] { overflow: hidden; }
 .alternativas li[data-letra="D"] .letra { background: var(--cor-letra-D); color: var(--cor-texto-letra-D); }
 .alternativas .texto { padding-top: .15em; flex: 1 1 0; min-width: 0; }
 .alternativas li.certa { border-color: var(--destaque-certa); background: color-mix(in srgb, var(--destaque-certa) 14%, transparent); }
-.alternativas li.esmaecida { opacity: .4; }
+/* Item 4 (20/12): as erradas ficam mais discretas mas legíveis (texto suave, pelo menos 4,5:1); só a bolinha da letra apaga. */
+.alternativas li.esmaecida .texto { color: var(--cor-texto-suave); }
+.alternativas li.esmaecida .letra { opacity: .45; }
 /* M3: hover com borda sutil que brilha (referência: cartas em jogos de cartas digitais) */
 .alternativas li:not(.certa):not(.esmaecida):hover { border-color: var(--hover-alternativa); box-shadow: 0 0 14px color-mix(in srgb, var(--hover-alternativa) 60%, transparent), inset 0 0 10px color-mix(in srgb, var(--hover-alternativa) 25%, transparent); }
 
 /* Faixa embaixo do quadro (muda conforme o estado; a questão nunca sai da tela) */
-.faixa { background: var(--cor-superficie); border-radius: var(--raio); padding: 10px 18px; min-height: 58px; display: grid; gap: 6px; max-height: 30vh; overflow: auto; }
+.faixa { position: relative; background: var(--cor-superficie); border-radius: var(--raio); padding: 10px 18px; min-height: var(--faixa-min, 96px); display: grid; align-content: center; gap: 6px; max-height: 30vh; overflow: auto; }
+/* Item 1 da consultoria (20/12): no Escaneamento e no Resultado a questão fica no tamanho natural (o mesmo da Questão)
+   e a faixa usa só o espaço que sobra embaixo; o que não couber rola dentro da faixa. */
+.palco.faixa-embaixo { grid-template-rows: auto minmax(0, 1fr); }
+.palco.faixa-embaixo .faixa { align-self: start; max-height: 100%; }
+.lidas.grande { font: 800 clamp(26px, 2.6vw, 40px)/1 var(--fonte-numeros); }
+.barra.leitura { position: absolute; top: 0; left: 0; right: 0; height: 8px; border-radius: 0; }
+.barra.leitura .barra-cheia { background: var(--moldura-escaneamento); transition-duration: .4s; }
 /* Barra do prazo em pavio (V2-4): sem números; diminui da direita para a esquerda (desenhada em js/pavio.js) */
 .prazo { height: var(--altura-pavio); position: relative; }
 .prazo .pavio { display: block; width: 100%; height: 100%; }
@@ -230,7 +240,7 @@ body.pc[data-tela="jogo"] { overflow: hidden; }
 /* Pausar (M6): congela também as animações da tela */
 body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-state: paused !important; }
 .faixa[data-fase="prorrogacao"] { background: color-mix(in srgb, var(--cor-prorrogacao) 12%, var(--cor-superficie)); }
-.faltam { margin: 0; color: var(--cor-aviso); font-weight: 700; font-size: clamp(16px, 1.4vw, 20px); }
+.faltam { margin: 0; color: var(--cor-aviso-texto, var(--cor-aviso)); font-weight: 700; font-size: clamp(16px, 1.4vw, 20px); }
 .faltam:empty { display: none; }
 .grade-placas.nomes .placa-num { min-width: 0; padding: 0 .7em; font-family: var(--fonte-texto); }
 .placa-num.falta { border-color: var(--cor-aviso); border-style: dashed; }
@@ -264,7 +274,7 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
 .grade-placas { display: flex; flex-wrap: wrap; gap: 6px; }
 .placa-num { display: inline-grid; place-items: center; min-width: 2.3em; height: 2.3em; padding: 0 .3em; border-radius: var(--raio-pequeno); font: 700 16px var(--fonte-numeros);
   background: var(--cor-superficie-2); color: var(--cor-texto-suave); border: 2px solid var(--cor-linha); }
-.placa-num.lida { background: var(--cor-certo); color: #fff; border-color: var(--cor-certo); }
+.placa-num.lida { background: var(--cor-certo); color: var(--cor-texto-sobre-verde); border-color: var(--cor-certo); }
 .placa-num.enviada { border-color: var(--cor-certo); color: var(--cor-texto); }
 .barra { position: relative; height: 34px; border-radius: 999px; background: var(--cor-superficie-2); overflow: hidden; }
 .barra-cheia { height: 100%; width: 0; background: var(--cor-certo); transition: width var(--dur-barra) cubic-bezier(.2, .8, .2, 1); }
@@ -293,42 +303,75 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
 #b-pausar[aria-pressed="true"] { border-color: var(--cor-primaria); color: var(--cor-primaria); }
 .btn.celulares { background: transparent; }
 
-/* Placar */
-.placar-titulo { text-align: center; margin-top: 8px; }
-.placar-lista { list-style: none; padding: 0; margin: 16px auto; max-width: 900px; display: grid; gap: 6px; }
-.placar-lista.muitos { max-width: 1400px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
-.placar-lista li { border: 2px solid transparent; display: grid; grid-template-columns: 3em 1fr auto; align-items: center; gap: 10px; padding: 8px 14px; border-radius: var(--raio-pequeno); background: var(--cor-superficie); font-size: clamp(17px, 1.6vw, 24px); }
-.placar-lista .pos { font-weight: 800; color: var(--cor-texto-suave); font-family: var(--fonte-numeros); }
-.placar-lista .pts { font-family: var(--fonte-numeros); }
-.placar-lista li.top1 { border: 2px solid var(--cor-ouro); }
-.placar-lista li.top2 { border: 2px solid var(--cor-prata); }
-.placar-lista li.top3 { border: 2px solid var(--cor-bronze); }
+/* Placar e placar final (itens 2 e 7 da consultoria, 20/12): a tela inteira cabe no projetor, sem rolar;
+   o rodapé com o botão fica sempre visível; o resto da turma em colunas lidas de cima para baixo. */
+.tela-ranking:not([hidden]) { display: grid; height: 100vh; min-height: 0; padding-bottom: 0; overflow: hidden; }
+#tela-placar { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+#tela-fim { grid-template-rows: auto auto auto minmax(0, 1fr) auto; }
+.rodape-fixo { margin: 10px calc(-1 * clamp(16px, 3vw, 40px)) 0; padding: 12px clamp(16px, 3vw, 40px); border-top: 1px solid var(--cor-linha); background: var(--cor-fundo); }
+.placar-titulo { text-align: center; margin: 8px 0 0; }
+.placar-top { list-style: none; padding: 0; margin: 14px auto; width: 100%; max-width: 1300px; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: clamp(8px, 1vw, 14px); }
+.placar-top li { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "pos pts" "quem quem"; align-items: baseline; gap: 4px 10px; padding: 10px 14px; border-radius: var(--raio); background: var(--cor-superficie); border: 2px solid var(--cor-linha); }
+.placar-top .pos { grid-area: pos; font: 800 clamp(22px, 2.2vw, 32px)/1 var(--fonte-numeros); color: var(--cor-texto-suave); }
+.placar-top .pts { grid-area: pts; justify-self: end; font: 800 clamp(20px, 2vw, 30px)/1 var(--fonte-numeros); }
+.placar-top .quem { grid-area: quem; font-size: clamp(18px, 1.7vw, 26px); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.placar-top li.top1 { border-color: var(--cor-ouro); background: color-mix(in srgb, var(--cor-ouro) 12%, var(--cor-superficie)); }
+.placar-top li.top1 .pos, .placar-top li.top1 .pts { color: var(--cor-ouro); }
+.placar-top li.top2 { border-color: var(--cor-prata); }
+.placar-top li.top3 { border-color: var(--cor-bronze); }
+.placar-top .insignias { display: inline-flex; margin-left: .4em; font-size: .85em; }
+.placar-resto { list-style: none; padding: 0; margin: 0 auto; width: 100%; min-height: 0; max-width: min(1300px, calc(var(--colunas, 1) * 460px)); overflow: auto; align-content: start;
+  display: grid; grid-auto-flow: column; grid-template-columns: repeat(var(--colunas, 1), minmax(0, 1fr)); grid-template-rows: repeat(var(--linhas, 1), auto); gap: 5px clamp(10px, 1.2vw, 18px); }
+.placar-resto li { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 5px 12px; border-radius: var(--raio-pequeno); background: var(--cor-superficie); font-size: clamp(16px, 1.4vw, 21px); }
+.placar-resto.compacta { gap: 3px 12px; }
+.placar-resto.compacta li { padding: 2px 10px; font-size: clamp(14px, 1.15vw, 18px); }
+.placar-resto .pos { font-weight: 800; color: var(--cor-texto-suave); font-family: var(--fonte-numeros); }
+.placar-resto .pts { font-family: var(--fonte-numeros); }
+.placar-resto .quem { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.placar-resto .insignias { display: inline-flex; margin-left: .3em; }
+.placar-resto li.top1 { box-shadow: inset 3px 0 0 var(--cor-ouro); }
+.placar-resto li.top2 { box-shadow: inset 3px 0 0 var(--cor-prata); }
+.placar-resto li.top3 { box-shadow: inset 3px 0 0 var(--cor-bronze); }
 
 /* Ranking final com pódio (V1): 2º, 1º e 3º lado a lado, revelados do 3º para o 1º */
-.placar-titulo.final { font-size: clamp(34px, 4.4vw, 64px); color: var(--cor-ouro); }
-.podio { display: grid; grid-template-columns: repeat(3, minmax(0, 260px)); justify-content: center; align-items: end; gap: clamp(10px, 2vw, 28px); margin: 18px auto 8px; min-height: 46vh; }
-.degrau { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; opacity: 0; transform: translateY(40px);
+.placar-titulo.final { font-size: clamp(30px, 3.8vw, 56px); color: var(--cor-ouro); }
+#fim-resumo { margin: 2px 0 0; }
+.podio { display: grid; grid-template-columns: repeat(3, minmax(0, 280px)); justify-content: center; align-items: end; gap: clamp(10px, 2vw, 28px); margin: 8px auto 12px; }
+.podio[hidden] { display: none; }
+.degrau { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; opacity: 0; transform: translateY(40px); min-width: 0;
   animation: subirDegrau var(--podio-revelar) cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: var(--atraso, 0ms); }
 @keyframes subirDegrau { to { opacity: 1; transform: none; } }
 .degrau.vazio { animation: none; }
-.podio-nome { margin: 0 0 4px; font-size: clamp(20px, 2.2vw, 34px); font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.podio-pts { margin: 0 0 10px; font: 800 clamp(20px, 2vw, 30px) var(--fonte-numeros); color: var(--cor-texto-suave); }
-.podio-bloco { width: 100%; border-radius: var(--raio) var(--raio) 0 0; display: grid; place-items: start center; padding-top: 14px; border: 3px solid; border-bottom: 0; }
+.podio-nomes { list-style: none; margin: 0 0 4px; padding: 0; display: grid; gap: 2px; max-width: 100%; }
+.podio-nomes li { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 .3em; }
+/* O nome do pódio quebra em duas linhas em vez de ser cortado */
+.podio-nome { font-size: clamp(20px, 2.1vw, 32px); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.degrau.empate .podio-nome { font-size: clamp(17px, 1.6vw, 24px); }
+.degrau.empate.n3 .podio-nome, .degrau.empate.n4 .podio-nome { font-size: clamp(15px, 1.35vw, 20px); }
+.podio-pts { margin: 0 0 8px; font: 800 clamp(20px, 2vw, 30px) var(--fonte-numeros); color: var(--cor-texto-suave); }
+.podio-bloco { width: 100%; border-radius: var(--raio) var(--raio) 0 0; display: grid; place-items: start center; padding-top: 12px; border: 3px solid; border-bottom: 0; }
 .podio-lugar { font: 800 clamp(18px, 1.8vw, 26px) var(--fonte-numeros); }
-.alto1 .podio-bloco { height: 30vh; }
-.alto2 .podio-bloco { height: 21vh; }
-.alto3 .podio-bloco { height: 14vh; }
+.alto1 .podio-bloco { height: 19vh; }
+.alto2 .podio-bloco { height: 13vh; }
+.alto3 .podio-bloco { height: 8vh; }
 .lugar1 .podio-bloco { border-color: var(--cor-ouro); background: linear-gradient(color-mix(in srgb, var(--cor-ouro) 40%, transparent), color-mix(in srgb, var(--cor-ouro) 8%, transparent)); box-shadow: 0 0 40px color-mix(in srgb, var(--cor-ouro) 35%, transparent); }
 .lugar2 .podio-bloco { border-color: var(--cor-prata); background: linear-gradient(color-mix(in srgb, var(--cor-prata) 30%, transparent), color-mix(in srgb, var(--cor-prata) 6%, transparent)); }
 .lugar3 .podio-bloco { border-color: var(--cor-bronze); background: linear-gradient(color-mix(in srgb, var(--cor-bronze) 30%, transparent), color-mix(in srgb, var(--cor-bronze) 6%, transparent)); }
-.lugar1 .podio-nome { font-size: clamp(26px, 3vw, 46px); color: var(--cor-ouro); }
+.lugar1 .podio-nome { font-size: clamp(24px, 2.7vw, 42px); color: var(--cor-ouro); }
+.lugar1.empate .podio-nome { font-size: clamp(19px, 1.9vw, 28px); }
 .lugar1 .podio-pts { color: var(--cor-ouro); font-size: clamp(24px, 2.6vw, 40px); }
+/* Botão do relatório com sinal de pendente até o PDF ser baixado */
+.b-relatorio { position: relative; }
+.b-relatorio .pendente { display: none; }
+.b-relatorio.pendente .pendente { display: inline-grid; place-items: center; position: absolute; top: -9px; right: -9px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--cor-aviso); color: #1b1530; font: 900 15px/1 var(--fonte-numeros); box-shadow: 0 0 0 3px var(--cor-fundo); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
 /* Faíscas subindo devagar em volta do 1º lugar (sem piscar) */
 .faiscas { position: absolute; inset: -10% -10% 30% -10%; pointer-events: none; }
 .faiscas i { position: absolute; bottom: 0; left: calc(var(--k) * 10% + 2%); width: 6px; height: 6px; border-radius: 50%; background: var(--cor-ouro); opacity: 0;
   box-shadow: 0 0 10px var(--cor-ouro); animation: faisca 3.2s ease-out infinite; animation-delay: calc(var(--atraso, 0ms) + 600ms + var(--k) * 310ms); }
 @keyframes faisca { 0% { opacity: 0; transform: translateY(0) scale(.6); } 20% { opacity: .9; } 100% { opacity: 0; transform: translateY(-34vh) scale(1.1); } }
-.placar-lista.resto { opacity: 0; animation: subirDegrau .6s ease-out 3.2s forwards; }
+.placar-resto.aparece-depois { opacity: 0; animation: subirDegrau .6s ease-out 3.2s forwards; }
 
 /* ===== CELULAR ===== */
 body.celular { min-height: 100vh; }
@@ -362,6 +405,10 @@ body.celular { min-height: 100vh; }
   .tela { padding: 0; min-height: 0; }
   .janela { box-shadow: none; padding: 0; width: 100%; background: #fff; }
   .entrega { max-height: none; overflow: visible; font-size: 15pt; color: #000; }
+  .config.pop-entrega { height: auto; }
+  .pop-entrega .entrega { display: block !important; columns: 2; max-width: none; }
+  .pop-entrega .entrega li { break-inside: avoid; }
+  .entrega-cab { display: none !important; }
   .entrega li { border-bottom: 1px solid #999; }
   .entrega li.nao-recebeu { display: none; }
   .entrega .check { display: none; }
@@ -377,10 +424,20 @@ body.celular { min-height: 100vh; }
 @media (max-width: 720px) { .campos-escola { grid-template-columns: 1fr; } }
 
 /* P2: pop-up da entrega, colunas #placa | estudante, número da placa é um switch */
-.config.pop-entrega { width: min(760px, 94vw); }
-.entrega-cab { display: grid; grid-template-columns: 5.4em 1fr; gap: 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--cor-texto-suave); padding: 0 0 4px; border-bottom: 1px solid var(--cor-linha); }
+/* Item 5 da consultoria (20/12): a lista de entrega ocupa a tela inteira, em colunas lidas de cima para baixo
+   (placa 1, 2, 3… descendo), e os botões ficam sempre visíveis embaixo (item 3: nada cortado no #Escolar). */
+.config.pop-entrega { width: calc(100vw - 32px); max-width: none; height: calc(100vh - 32px); max-height: none; padding: 18px 28px 16px; }
+.pop-entrega[open] > form { display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 0; }
+.pop-entrega h2 { margin: 0; }
+.pop-entrega .explica { margin: 0; }
+.pop-entrega .entrega-cab, .pop-entrega .entrega { width: 100%; max-width: calc(var(--colunas, 1) * 440px); margin: 0 auto; }
+.entrega-cab { display: grid; grid-template-columns: repeat(var(--colunas, 1), minmax(0, 1fr)); column-gap: 28px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--cor-texto-suave); padding: 0 0 4px; border-bottom: 1px solid var(--cor-linha); }
+.entrega-cab .cab-col { display: grid; grid-template-columns: 5.4em 1fr; gap: 10px; }
+.pop-entrega .entrega { flex: 1 1 auto; min-height: 0; max-height: none; align-content: start; column-gap: 28px;
+  grid-auto-flow: column; grid-template-columns: repeat(var(--colunas, 1), minmax(0, 1fr)); grid-template-rows: repeat(var(--linhas, 1), auto); }
 .pop-entrega .entrega li { border-bottom-color: var(--cor-linha); }
-.pop-entrega .entrega { max-height: 58vh; }
+.pop-entrega .linha.fim { flex: none; margin: 0; padding-top: 8px; border-top: 1px solid var(--cor-linha); align-items: center; }
+.pop-entrega #placas-resumo { flex: none; margin: 0; }
 .switch-placa { flex: none; position: relative; width: 4.6em; height: 1.9em; border-radius: 999px; border: 2px solid var(--cor-certo); background: color-mix(in srgb, var(--cor-certo) 22%, transparent);
   color: var(--cor-texto); font: 700 17px var(--fonte-numeros); cursor: pointer; transition: background-color var(--dur-entrada), border-color var(--dur-entrada); }
 .switch-placa::after { content: ""; position: absolute; top: 3px; right: 4px; width: calc(1.9em - 12px); height: calc(1.9em - 12px); border-radius: 50%; background: var(--cor-certo); transition: right var(--dur-entrada), background-color var(--dur-entrada); }
@@ -390,7 +447,7 @@ body.celular { min-height: 100vh; }
 .switch-placa:not(.on)::after { right: calc(100% - 1.9em + 8px); background: var(--cor-perigo); }
 .switch-placa:not(.on) .sw-num { display: none; }
 .switch-placa:not(.on) .sw-x { display: block; }
-.switch-vazio { flex: none; width: 5.4em; font-size: 13px; color: var(--cor-aviso); }
+.switch-vazio { flex: none; width: 5.4em; font-size: 13px; color: var(--cor-aviso-texto, var(--cor-aviso)); }
 .pop-entrega .entrega li.nao-recebeu .nome-col { opacity: .45; text-decoration: line-through; }
 
 /* P5: QR esperando o celular (pulso lento a cada 2 s, celular desenhado) */
@@ -450,7 +507,7 @@ body.celular { min-height: 100vh; }
 .lista-insig { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 12px; font-size: 15px; }
 .lista-insig li { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--janela-linha); }
 .legenda-insig { font-size: 12.5px; }
-.podio .insignias { justify-content: center; margin: 0 0 6px; font-size: clamp(16px, 1.6vw, 24px); }
+.podio .insignias { justify-content: center; margin: 0; font-size: clamp(15px, 1.4vw, 22px); }
 
 /* Rodada O dobro ou nada */
 .apres-dobro { margin-top: 18px; padding: 12px 22px; border-radius: var(--raio); border: 2px solid var(--cor-perigo); background: color-mix(in srgb, var(--cor-perigo) 14%, transparent); text-align: center; }
@@ -493,7 +550,7 @@ body.celular { min-height: 100vh; }
 /* Reduzir movimento: tudo instantâneo, nada pulsa */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .degrau, .placar-lista.resto { opacity: 1; transform: none; }
+  .degrau, .placar-resto.aparece-depois { opacity: 1; transform: none; }
   .faiscas { display: none; }
 }
 
@@ -629,3 +686,9 @@ body.celular { min-height: 100vh; }
 .fader output { font: 700 14px var(--fonte-numeros, inherit); }
 .alerta-corpo textarea { background: var(--cor-superficie-2); color: var(--cor-texto); border: 1px solid var(--cor-linha); border-radius: var(--raio-pequeno); padding: 6px 8px; font: inherit; font-size: 15px; resize: vertical; }
 .al-marca { width: 1.1em; color: var(--cor-certo); font-weight: 900; }
+
+/* Item 6 da consultoria (20/12): no celular, a ajuda só aparece na tela de espera; o botão de encerrar
+   pede confirmação quando faltam placas (fica vermelho) e acende quando todas foram lidas. */
+body.celular:not(.esperando) .so-espera { display: none; }
+#c-principal[data-armado] { background: var(--cor-perigo); border-color: var(--cor-perigo); color: #fff; font-size: 18px; }
+#c-principal.todos-lidos { box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor-certo) 55%, transparent); }

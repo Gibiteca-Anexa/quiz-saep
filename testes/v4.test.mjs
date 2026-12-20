@@ -22,13 +22,21 @@ function umaQuestao(tipo, placas = [1, 2, 3, 4], extra = {}) {
   return p;
 }
 
-test('sorteio: uma questão por rodada, nunca duas na mesma, dobro na última, maré em qualquer nível', () => {
+test('sorteio: uma questão por rodada, nunca duas na mesma, dobro na última, maré na mais difícil', () => {
   const rod = [{ nivel: 'facil' }, { nivel: 'dificil' }, { nivel: null }, { nivel: 'media' }, { nivel: 'muito_facil' }, { nivel: null }];
   for (let k = 0; k < 50; k++) {
     const { porIndice, fora } = sortearRodadas(['dobro', 'consenso', 'meta', 'mare', 'tudo', 'duplas'], rod);
     assert.equal(porIndice.size, 6); assert.deepEqual(fora, []);
     assert.equal(porIndice.get(5), 'dobro');
+    assert.equal([...porIndice].find(([, t]) => t === 'mare')[0], 1);
   }
+  // Empate no nível mais difícil: sorteia entre as empatadas, nunca nas outras.
+  const vistas = new Set();
+  for (let k = 0; k < 200; k++) {
+    const r = sortearRodadas(['mare'], [{ nivel: 'dificil' }, { nivel: 'muito_dificil' }, { nivel: 'media' }, { nivel: 'muito_dificil' }]);
+    vistas.add([...r.porIndice.keys()][0]);
+  }
+  assert.deepEqual([...vistas].sort(), [1, 3]);
   const semDificil = sortearRodadas(['mare', 'consenso'], [{ nivel: 'facil' }, { nivel: null }]);
   assert.deepEqual(semDificil.fora, []); assert.equal(semDificil.porIndice.size, 2);
   const poucas = sortearRodadas(['consenso', 'meta', 'tudo'], [{ nivel: null }, { nivel: null }]);

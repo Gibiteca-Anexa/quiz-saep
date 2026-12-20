@@ -1340,9 +1340,9 @@ function aoMudarConfig() {
 // =====================================================================
 // PLACAR ENTRE QUESTÕES E RANKING FINAL
 // =====================================================================
+// 20/12: sem empate na posição. O desempate está em Partida.ranking() (acertos, acertos com certeza, placa).
 function rankingComPosicao() {
-  let pos = 0, ult = null;
-  return S.partida.ranking().map((x, i) => { if (x.total !== ult) { pos = i + 1; ult = x.total; } return { ...x, pos }; });
+  return S.partida.ranking().map((x, i) => ({ ...x, pos: i + 1 }));
 }
 function itemRanking(x, de, extra = '') {
   return `<li class="${x.pos <= 3 && x.total > 0 ? 'top' + x.pos : ''}" ${extra}><span class="pos">${x.pos}º</span><span class="quem">${nomeHTML(x.placa)}${insigHTML(x.placa)}</span><b class="pts" data-de="${de}" data-ate="${x.total}">${x.total.toLocaleString('pt-BR')}</b></li>`;

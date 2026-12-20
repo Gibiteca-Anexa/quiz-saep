@@ -1,11 +1,10 @@
 // Rodadas dinâmicas (V4-7, regras aprovadas em 19/12 com "todos ok").
 // Cada rodada começa desligada na configuração. A que o professor ligar acontece UMA vez, numa questão sorteada;
-// duas rodadas nunca caem na mesma questão. "Contra a maré" só cai em questão difícil.
+// duas rodadas nunca caem na mesma questão. "Contra a maré" cai em questão de qualquer nível (decidido 20/12; antes só em difícil).
 // "O dobro ou nada" (V3, confirmado 18/12) continua na última questão.
 // Bônus (decidido 19/12) = metade dos pontos da questão.
 
 export const TIPOS = ['dobro', 'consenso', 'meta', 'mare', 'tudo', 'duplas'];
-export const NIVEIS_DIFICEIS = new Set(['dificil', 'muito_dificil']);
 export const LIMITE_MARE = 0.3; // Contra a maré: menos de 30% acertam
 
 export const bonusDe = P => Math.round(P / 2);
@@ -20,11 +19,9 @@ export function sortearRodadas(ligadas, rodadas, rnd = Math.random) {
   const set = new Set(ligadas);
   // O dobro ou nada: última questão (V3).
   if (set.has('dobro') && n > 0) porIndice.set(n - 1, 'dobro');
-  // Contra a maré primeiro entre as sorteadas: é a que tem menos lugares possíveis.
   const ordem = ['mare', 'consenso', 'meta', 'tudo', 'duplas'].filter(x => set.has(x));
   for (const tipo of ordem) {
     let lugares = rodadas.map((r, i) => i).filter(livre);
-    if (tipo === 'mare') lugares = lugares.filter(i => NIVEIS_DIFICEIS.has(rodadas[i].nivel));
     if (!lugares.length) { fora.push(tipo); continue; }
     porIndice.set(sortear(lugares), tipo);
   }

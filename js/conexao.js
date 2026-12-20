@@ -33,7 +33,17 @@ export function servidoresValidos(lista) {
   });
 }
 
-export async function abrirConexao({ sala, chave, local = false, turn = [], aoReceberEstado, aoReceberLeituras, aoReceberComando, aoMudarPares }) {
+// Teste do TURN (20/12): "reserva" usa só o 2º servidor da lista; "principal" só o 1º.
+// Nos dois casos a conexão é forçada a passar pelo TURN (iceTransportPolicy 'relay'),
+// mesmo quando PC e celular se enxergam direto no mesmo Wi-Fi; assim o teste prova que aquele TURN funciona.
+export function turnDoTeste(lista, modo) {
+  const l = Array.isArray(lista) ? lista : [];
+  if (modo === 'reserva') return l.slice(1, 2);
+  if (modo === 'principal') return l.slice(0, 1);
+  return l;
+}
+
+export async function abrirConexao({ sala, chave, local = false, turn = [], testeTurn = '', aoReceberEstado, aoReceberLeituras, aoReceberComando, aoMudarPares }) {
   if (local) return abrirLocal({ sala, aoReceberEstado, aoReceberLeituras, aoReceberComando, aoMudarPares });
   const { joinRoom } = await import('../vendor/trystero.mjs');
   // TURN: retransmite a conexão quando os aparelhos não se enxergam direto
@@ -41,8 +51,9 @@ export async function abrirConexao({ sala, chave, local = false, turn = [], aoRe
   // V4-11 (19/12): pode haver mais de um TURN (reserva). O navegador tenta todos ao mesmo tempo e usa o que responder;
   // se um parar (cota acabou, fora do ar), o outro segura. Servidor sem usuário/senha ainda é ignorado (não quebra a conexão).
   const cfg = { appId: APP_ID, password: chave };
-  const validos = servidoresValidos(turn);
+  const validos = servidoresValidos(turnDoTeste(turn, testeTurn));
   if (validos.length) cfg.turnConfig = validos;
+  if (testeTurn && validos.length) cfg.rtcConfig = { iceTransportPolicy: 'relay' };
   const room = joinRoom(cfg, sala);
   if (room.onError) room.onError(e => console.warn('[conexão]', e.code, e.message));
   const estado = room.makeAction('estado');
@@ -63,6 +74,26 @@ export async function abrirConexao({ sala, chave, local = false, turn = [], aoRe
     enviarLeituras(l) { if (pares.size) leit.send(l).catch(() => {}); return pares.size > 0; },
     enviarComando(c) { if (pares.size) cmd.send(c).catch(() => {}); return pares.size > 0; },
     get pares() { return pares.size; },
+    // Por onde a conexão está passando: 'direta' ou o endereço do TURN (para o teste do TURN).
+    async rota() {
+      try {
+        const lista = Object.values(room.getPeers ? room.getPeers() : {});
+        for (const p of lista) {
+          const c = p && p.connection; if (!c || !c.getStats) continue;
+          const st = await c.getStats(); let par = null;
+          st.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) par = st.get(r.selectedCandidatePairId); });
+          if (!par) st.forEach(r => { if (!par && r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded') par = r; });
+          if (!par) continue;
+          const loc = st.get(par.localCandidateId), rem = st.get(par.remoteCandidateId);
+          const relay = (loc && loc.candidateType === 'relay') || (rem && rem.candidateType === 'relay');
+          if (!relay) return { tipo: 'direta' };
+          const url = (loc && loc.candidateType === 'relay' && loc.url) || '';
+          const host = (url.match(/^turns?:([^:?]+)/i) || [])[1] || (loc && loc.address) || '';
+          return { tipo: 'turn', host };
+        }
+      } catch (e) { console.warn('[rota]', e); }
+      return null;
+    },
     sair() { return room.leave(); },
   };
 }

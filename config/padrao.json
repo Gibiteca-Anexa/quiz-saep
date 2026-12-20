@@ -51,7 +51,7 @@
   "dobro_ou_nada": false,
   "_dobro_ou_nada": "CONFIRMADO 18/12 (V3): rodada 'O dobro ou nada' começa desligada; ligada, vale na ÚLTIMA questão. Acertou (certeza ou dúvida): dobra o total acumulado na partida; errou: zera o total (decidido 18/12).",
   "rodadas": { "consenso": false, "meta": false, "mare": false, "tudo": false, "duplas": false },
-  "_rodadas": "DECIDIDO 19/12 (V4-7): cada rodada começa desligada; ligada, acontece uma vez numa questão sorteada, nunca duas na mesma; Contra a maré só em questão difícil. Bônus = metade dos pontos da questão.",
+  "_rodadas": "DECIDIDO 19/12 (V4-7): cada rodada começa desligada; ligada, acontece uma vez numa questão sorteada, nunca duas na mesma; Contra a maré em questão de qualquer nível (decidido 20/12). Bônus = metade dos pontos da questão.",
   "meta_turma_pct": 80,
   "_meta_turma_pct": "PROVISÓRIO (exemplo do plano): meta da rodada Meta da turma, em % de acertos de quem respondeu.",
   "sons_provisorios": true,

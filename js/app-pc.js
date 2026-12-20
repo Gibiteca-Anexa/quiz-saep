@@ -1340,9 +1340,14 @@ function aoMudarConfig() {
 // =====================================================================
 // PLACAR ENTRE QUESTÕES E RANKING FINAL
 // =====================================================================
-// 20/12: sem empate na posição. O desempate está em Partida.ranking() (acertos, acertos com certeza, placa).
-function rankingComPosicao() {
-  return S.partida.ranking().map((x, i) => ({ ...x, pos: i + 1 }));
+// 20/12: no ranking final (pódio e lista) não há empate: o desempate está em Partida.ranking()
+// (acertos, acertos com certeza, placa). No placar entre questões, quem tem os mesmos pontos divide a posição.
+function rankingComPosicao(semEmpate = false) {
+  let pos = 0, ult = null;
+  return S.partida.ranking().map((x, i) => {
+    if (semEmpate || x.total !== ult) { pos = i + 1; ult = x.total; }
+    return { ...x, pos };
+  });
 }
 function itemRanking(x, de, extra = '') {
   return `<li class="${x.pos <= 3 && x.total > 0 ? 'top' + x.pos : ''}" ${extra}><span class="pos">${x.pos}º</span><span class="quem">${nomeHTML(x.placa)}${insigHTML(x.placa)}</span><b class="pts" data-de="${de}" data-ate="${x.total}">${x.total.toLocaleString('pt-BR')}</b></li>`;
@@ -1393,7 +1398,7 @@ function mostrarPlacar() {
 // os outros empatados ficam na lista de baixo); o degrau é o do lugar (2º à esquerda, 1º no meio, 3º à direita).
 const NOMES_POR_DEGRAU = 4;
 function desenharPodio() {
-  const rk = rankingComPosicao();
+  const rk = rankingComPosicao(true);
   const grupos = new Map(); // lugar (1, 2 ou 3) -> estudantes nesse lugar, com pontos
   for (const x of rk) if (x.total > 0 && x.pos <= 3) { if (!grupos.has(x.pos)) grupos.set(x.pos, []); grupos.get(x.pos).push(x); }
   const noPodio = new Set();

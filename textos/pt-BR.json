@@ -464,6 +464,13 @@
     "ajuda": "Estas escolhas valem para a partida inteira. Durante a partida, a engrenagem abre esta mesma configuração.",
     "ajudaPartida": "As mudanças valem na hora. Se mudar o prazo durante uma questão, a diferença entra no tempo que falta.",
     "grupoPartida": "Partida",
+    "niveis": {
+      "titulo": "Dificuldade das questões",
+      "ajuda": "Medida pelos relatórios abertos no passo 3. Desmarque os níveis que não quer nesta partida.",
+      "questoes": "{n} questões",
+      "questoes1": "1 questão",
+      "umPeloMenos": "Deixe pelo menos um nível marcado."
+    },
     "grupoTempo": "Tempo",
     "grupoProjecao": "O que aparece na projeção",
     "placar": "Placar",

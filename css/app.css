@@ -692,3 +692,14 @@ body.celular { min-height: 100vh; }
 body.celular:not(.esperando) .so-espera { display: none; }
 #c-principal[data-armado] { background: var(--cor-perigo); border-color: var(--cor-perigo); color: #fff; font-size: 18px; }
 #c-principal.todos-lidos { box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor-certo) 55%, transparent); }
+
+/* Pedido 20/12: dificuldade das questões (só depois de abrir relatórios no passo 3). */
+.lista-niveis { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-nivel { position: relative; display: grid; gap: 2px; min-width: 108px; padding: 8px 12px; border-radius: var(--raio); border: 2px solid var(--cor-linha, var(--janela-linha)); cursor: pointer; line-height: 1.2; opacity: .6; transition: opacity var(--dur-entrada), border-color var(--dur-entrada), background-color var(--dur-entrada); }
+.chip-nivel input { position: absolute; opacity: 0; pointer-events: none; }
+.chip-nivel .nome { font-weight: 600; }
+.chip-nivel small { color: inherit; opacity: .8; font-size: 13px; }
+.chip-nivel:has(input:checked) { opacity: 1; border-color: var(--cor-primaria); background: color-mix(in srgb, var(--cor-primaria) 16%, transparent); }
+.chip-nivel:has(input:focus-visible) { outline: 3px solid var(--cor-primaria); outline-offset: 2px; }
+.chip-nivel:has(input:checked) .nome::before { content: "✓ "; }
+.grupo-niveis:disabled .chip-nivel { cursor: not-allowed; }

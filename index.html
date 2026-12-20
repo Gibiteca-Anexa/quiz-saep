@@ -185,6 +185,12 @@
               <span class="slider-linha"><input type="range" id="n-questoes" min="1" value="10"><output id="o-questoes" class="slider-valor"></output></span></label>
             <label class="check"><input type="checkbox" id="k-embaralhar"><span data-t="config.embaralhar"></span></label>
           </fieldset>
+          <!-- Pedido 20/12: escolher a dificuldade das questões. Só aparece depois de abrir relatórios no passo 3. -->
+          <fieldset id="filtro-niveis" class="grupo-niveis" hidden>
+            <legend data-t="config.niveis.titulo"></legend>
+            <p class="explica curta" data-t="config.niveis.ajuda"></p>
+            <div id="lista-niveis" class="lista-niveis"></div>
+          </fieldset>
           <fieldset>
             <legend data-t="config.grupoTempo"></legend>
             <div class="tempo" data-alvo="n-prazo" data-rapidos="3,5,7,10" data-min="1" data-max="30">

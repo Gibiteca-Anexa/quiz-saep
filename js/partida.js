@@ -174,9 +174,17 @@ export class Partida {
     return true;
   }
 
+  // Desempate (20/12: o usuário não quer dois nomes no mesmo degrau do pódio): mais pontos; depois mais acertos;
+  // depois mais acertos com certeza; por fim o número da placa (menor primeiro). Cada um fica numa posição só.
   ranking() {
-    return [...this.totais.entries()].map(([placa, total]) => ({ placa, total }))
-      .sort((a, b) => b.total - a.total || a.placa - b.placa);
+    const acertos = new Map(), certezas = new Map();
+    for (const r of this.rodadas) for (const l of (r.resultado ? r.resultado.linhas : [])) {
+      if (!l.correta) continue;
+      acertos.set(l.placa, (acertos.get(l.placa) || 0) + 1);
+      if (!l.duvida) certezas.set(l.placa, (certezas.get(l.placa) || 0) + 1);
+    }
+    return [...this.totais.entries()].map(([placa, total]) => ({ placa, total, acertos: acertos.get(placa) || 0, certezas: certezas.get(placa) || 0 }))
+      .sort((a, b) => b.total - a.total || b.acertos - a.acertos || b.certezas - a.certezas || a.placa - b.placa);
   }
 
   totalTurma() { let s = 0; for (const v of this.totais.values()) s += v; return s; }

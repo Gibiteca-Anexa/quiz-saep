@@ -134,3 +134,15 @@ test('relatório: rodada dinâmica aparece na questão e o PDF é gerado', async
   const bytes = await gerarPDF({ partida: p, rel, historico: [], t: k => k, turmaNome: 'T', escola: {} });
   assert.ok(bytes.length > 1000);
 });
+
+test('ranking sem empate (20/12): pontos, depois acertos, depois acertos com certeza, depois placa', () => {
+  const b = banco();
+  const p = new Partida({ banco: b, questoes: b.questoes.slice(0, 1), placas: [1, 2, 3, 4, 5], rodadas: [] });
+  p.iniciar();
+  // placa 1 erra; 2 acerta com dúvida; 3 acerta com certeza; 4 não responde; 5 acerta com certeza
+  jogar(p, [[1, false, true], [2, true, true], [3, true, false], [5, true, false]]);
+  for (const k of p.totais.keys()) p.totais.set(k, 100); // força o empate nos pontos
+  assert.deepEqual(p.ranking().map(x => x.placa), [3, 5, 2, 1, 4]);
+  p.totais.set(4, 200);
+  assert.equal(p.ranking()[0].placa, 4);
+});

@@ -127,7 +127,7 @@
 
 /* Placar e pódio */
 [data-tema="padrao"] .placar-titulo { color: var(--cor-texto); }
-[data-tema="padrao"] .placar-top li { border-width: 4px; border-color: var(--cor-texto); box-shadow: 0 5px 0 rgba(35, 26, 77, .28); }
+[data-tema="padrao"] .placar-top li { --borda-cartao: 4px; border-color: var(--cor-texto); box-shadow: 0 5px 0 rgba(35, 26, 77, .28); }
 [data-tema="padrao"] .placar-top li.top1 { border-color: var(--cor-ouro); background: #fff6d6; }
 [data-tema="padrao"] .placar-top li.top2 { border-color: var(--cor-prata); }
 [data-tema="padrao"] .placar-top li.top3 { border-color: var(--cor-bronze); }

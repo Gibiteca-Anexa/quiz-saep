@@ -27,8 +27,8 @@ import * as Gerador from './gerador/gerar.js';
 import { abrirCriar, ligarCriar } from './criar.js';
 import { Webcam, listarCameras } from './webcam.js';
 import { icone } from './icones.js';
-import { carregarPersonagens, ajustarRetratos, boneco, retrato, plateia, sortearPulo, bordaoDe, numeroDe, impressosDiferentes } from './bonecos.js';
-import { ritmoDaTurma, heroisDaQuestao } from './situacoes.js';
+import { carregarPersonagens, ajustarRetratos, boneco, retrato, plateia, sortearPulo, bordaoDe, numeroDe, impressosDiferentes, efeitoDe, avisoDe, baixarImagens } from './bonecos.js';
+import { ritmoDaTurma, heroisDaQuestao, situacaoNoPlacar } from './situacoes.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1042,6 +1042,7 @@ function comecarPartida() {
   S.insig = calcularInsignias(S.insigBase); S.novas = [];
   S.histAlt = false;
   S.partida.iniciar();
+  baixarImagens(placas);
   Som.tocarMusica();
   if ($('pop-celular').open) $('pop-celular').close();
   mostrarTela('jogo');
@@ -1222,7 +1223,7 @@ const semMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matche
 function mostrarEnergia() {
   for (const el of document.querySelectorAll('#faixa .energia')) el.remove();
   const el = document.createElement('div'); el.className = 'energia';
-  el.innerHTML = `<b role="img" aria-label="${esc(t('jogo.botoes.mais2Feito'))}">${esc(t('jogo.botoes.mais2'))}</b>${plateia(S.partida.placas, { categoria: 'evento' })}`;
+  el.innerHTML = `<b role="img" aria-label="${esc(t('jogo.botoes.mais2Feito'))}">${esc(t('jogo.botoes.mais2'))}</b>${plateia(S.partida.placas, { categoria: 'evento', situacao: 'mais_tempo' })}`;
   el.addEventListener('animationend', e => { if (e.target === el) el.remove(); });
   $('faixa').appendChild(el);
 }
@@ -1499,10 +1500,15 @@ function listaRanking(elTop, elResto, antes) {
   if (antes) for (const x of rk) { const a = de(x); x.subiu = a > 0 ? 1 + [...antes.values()].filter(v => v > a).length - x.pos : 0; }
   const linhaDe = new Map(((S.partida.rodada || {}).resultado || { linhas: [] }).linhas.map(l => [l.placa, l]));
   const ritmo = ritmoDaTurma(S.partida.rodadas), comInsignia = new Set(S.novas.map(x => x.placa));
+  // Quem errou com certeza tomba e levanta; com dúvida, só reage quem tem efeito do tema (não perdeu pontos).
   const reacao = (x, i) => {
-    const l = linhaDe.get(x.placa), { vel = 0, freou = false } = ritmo.get(x.placa) || {};
-    if (comInsignia.has(x.placa)) return boneco(x.placa, { categoria: 'conquista', i });
-    return boneco(x.placa, l && l.delta > 0 ? { categoria: 'ganho', forca: l.duvida ? 1 : 2, pulo: sortearPulo(x.placa), vel, i } : { vel, freou, i });
+    const l = linhaDe.get(x.placa), { vel = 0, freou = false } = ritmo.get(x.placa) || {}, situacao = situacaoNoPlacar(l, { insignia: comInsignia.has(x.placa), freou });
+    const o = { situacao, i, vel }, forca = l && l.duvida ? 1 : 2;
+    if (situacao === 'conquista') Object.assign(o, { categoria: 'conquista', vel: 0 });
+    else if (situacao.startsWith('acertou')) Object.assign(o, { categoria: 'ganho', forca, pulo: sortearPulo(x.placa) });
+    else if (situacao === 'errou_certeza' || (situacao === 'errou_duvida' && efeitoDe(x.placa, situacao))) Object.assign(o, { categoria: 'perda', forca });
+    else o.freou = freou;
+    return boneco(x.placa, o) + avisoDe(x.placa, situacao);
   };
   const top = rk.slice(0, 5);
   elTop.style.setProperty('--n', top.length);

@@ -1,6 +1,6 @@
 // Guarda os arquivos do app no aparelho para abrir sem internet depois da primeira visita.
 // Ao publicar uma versão nova, mude VERSAO para o navegador baixar tudo de novo.
-const VERSAO = 'quiz-saep-v5.2-carro95-2026-12-22';
+const VERSAO = 'quiz-saep-v5.3-efeitos-2026-12-22';
 const ARQUIVOS = [
   './', 'index.html', 'celular.html', 'manifest.webmanifest',
   'css/app.css', 'css/bonecos.css', 'tema/fontes-app.css', 'tema/tema.css', 'tema/tema-escolar.css', 'tema/tema-padrao.css', 'tema/fontes/app/atkinson-hyperlegible-next.woff2', 'tema/fontes/app/bagel-fat-one.woff2', 'tema/fontes/app/fredoka-numeros.woff2', 'textos/pt-BR.json', 'config/padrao.json',
@@ -12,6 +12,7 @@ const ARQUIVOS = [
   'tema/icones/ampulheta.svg', 'tema/icones/relogio.svg', 'tema/icones/podio.svg', 'tema/icones/olho-fechado.svg', 'tema/icones/icone.svg',
   'tema/sons/apresentacao.mp3', 'tema/sons/questao.mp3', 'tema/sons/barra.mp3', 'tema/sons/prorrogacao.mp3', 'tema/sons/mais2.mp3', 'tema/sons/escaneamento.mp3', 'tema/sons/leitura.mp3', 'tema/sons/resultado.mp3', 'tema/sons/cemPorCento.mp3', 'tema/sons/insignia.mp3', 'tema/sons/dobroOuNada.mp3', 'tema/sons/placar.mp3', 'tema/sons/podio.mp3', 'tema/sons/musica.mp3',
   'tema/personagens/p95_parado.webp', 'tema/personagens/p95_feliz.webp', 'tema/personagens/p95_triste.webp',
+  'tema/personagens/p95_poeira.svg', 'tema/personagens/p95_chama.svg', 'tema/personagens/p95_fumaca.svg', 'tema/personagens/p95_placa_pare.svg', 'tema/personagens/p95_placa_devagar.svg',
   'exemplo/banco-exemplo.json',
   'gerador/', 'gerador/index.html', 'css/gerador.css',
   'js/gerador/app-gerador.js', 'js/gerador/extrair.js', 'js/gerador/sisbia.js', 'js/gerador/capacidade.js', 'js/gerador/montar.js', 'js/gerador/planilha.js', 'js/gerador/gerar.js',

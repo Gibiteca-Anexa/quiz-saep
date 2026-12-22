@@ -381,7 +381,7 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
 .placar-top { list-style: none; padding: 0; margin: 14px auto; width: 100%; max-width: max(1300px, 86vw); display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: clamp(8px, 1vw, 14px); }
 .placar-top .boneco { grid-area: bn; align-self: end; --bn-larg: min(clamp(52px, 4.6vw, 92px), 30cqw); margin: -14px 0 -2px -4px; }
 .subiu { font: 700 max(16px, .8em)/1 var(--fonte-texto); color: var(--cor-certo-texto, var(--cor-certo)); margin-left: .45em; white-space: nowrap; }
-.placar-top li { container-type: inline-size; display: grid; grid-template-columns: auto auto 1fr; grid-template-areas: "bn pos pts" "bn quem quem"; align-items: baseline; gap: 4px 10px; padding: 10px 14px; border-radius: var(--raio); background: var(--cor-superficie); border: 2px solid var(--cor-linha); }
+.placar-top li { --borda-cartao: 2px; position: relative; container-type: inline-size; display: grid; grid-template-columns: auto auto 1fr; grid-template-areas: "bn pos pts" "bn quem quem"; align-items: baseline; gap: 4px 10px; padding: 10px 14px; border-radius: var(--raio); background: var(--cor-superficie); border: var(--borda-cartao) solid var(--cor-linha); }
 /* A letra acompanha a largura do cartão: "16.000" cabe em qualquer tela, de 1024 a Full HD */
 .placar-top :is(.pos, .pts) { font: 800 min(var(--p3), calc((70cqw - 22px) / 4.7))/1 var(--fonte-numeros); }
 .placar-top .pos { grid-area: pos; color: var(--cor-texto-suave); }
@@ -642,7 +642,7 @@ body.celular .toast { bottom: auto; top: calc(64px + env(safe-area-inset-top)); 
 .cel-carregando { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; background: var(--cor-fundo); }
 .cel-carregando[hidden] { display: none; }
 .carregando-anim { display: flex; gap: 10px; --bn-larg: 72px; padding-top: 30px; }
-.carregando-anim .boneco:nth-child(n) :is(.bn-corpo, .bn-arte) { animation-duration: 1.2s; animation-iteration-count: infinite; animation-delay: calc(var(--i) * 200ms); }
+.carregando-anim .boneco:nth-child(n) :is(.bn-corpo, .bn-figura) { animation-duration: 1.2s; animation-iteration-count: infinite; animation-delay: calc(var(--i) * 200ms); }
 .carregando-texto { margin: 0; font-size: var(--t4); font-weight: 700; }
 .carregando-ajuda { max-width: 320px; font-size: var(--t1); color: var(--cor-texto-suave); }
 .cel-switch { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }

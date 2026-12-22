@@ -1,4 +1,22 @@
 {
-  "_leia": "Arte dos personagens das placas. Vazio = todos usam o boneco em branco. Para cada placa pronta, acrescente: \"22\": { \"nome\": \"Vinte e Dois\", \"poses\": { \"parado\": \"tema/personagens/p22_parado.webp\", \"feliz\": \"tema/personagens/p22_feliz.webp\", \"triste\": \"tema/personagens/p22_triste.webp\" } }. Imagem de 512x512 com fundo transparente, boneco de corpo inteiro com os pés na borda de baixo, SEM a base e SEM o número (o app desenha os dois). Só 'parado' é obrigatória. Opcional: \"bordao\": \"texto curto\", que aparece num balão no momento de herói. O rosto das listas é recortado pelo app.",
-  "personagens": {}
+  "_leia": "Arte dos personagens das placas. Quem não está aqui usa o boneco em branco. A chave é o número da placa física (1 a 45), o código que a câmera lê. Campos: \"nome\"; \"poses\": { \"parado\", \"feliz\", \"triste\" } (só 'parado' é obrigatória). Imagem de 512x512 com fundo transparente, boneco de corpo inteiro com os pés na borda de baixo, SEM a base e SEM o número (o app desenha os dois). Opcionais: \"bordao\" (texto curto do balão no momento de herói); \"numero\" (número mostrado, quando é outro: o Carro é a placa 1 e mostra 95); \"impresso\" (número que está hoje na placa de papel, enquanto for diferente do mostrado; apague quando imprimir a placa nova); \"desce\" (quanto a arte desce na base, em %, para quem tem quatro rodas); \"rosto\" (por pose, centro x, centro y e lado do recorte das listas, em fração da imagem; sem isso o app recorta sozinho).",
+  "personagens": {
+    "1": {
+      "nome": "Carro",
+      "numero": 95,
+      "impresso": 1,
+      "bordao": "Kachau!",
+      "desce": 3.1,
+      "poses": {
+        "parado": "tema/personagens/p95_parado.webp",
+        "feliz": "tema/personagens/p95_feliz.webp",
+        "triste": "tema/personagens/p95_triste.webp"
+      },
+      "rosto": {
+        "parado": [0.6, 0.56, 0.56],
+        "feliz": [0.62, 0.46, 0.58],
+        "triste": [0.65, 0.58, 0.58]
+      }
+    }
+  }
 }

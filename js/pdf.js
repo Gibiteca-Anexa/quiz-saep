@@ -132,7 +132,7 @@ export async function gerarPDF({ partida, rel, historico, t, turmaNome, escola =
     certo: cor(cores.certo || '#1f8a4c'), errado: cor(cores.errado || '#c0392b') };
   const w = new Escritor(doc, fonte, negrito, C);
   const comNomes = rel.alunos.some(a => a.nome);
-  const quem = a => comNomes ? `${a.placa}. ${a.nome || '—'}` : String(a.placa);
+  const quem = a => comNomes ? `${a.numero}. ${a.nome || '—'}` : String(a.numero);
   const nivelTxt = n => n ? t('niveis.' + n) : t('niveis.sem_nivel');
 
   // Capa
@@ -182,7 +182,7 @@ export async function gerarPDF({ partida, rel, historico, t, turmaNome, escola =
   // I4 (18/12): cada questão por escrito, com as alternativas e quem escolheu cada uma (nomes agrupados).
   w.titulo(t('relatorio.questoes.titulo'));
   w.texto(t('relatorio.questoes.legenda'), { tam: 8, cor: C.linha, depois: 6 });
-  const quemCurto = x => (comNomes ? (x.nome || String(x.placa)) : String(x.placa)) + (x.duvida ? '?' : '');
+  const quemCurto = x => (comNomes ? (x.nome || String(x.numero)) : String(x.numero)) + (x.duvida ? '?' : '');
   for (const q of rel.questoes) {
     w.espaco(70);
     const cab = [`Q${q.n}`, q.id, q.capacidade, t('relatorio.questoes.pontos', { n: num(q.P) }), t('relatorio.questoes.acerto', { p: pct(q.taxa) })].filter(Boolean).join(' · ');
@@ -200,7 +200,7 @@ export async function gerarPDF({ partida, rel, historico, t, turmaNome, escola =
       w.linhaMarcada(a.certa ? 'certo' : null, `${a.letra})`, `${a.texto} — ${a.total}${nomes ? ': ' + nomes : ''}`, { tam: 8.5, recuo: 6, depois: 1 });
     }
     if (q.semResposta.length) {
-      const sr = q.semResposta.map(pl => { const al = rel.alunos.find(x => x.placa === pl); return comNomes ? (al && al.nome) || String(pl) : String(pl); }).join(', ');
+      const sr = q.semResposta.map(pl => { const al = rel.alunos.find(x => x.placa === pl) || { numero: pl }; return comNomes && al.nome ? al.nome : String(al.numero); }).join(', ');
       w.texto(t('relatorio.questoes.semResposta', { lista: sr }), { tam: 8, cor: C.linha, recuo: 6, depois: 1 });
     }
     w.y -= 8;

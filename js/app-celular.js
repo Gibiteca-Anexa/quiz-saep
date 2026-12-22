@@ -7,7 +7,7 @@
 import { carregarTextos, t, aplicarTextos } from './textos.js';
 import { abrirConexao } from './conexao.js';
 import { Pavio } from './pavio.js';
-import { boneco, carregarPersonagens } from './bonecos.js';
+import { boneco, carregarPersonagens, numeroDe } from './bonecos.js';
 
 const $ = id => document.getElementById(id);
 const MAXLADO = 1920;          // maior lado analisado por quadro (câmera ao vivo)
@@ -71,7 +71,7 @@ function resultadoDaLeitura(r) {
   return r.letra === e.gabarito ? 'certa' : 'errada';
 }
 const COR_RESULTADO = { certa: '--cel-certa', errada: '--cel-errada', neutro: '--cor-neutro' };
-function rotulo(placa) { return C.estado.nomes[placa] || String(placa); }
+function rotulo(placa) { return C.estado.nomes[placa] || String(numeroDe(placa)); }
 
 // O vídeo cobre a tela (as sobras saem pelos lados). Vídeo deitado em tela em pé perderia demais: aí ele aparece inteiro.
 function ajustarEncaixe(w, h, aoVivo) {

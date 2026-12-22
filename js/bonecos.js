@@ -16,6 +16,13 @@ export async function carregarPersonagens() {
   catch (e) { personagens = {}; }
 }
 export function definirPersonagens(d) { personagens = d || {}; }
+// Número mostrado para a turma (decidido em 21/12: o Carro é o 95). O código que a câmera lê continua sendo o da placa;
+// só o texto muda. Sem "numero" em config/personagens.json, os dois são iguais.
+export function numeroDe(placa) { return (personagens[placa] || {}).numero || +placa; }
+// Placas cujo número mostrado ainda não é o que está impresso no kit: [{ numero, nome, impresso }], para avisar na entrega.
+export function impressosDiferentes(placas) {
+  return placas.filter(p => (personagens[p] || {}).impresso).map(p => ({ numero: numeroDe(p), nome: personagens[p].nome || '', impresso: personagens[p].impresso }));
+}
 // Bordão do personagem (opcional, em config/personagens.json): aparece no balão do momento de herói.
 export function bordaoDe(placa) { return (personagens[placa] || {}).bordao || ''; }
 
@@ -31,11 +38,14 @@ export function sortearPulo(placa, rnd = Math.random) {
 export function familia(placa) { return Math.min(5, Math.floor((+placa || 0) / 10) + 1); }
 // Enfeite da cabeça do boneco em branco, só para os vizinhos não ficarem iguais.
 export function molde(placa) { return (+placa || 0) % 5; }
-// Arte de um personagem numa pose, com a queda para a pose parada. null = boneco em branco.
+// Pose que existe para a categoria, com a queda para a pose parada. null = boneco em branco.
+function poseDe(placa, categoria) {
+  const poses = (personagens[placa] || {}).poses, pose = POSE_DE[categoria] || 'parado';
+  return !poses ? null : poses[pose] ? pose : poses.parado ? 'parado' : null;
+}
 export function arteDe(placa, categoria = 'espera') {
-  const poses = (personagens[placa] || {}).poses;
-  if (!poses) return null;
-  return poses[POSE_DE[categoria] || 'parado'] || poses.parado || null;
+  const pose = poseDe(placa, categoria);
+  return pose && personagens[placa].poses[pose];
 }
 
 const ENFEITES = [
@@ -64,23 +74,24 @@ const escAttr = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&
 //   pulo: variação do ganho (PULOS); vel: 0 a 5, velocidade da sequência de certezas (a partir de 2 ele corre); freou: errou e perdeu velocidade.
 export function boneco(placa, { categoria = 'espera', forca = 1, i = 0, extra = '', pulo = 'salto', vel = 0, freou = false } = {}) {
   const corre = vel >= 2; if (corre && categoria === 'espera') categoria = 'sequencia';
-  const arte = arteDe(placa, categoria);
+  const arte = arteDe(placa, categoria), desce = arte && personagens[placa].desce;
   return `<span class="boneco${extra ? ' ' + extra : ''}" data-cat="${categoria}"${categoria === 'ganho' ? ` data-pulo="${pulo}"` : ''}${corre ? ' data-corre' : ''}${freou ? ' data-freou' : ''} data-placa="${+placa}" style="--fam:var(--familia-${familia(placa)});--forca:${forca};--i:${i}${corre ? `;--vel:${vel}` : ''}" aria-hidden="true">` +
     `<svg viewBox="0 0 64 84"><path class="bn-lado" d="M6 67v8c0 11 52 11 52 0v-8z"/><ellipse class="bn-topo" cx="32" cy="67" rx="26" ry="8.5"/>${corre ? VENTO(vel) : ''}${arte ? '' : CORPO(molde(placa))}` +
-    `<text class="bn-num" x="32" y="81" text-anchor="middle">${+placa}</text></svg>${arte ? `<img class="bn-arte" src="${escAttr(arte)}" alt="">` : ''}</span>`;
+    `<text class="bn-num" x="32" y="81" text-anchor="middle">${numeroDe(placa)}</text></svg>${arte ? `<img class="bn-arte" src="${escAttr(arte)}" alt=""${desce ? ` style="--desce:${+desce}%"` : ''}>` : ''}</span>`;
 }
 // Base vazia, vista de cima: a placa ainda não foi lida. Mostra o número grande.
 export function baseVazia(placa, i = 0) {
-  return `<span class="boneco vazia" data-cat="ausencia" data-placa="${+placa}" style="--fam:var(--familia-${familia(placa)});--i:${i}" aria-hidden="true"><b>${+placa}</b></span>`;
+  return `<span class="boneco vazia" data-cat="ausencia" data-placa="${+placa}" style="--fam:var(--familia-${familia(placa)});--i:${i}" aria-hidden="true"><b>${numeroDe(placa)}</b></span>`;
 }
 // Retrato: só o rosto num disco, para listas e nomes.
 export function retrato(placa, categoria = 'retrato') {
-  const arte = arteDe(placa, categoria), m = molde(placa);
+  const arte = arteDe(placa, categoria), m = molde(placa), rosto = arte && ((personagens[placa].rosto || {})[poseDe(placa, categoria)] || null);
   return `<span class="retrato" data-cat="${categoria}" style="--fam:var(--familia-${familia(placa)})" aria-hidden="true">` +
-    (arte ? `<img class="bn-arte" src="${escAttr(arte)}" alt="">` : `<svg viewBox="6 0 52 50">${CORPO(m)}</svg>`) + '</span>';
+    (arte ? `<img class="bn-arte" src="${escAttr(arte)}" alt=""${rosto ? ` data-rosto="${rosto.map(Number).join()}"` : ''}>` : `<svg viewBox="6 0 52 50">${CORPO(m)}</svg>`) + '</span>';
 }
-// Recorte do retrato quando há arte final. Boneco alto mostra o topo, onde está a cabeça; boneco largo
-// (um carro, dois patos lado a lado) aparece inteiro. A caixa é a parte desenhada da imagem, em fração (0 a 1).
+// Recorte do retrato quando há arte final. Se o personagem diz onde está o rosto ("rosto" em config/personagens.json:
+// centro x, centro y e lado, em fração da imagem), vale isso. Senão o app mede: boneco alto mostra o topo, onde está a
+// cabeça; boneco largo (dois patos lado a lado) aparece inteiro. A caixa é a parte desenhada da imagem, em fração (0 a 1).
 export function recorteDoRosto({ x, y, w, h }) {
   const largo = w > h * 1.1, lado = largo ? w * 1.1 : w;
   return { cx: x + w / 2, cy: largo ? y + h / 2 : y + lado / 2, zoom: 1 / lado };
@@ -97,7 +108,8 @@ const recortes = new Map(); // arquivo -> recorte, para medir cada imagem uma ve
 export function ajustarRetratos(raiz = document) {
   raiz.addEventListener('load', e => {
     const img = e.target; if (!img.matches || !img.matches('.retrato .bn-arte')) return;
-    if (!recortes.has(img.src)) recortes.set(img.src, recorteDoRosto(caixaDaArte(img)));
+    const [x, y, lado] = (img.dataset.rosto || '').split(',').map(Number);
+    if (!recortes.has(img.src)) recortes.set(img.src, lado ? { cx: x, cy: y, zoom: 1 / lado } : recorteDoRosto(caixaDaArte(img)));
     const { cx, cy, zoom } = recortes.get(img.src), pct = v => `${(v * 100).toFixed(1)}%`;
     Object.assign(img.style, { width: pct(zoom), height: pct(zoom), left: pct(.5 - cx * zoom), top: pct(.5 - cy * zoom), opacity: 1 });
   }, true);

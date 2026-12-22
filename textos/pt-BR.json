@@ -136,6 +136,7 @@
       "titulo": "Entregue as placas",
       "ajuda": "Entregue cada placa ao estudante indicado. Quem faltou: toque no número da placa para virar um X vermelho. Só quem tem número entra na pontuação.",
       "ajudaSemLista": "Sem lista: entregue as placas de 1 a {n}. Todas entram na partida.",
+      "impresso": "A placa {numero} ({nome}) ainda está impressa com o número {impresso}.",
       "confirmar": "Confirmar lista",
       "resumo": "{recebeu} de {total} receberam placa.",
       "recebeu": "Placa {n}, {nome}: recebeu. Toque para marcar que faltou.",

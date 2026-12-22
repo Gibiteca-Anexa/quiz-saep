@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { lerBanco } from '../js/banco.js';
 import { Partida } from '../js/partida.js';
-import { familia, arteDe, definirPersonagens, boneco, plateia, recorteDoRosto, sortearPulo, bordaoDe, PULOS, POSE_DE, CATEGORIAS } from '../js/bonecos.js';
+import { familia, arteDe, definirPersonagens, boneco, baseVazia, retrato, plateia, recorteDoRosto, sortearPulo, bordaoDe, numeroDe, impressosDiferentes, PULOS, POSE_DE, CATEGORIAS } from '../js/bonecos.js';
 import { ritmoDaTurma, heroisDaQuestao } from '../js/situacoes.js';
+import { calcularRelatorios, csvPorAluno } from '../js/relatorios.js';
 
 const raiz = new URL('../', import.meta.url);
 const ler = c => readFileSync(new URL(c, raiz), 'utf8');
@@ -106,4 +107,34 @@ test('Boneco em sequência corre com riscos de vento; bordão só quando cadastr
   assert.match(boneco(5, { vel: 2 }), /data-cat="sequencia" data-corre/);
   assert.equal(boneco(5, { vel: 5 }).match(/<path d="M[-0-9]+ (42|30|54)h/g).length, 3);
   assert.equal(bordaoDe(5), ''); definirPersonagens({ 5: { bordao: 'Oi!' } }); assert.equal(bordaoDe(5), 'Oi!'); definirPersonagens({});
+});
+
+// ---------- Carro 95 (22/12): o número mostrado pode ser outro; o código da câmera continua sendo o da placa ----------
+test('Número do personagem: aparece na base, na base vazia e no relatório; o código e a cor continuam os da placa', () => {
+  definirPersonagens({ 1: { nome: 'Carro', numero: 95, impresso: 1, desce: 3.1, poses: { parado: 'p.webp' }, rosto: { parado: [.6, .5, .5] } } });
+  assert.deepEqual([1, 2, 45].map(numeroDe), [95, 2, 45]);
+  assert.match(boneco(1), />95<\/text>/); assert.match(boneco(1), /data-placa="1"/); assert.match(boneco(1), /familia-1\)/); assert.match(boneco(1), /--desce:3.1%/);
+  assert.match(baseVazia(1), /<b>95<\/b>/); assert.match(baseVazia(1), /data-placa="1"/);
+  assert.match(retrato(1, 'perda'), /data-rosto="0.6,0.5,0.5"/, 'a pose que falta usa o rosto da parada');
+  assert.deepEqual(impressosDiferentes([1, 2]), [{ numero: 95, nome: 'Carro', impresso: 1 }]);
+  const p = partida(); p.avancar(); p.avancar(); p.registrarLeitura(1, p.rodada.gabarito, false); p.avancar();
+  const rel = calcularRelatorios(p, new Map());
+  assert.equal(rel.alunos[0].placa, 1); assert.equal(rel.alunos[0].numero, 95);
+  assert.match(csvPorAluno(rel, k => k).split('\r\n')[1], /^95;/);
+  definirPersonagens({}); assert.equal(numeroDe(1), 1);
+});
+
+test('config/personagens.json: placas do kit, números sem repetição, imagens 512 × 512 no cache offline', () => {
+  const { personagens } = JSON.parse(ler('config/personagens.json')), lista = ler('sw.js'), kit = JSON.parse(ler('config/padrao.json')).tamanho_kit;
+  const numeros = new Map(Array.from({ length: kit }, (_, i) => [i + 1, i + 1]));
+  for (const [placa, d] of Object.entries(personagens)) {
+    assert.ok(+placa >= 1 && +placa <= kit, placa); assert.ok(d.nome && d.poses.parado, placa); numeros.set(+placa, d.numero || +placa);
+    for (const a of Object.values(d.poses)) {
+      assert.ok(lista.includes(`'${a}'`), a);
+      const w = readFileSync(new URL(a, raiz)); assert.equal(w.toString('latin1', 8, 12), 'WEBP', a); assert.equal(w.toString('latin1', 12, 16), 'VP8X', a);
+      assert.deepEqual([w.readUIntLE(24, 3) + 1, w.readUIntLE(27, 3) + 1], [512, 512], a);
+    }
+    for (const r of Object.values(d.rosto || {})) assert.ok(r.length === 3 && r.every(v => v > 0 && v <= 1), 'rosto em fração');
+  }
+  assert.equal(new Set(numeros.values()).size, kit, 'dois estudantes com o mesmo número');
 });

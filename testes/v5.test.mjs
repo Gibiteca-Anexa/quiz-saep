@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { lerBanco } from '../js/banco.js';
 import { Partida } from '../js/partida.js';
-import { familia, arteDe, definirPersonagens, boneco, plateia, recorteDoRosto, POSE_DE, CATEGORIAS } from '../js/bonecos.js';
+import { familia, arteDe, definirPersonagens, boneco, plateia, recorteDoRosto, sortearPulo, bordaoDe, PULOS, POSE_DE, CATEGORIAS } from '../js/bonecos.js';
+import { ritmoDaTurma, heroisDaQuestao } from '../js/situacoes.js';
 
 const raiz = new URL('../', import.meta.url);
 const ler = c => readFileSync(new URL(c, raiz), 'utf8');
@@ -66,4 +67,43 @@ test('Retrato: boneco alto mostra a cabeça e boneco largo aparece inteiro', () 
   assert.equal(alto.cx, .5); assert.ok(alto.cy < .4, 'olha para o topo'); assert.ok(alto.zoom > 1.5);
   const largo = recorteDoRosto({ x: .05, y: .5, w: .9, h: .5 }); // um carro no chão do quadro
   assert.equal(largo.cy, .75, 'centro do desenho'); assert.ok(1 / largo.zoom >= .9, 'cabe a largura toda');
+});
+
+// ---------- situações dos bonecos (decididas em 20/12) ----------
+const L = (placa, r) => ({ placa, letra: r === '-' ? null : 'A', duvida: r === 'c' || r === 'e', correta: r === '-' ? null : r === 'C' || r === 'c' });
+const rodadasDe = s => [...s].map(r => ({ resultado: { linhas: [L(1, r)] } }));
+
+test('Sequência: certeza acelera até 5, erro tira um pouco sem parar, dúvida e falta não mexem', () => {
+  const de = s => ritmoDaTurma(rodadasDe(s)).get(1);
+  assert.deepEqual(de('CCC'), { vel: 3, freou: false });
+  assert.deepEqual(de('CCCCCCC'), { vel: 5, freou: false });
+  assert.deepEqual(de('CCCE'), { vel: 2, freou: true });
+  assert.deepEqual(de('CCCe-'), { vel: 2, freou: false });
+  assert.deepEqual(de('CCc-'), { vel: 2, freou: false });
+  assert.deepEqual(de('CE'), { vel: 0, freou: false }, 'com um acerto só ainda não estava correndo');
+  assert.equal(ritmoDaTurma([{ resultado: null }]).size, 0);
+});
+
+test('Momento de herói: único que acertou ou até 3 pessoas e 15%', () => {
+  const res = (certos, total) => ({ respostas: total, acertos: certos, linhas: Array.from({ length: total }, (_, i) => L(i + 1, i < certos ? 'C' : 'e')) });
+  assert.deepEqual(heroisDaQuestao(res(1, 12)), { tipo: 'unico', placas: [1] });
+  assert.deepEqual(heroisDaQuestao(res(3, 40)), { tipo: 'poucos', placas: [1, 2, 3] });
+  assert.equal(heroisDaQuestao(res(4, 40)), null);
+  assert.equal(heroisDaQuestao(res(3, 12)), null, '25% não é quase ninguém');
+  assert.equal(heroisDaQuestao(res(0, 40)), null);
+  assert.equal(heroisDaQuestao(res(1, 4)), null, 'turma pequena demais');
+  assert.equal(heroisDaQuestao(null), null);
+});
+
+test('Pulos variados: nunca o mesmo duas vezes seguidas na mesma placa', () => {
+  let ant = null; const vistos = new Set();
+  for (let i = 0; i < 60; i++) { const p = sortearPulo(9); assert.notEqual(p, ant); assert.ok(PULOS.includes(p)); vistos.add(p); ant = p; }
+  assert.equal(vistos.size, PULOS.length);
+});
+
+test('Boneco em sequência corre com riscos de vento; bordão só quando cadastrado', () => {
+  assert.doesNotMatch(boneco(5, { vel: 1 }), /data-corre/);
+  assert.match(boneco(5, { vel: 2 }), /data-cat="sequencia" data-corre/);
+  assert.equal(boneco(5, { vel: 5 }).match(/<path d="M[-0-9]+ (42|30|54)h/g).length, 3);
+  assert.equal(bordaoDe(5), ''); definirPersonagens({ 5: { bordao: 'Oi!' } }); assert.equal(bordaoDe(5), 'Oi!'); definirPersonagens({});
 });

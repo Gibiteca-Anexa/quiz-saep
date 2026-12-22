@@ -37,13 +37,27 @@
 .boneco[data-cat="confirmacao"] .bn-corpo, .boneco[data-cat="confirmacao"] .bn-arte { animation: bnChega .42s cubic-bezier(.3, 1.4, .6, 1) both; }
 @keyframes bnChega { 0% { transform: translateY(-46px) scaleY(1.08); opacity: 0; } 60% { transform: scale(1.12, .84); opacity: 1; } 100% { transform: none; } }
 /* C ganho: pulo; --forca 1 (dúvida), 2 (certeza), 3 (herói) aumenta altura e giro */
-.boneco[data-cat="ganho"] .bn-corpo, .boneco[data-cat="ganho"] .bn-arte { animation: bnGanho .8s cubic-bezier(.3, .8, .4, 1) 2 both; animation-delay: calc(var(--i) * 90ms); }
+.boneco[data-cat="ganho"] { --pulo: bnGanho; }
+.boneco[data-cat="ganho"] :is(.bn-corpo, .bn-arte) { animation: var(--pulo) .8s cubic-bezier(.3, .8, .4, 1) 2 both; animation-delay: calc(var(--i) * 90ms); }
+.boneco[data-pulo="mortal"] { --pulo: bnMortal; } .boneco[data-pulo="pirueta"] { --pulo: bnPirueta; } .boneco[data-pulo="gingado"] { --pulo: bnGingado; }
+.boneco[data-pulo="mortal"] :is(.bn-corpo, .bn-arte) { transform-origin: 50% 55%; }
+@keyframes bnMortal { 0%, 100% { transform: none; } 18% { transform: translateY(3px) rotate(-8deg); } 55% { transform: translateY(calc(var(--forca) * -7px - 8px)) rotate(190deg); } 85% { transform: translateY(2px) rotate(360deg); } 100% { transform: rotate(360deg); } }
+@keyframes bnPirueta { 0%, 100% { transform: none; } 14% { transform: scale(1.1, .88); } 38% { transform: translateY(calc(var(--forca) * -8px)) scaleX(-1); } 62% { transform: translateY(calc(var(--forca) * -8px)) scaleX(1); } 84% { transform: scale(1.08, .9); } }
+@keyframes bnGingado { 0%, 100% { transform: none; } 22% { transform: translate(-5px, calc(var(--forca) * -5px)) rotate(-12deg); } 42% { transform: scale(1.06, .92); } 66% { transform: translate(5px, calc(var(--forca) * -7px)) rotate(12deg); } 86% { transform: scale(1.06, .92); } }
 @keyframes bnGanho { 0%, 100% { transform: none; } 15% { transform: scale(1.1, .86); } 50% { transform: translateY(calc(var(--forca) * -9px)) rotate(calc(var(--forca) * 5deg)); } 82% { transform: scale(1.08, .9); } }
 /* D perda: tomba para o lado e levanta (leve, sem humilhar) */
 .boneco[data-cat="perda"] .bn-corpo, .boneco[data-cat="perda"] .bn-arte { animation: bnPerda .9s ease-out both; animation-delay: calc(var(--i) * 90ms); }
 @keyframes bnPerda { 0%, 100% { transform: none; } 30%, 60% { transform: rotate(calc(8deg + var(--forca) * 5deg)); } }
-/* E sequência: inclina para a frente e treme de velocidade */
-.boneco[data-cat="sequencia"] .bn-corpo, .boneco[data-cat="sequencia"] .bn-arte { animation: bnSequencia .45s ease-in-out infinite alternate; }
+/* E sequência: inclina para a frente e corre; --vel (2 a 5) encurta o passo e soma riscos de vento. Quem erra freia e segue mais devagar */
+.boneco[data-corre] { --passo: calc(.68s - var(--vel) * .07s); }
+.boneco[data-cat="sequencia"] :is(.bn-corpo, .bn-arte) { animation: bnSequencia var(--passo, .45s) ease-in-out infinite alternate; }
+.boneco[data-cat="ganho"][data-corre] :is(.bn-corpo, .bn-arte) { animation: var(--pulo) .8s cubic-bezier(.3, .8, .4, 1) 2 both, bnSequencia var(--passo) ease-in-out infinite alternate; animation-delay: calc(var(--i) * 90ms), calc(var(--i) * 90ms + 1.6s); }
+.boneco[data-freou] :is(.bn-corpo, .bn-arte) { animation: bnFreou .9s ease-out both; animation-delay: calc(var(--i) * 90ms); }
+.boneco[data-freou][data-corre] :is(.bn-corpo, .bn-arte) { animation: bnFreou .9s ease-out both, bnSequencia var(--passo) ease-in-out infinite alternate; animation-delay: calc(var(--i) * 90ms), calc(var(--i) * 90ms + .9s); }
+@keyframes bnFreou { 0% { transform: rotate(9deg); } 35% { transform: rotate(-11deg) translateX(3px); } 65% { transform: rotate(-6deg); } 100% { transform: none; } }
+.bn-vento { fill: none; stroke: var(--cor-texto-suave); stroke-width: 2.6; stroke-linecap: round; }
+.bn-vento path { stroke-dasharray: 9 7; animation: bnVento calc(var(--passo) * 2) linear infinite; }
+@keyframes bnVento { to { stroke-dashoffset: 16; } }
 @keyframes bnSequencia { from { transform: rotate(7deg) translateX(-1px); } to { transform: rotate(10deg) translateX(2px); } }
 /* F conquista: pulo com volta completa, depois fica comemorando devagar */
 .boneco[data-cat="conquista"] .bn-corpo, .boneco[data-cat="conquista"] .bn-arte { animation: bnConquista .9s cubic-bezier(.3, .8, .4, 1) both, bnFesta 1.6s ease-in-out .9s infinite; animation-delay: var(--atraso, 0ms), calc(var(--atraso, 0ms) + .9s); }
@@ -56,4 +70,29 @@
 /* Plateia da turma (Apresentação e Escaneamento) */
 .plateia { display: grid; grid-template-columns: repeat(var(--por-linha, 19), minmax(0, 1fr)); justify-items: center; align-items: end; gap: 0 2px; }
 .plateia .boneco { width: min(100%, var(--bn-larg, 48px)); }
+/* Energia no +2 min (decidido em 20/12): a turma faz uma ola por cima do pavio, só dentro da faixa, e sai. A questão não é coberta. */
+.energia { position: absolute; inset: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; padding: 6px 18px; background: var(--cor-superficie); border-radius: inherit; animation: energia 2.3s ease-in-out both; }
+.energia b { font: 800 var(--p3)/1 var(--fonte-numeros); white-space: nowrap; }
+.energia .plateia { --bn-larg: clamp(28px, 2.25vw, 52px); }
+.energia .plateia.uma-fila { --bn-larg: clamp(44px, 3.8vw, 80px); }
+@keyframes energia { 0%, 100% { opacity: 0; } 8%, 90% { opacity: 1; } }
+
+/* Momento de herói (decidido em 20/12): o boneco grande ocupa o placar por 2,5 s, com o bordão num balão, e depois o placar entra. */
+.heroi { position: absolute; inset: 0; z-index: 5; display: grid; align-content: center; justify-items: center; gap: 2vh; padding: 3vh 3vw 110px; text-align: center; overflow: hidden; cursor: pointer; animation: heroiEntra .25s ease-out both;
+  background: repeating-conic-gradient(from 0deg at 50% 46%, color-mix(in srgb, var(--cor-ouro) 42%, var(--cor-superficie)) 0 9deg, color-mix(in srgb, var(--cor-ouro) 18%, var(--cor-superficie)) 9deg 18deg); }
+.heroi[hidden] { display: none; }
+#tela-placar { position: relative; } #tela-placar .rodape-fixo { position: relative; z-index: 6; }
+.heroi.saindo { opacity: 0; transition: opacity .2s; }
+@keyframes heroiEntra { from { opacity: 0; } }
+.heroi-titulo { margin: 0; font: 400 clamp(34px, 4.4vw, 84px)/1.1 var(--fonte-titulo); color: var(--cor-texto); }
+.heroi-fila { display: flex; justify-content: center; align-items: end; gap: 3vw; list-style: none; margin: 5vh 0 0; padding: 0; } /* a folga é a altura do pulo */
+.heroi:has(.balao) .heroi-fila { margin-top: 1vh; }
+.heroi-fila li { position: relative; display: grid; justify-items: center; gap: 1vh; }
+.heroi-fila .boneco { --bn-larg: min(30vw, 34vh); }
+.heroi-fila[data-n="2"] .boneco, .heroi-fila[data-n="3"] .boneco { --bn-larg: min(22vw, 27vh); }
+.heroi-nome { font-size: var(--p3); font-weight: 700; padding: .15em .7em; border-radius: 999px; background: var(--cor-superficie); color: var(--cor-texto); }
+.balao { order: -1; position: relative; font: 800 var(--p3)/1.1 var(--fonte-texto); padding: .45em .8em; margin-bottom: 1.4vh; border-radius: 1em; background: #fff; color: #1a1240; border: 3px solid var(--bn-contorno); animation: bnBalao .35s cubic-bezier(.3, 1.4, .6, 1) .55s both; }
+.balao::after { content: ""; position: absolute; left: 50%; bottom: -11px; width: 16px; height: 16px; background: inherit; border: solid var(--bn-contorno); border-width: 0 3px 3px 0; transform: translateX(-50%) rotate(45deg); }
+@keyframes bnBalao { from { transform: scale(0); } }
+@media (prefers-reduced-motion: reduce) { .heroi, .balao, .energia { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .boneco *, .bn-arte { animation: none !important; } }

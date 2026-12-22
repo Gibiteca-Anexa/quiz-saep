@@ -27,7 +27,8 @@ import * as Gerador from './gerador/gerar.js';
 import { abrirCriar, ligarCriar } from './criar.js';
 import { Webcam, listarCameras } from './webcam.js';
 import { icone } from './icones.js';
-import { carregarPersonagens, ajustarRetratos, boneco, retrato, plateia } from './bonecos.js';
+import { carregarPersonagens, ajustarRetratos, boneco, retrato, plateia, sortearPulo, bordaoDe } from './bonecos.js';
+import { ritmoDaTurma, heroisDaQuestao } from './situacoes.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1124,7 +1125,7 @@ function desenharApresentacao() {
     $('a-especial-titulo').textContent = textoRodada(r, 'titulo');
     $('a-especial-regra').textContent = textoRodada(r, 'regra');
   } else delete $('apres').dataset.especial;
-  $('a-plateia').innerHTML = plateia(p.placas, { categoria: r.especial ? 'evento' : 'espera' });
+  $('a-plateia').innerHTML = plateia(p.placas, { categoria: r.especial ? 'evento' : 'espera', ritmo: ritmoDaTurma(p.rodadas) });
   entrar($('apres'), S.voltando);
   const a = $('apres');
   animarContadores(a);
@@ -1211,7 +1212,16 @@ function maisTempo() {
   const novo = prazoAtual();
   if (pz.visivel) S.timer.durMs = Math.max(novo.durMs, novo.restMs); // barra volta a ficar cheia
   atualizarPrazo(true); enviarEstado(); Som.tocar('mais2');
-  toast(t('jogo.botoes.mais2Feito'), 2500);
+  if (semMovimento()) toast(t('jogo.botoes.mais2Feito'), 2500); else mostrarEnergia();
+}
+// +2 min: a turma ganha energia (decidido em 20/12). A ola acontece só dentro da faixa, para não cobrir a questão.
+const semMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function mostrarEnergia() {
+  for (const el of document.querySelectorAll('#faixa .energia')) el.remove();
+  const el = document.createElement('div'); el.className = 'energia';
+  el.innerHTML = `<b role="img" aria-label="${esc(t('jogo.botoes.mais2Feito'))}">${esc(t('jogo.botoes.mais2'))}</b>${plateia(S.partida.placas, { categoria: 'evento' })}`;
+  el.addEventListener('animationend', e => { if (e.target === el) el.remove(); });
+  $('faixa').appendChild(el);
 }
 function alternarPausa() {
   const tm = S.timer, p = S.partida; if (!tm || !p || (p.fase !== 'questao' && p.fase !== 'prorrogacao')) return;
@@ -1266,6 +1276,7 @@ function chaveBotaoPrincipal() {
 }
 function acaoPrincipal() {
   const p = S.partida; if (!p || p.fase === 'fim') return;
+  if (S.heroi) return fecharHeroi(); // o primeiro toque só adianta o placar
   if (document.body.dataset.tela === 'placar') { p.proxima(); mostrarTela('jogo'); return entrarFase(); }
   if (p.fase === 'resultado') {
     if (S.placar) return mostrarPlacar();
@@ -1484,7 +1495,12 @@ function listaRanking(elTop, elResto, antes) {
   // Posição antes desta questão, com a mesma regra (empatados dividem a posição); sem pontos antes, não há subida.
   if (antes) for (const x of rk) { const a = de(x); x.subiu = a > 0 ? 1 + [...antes.values()].filter(v => v > a).length - x.pos : 0; }
   const linhaDe = new Map(((S.partida.rodada || {}).resultado || { linhas: [] }).linhas.map(l => [l.placa, l]));
-  const reacao = (x, i) => { const l = linhaDe.get(x.placa); return boneco(x.placa, l && l.delta > 0 ? { categoria: 'ganho', forca: l.duvida ? 1 : 2, i } : { i }); };
+  const ritmo = ritmoDaTurma(S.partida.rodadas), comInsignia = new Set(S.novas.map(x => x.placa));
+  const reacao = (x, i) => {
+    const l = linhaDe.get(x.placa), { vel = 0, freou = false } = ritmo.get(x.placa) || {};
+    if (comInsignia.has(x.placa)) return boneco(x.placa, { categoria: 'conquista', i });
+    return boneco(x.placa, l && l.delta > 0 ? { categoria: 'ganho', forca: l.duvida ? 1 : 2, pulo: sortearPulo(x.placa), vel, i } : { vel, freou, i });
+  };
   const top = rk.slice(0, 5);
   elTop.style.setProperty('--n', top.length);
   elTop.innerHTML = top.map((x, i) => `<li class="${x.pos <= 3 && x.total > 0 ? 'top' + x.pos : ''}">${reacao(x, i)}<span class="pos">${posTxt(x)}</span><b class="pts" data-de="${de(x)}" data-ate="${x.total}">${x.total.toLocaleString('pt-BR')}</b><span class="quem">${nomeHTML(x.placa)}${subiuHTML(x)}${insigHTML(x.placa)}</span></li>`).join('');
@@ -1493,10 +1509,38 @@ function listaRanking(elTop, elResto, antes) {
 }
 function mostrarPlacar() {
   mostrarTela('placar');
-  listaRanking($('placar-top'), $('placar-lista'), S.rankingAntes);
-  Som.tocar('placar');
+  if (!mostrarHeroi()) entrarPlacar();
   rotular('b-placar-seguir', t(chaveBotaoPrincipal()));
   enviarEstado();
+}
+
+function entrarPlacar() {
+  listaRanking($('placar-top'), $('placar-lista'), S.rankingAntes);
+  Som.tocar('placar');
+}
+// Momento de herói (decidido em 20/12): só uma pessoa acertou, ou quase ninguém. O boneco aparece grande, com o bordão
+// (config/personagens.json), por 2,5 s; clique, espaço ou o botão do celular adiantam. Uma vez por questão.
+const HEROI_MS = 2500;
+function mostrarHeroi() {
+  const r = S.partida.rodada, h = heroisDaQuestao(r.resultado, S.cfg.heroi), chave = h && h.placas.join();
+  if (!h || r.heroiVisto === chave) return false;
+  r.heroiVisto = chave;
+  const el = $('heroi');
+  el.innerHTML = `<h2 class="heroi-titulo">${esc(t('placar.heroi.' + h.tipo))}</h2><ul class="heroi-fila" data-n="${h.placas.length}">` + h.placas.map(p => {
+    const b = bordaoDe(p);
+    return `<li>${boneco(p, { categoria: 'conquista' })}${b ? `<span class="balao">${esc(b)}</span>` : ''}<span class="heroi-nome">${nomeHTML(p, true)}</span></li>`;
+  }).join('') + '</ul>';
+  $('placar-top').innerHTML = ''; $('placar-lista').innerHTML = '';
+  el.classList.remove('saindo'); el.hidden = false;
+  Som.tocar('heroi');
+  S.heroi = setTimeout(fecharHeroi, HEROI_MS);
+  return true;
+}
+function fecharHeroi() {
+  if (!S.heroi) return;
+  clearTimeout(S.heroi); S.heroi = null;
+  const el = $('heroi'); el.classList.add('saindo'); setTimeout(() => { if (!S.heroi) el.hidden = true; }, 200);
+  if (document.body.dataset.tela === 'placar') entrarPlacar();
 }
 
 // Ranking final com mais apelo que o placar (pedido de 17/12): pódio para os 3 primeiros lugares,
@@ -1742,10 +1786,11 @@ function ligar() {
   $('b-prorrogar').addEventListener('click', prorrogar);
   $('b-pausar').addEventListener('click', alternarPausa);
   $('b-mais2').addEventListener('click', maisTempo);
+  $('heroi').addEventListener('click', fecharHeroi);
   $('b-placar-seguir').addEventListener('click', acaoPrincipal);
   $('b-voltar').addEventListener('click', voltarFase);
   $('b-placar-voltar').innerHTML = `${SETA_VOLTAR}<span>${esc(t('jogo.botoes.voltar'))}</span>`; $('b-placar-voltar').title = t('jogo.botoes.voltarPara.resultado');
-  $('b-placar-voltar').addEventListener('click', () => { mostrarTela('jogo', true); entrar($('quadro'), true); desenharControles(); requestAnimationFrame(ajustarTamanho); enviarEstado(); });
+  $('b-placar-voltar').addEventListener('click', () => { mostrarTela('jogo', true); fecharHeroi(); entrar($('quadro'), true); desenharControles(); requestAnimationFrame(ajustarTamanho); enviarEstado(); });
   $('b-simular').addEventListener('click', simularLeituras);
   confirmarDuplo($('b-encerrar'), () => { $('config').close(); S.partida.encerrarPartida(); entrarFase(); });
 

@@ -13,6 +13,7 @@
     "resultado":      { "provisorio": "brilho", "categoria": "placar",     "arquivo": "tema/sons/resultado.mp3", "quando": "o resultado aparece" },
     "cemPorCento":    { "provisorio": "brilho", "categoria": "comemoracao","arquivo": "tema/sons/cemPorCento.mp3", "quando": "100% de acerto na questão" },
     "insignia":       { "provisorio": "plim",   "categoria": "comemoracao","arquivo": "tema/sons/insignia.mp3", "quando": "alguém ganha uma insígnia" },
+    "heroi":          { "provisorio": "brilho", "categoria": "comemoracao","arquivo": "tema/sons/insignia.mp3", "quando": "momento de herói: só um acertou, ou quase ninguém (PROVISÓRIO: usa o som da insígnia)" },
     "dobroOuNada":    { "provisorio": "buzina", "categoria": "placar",     "arquivo": "tema/sons/dobroOuNada.mp3", "quando": "anúncio de uma rodada dinâmica (O dobro ou nada, Consenso, Meta da turma, Contra a maré, Tudo ou nada, Duplas secretas)" },
     "placar":         { "provisorio": "brilho", "categoria": "placar",     "arquivo": "tema/sons/placar.mp3", "quando": "placar entre questões" },
     "musica":         { "provisorio": null,     "categoria": "musica",     "arquivo": "tema/sons/musica.mp3", "repetir": true, "quando": "música de fundo durante a partida (só toca quando houver arquivo)" },

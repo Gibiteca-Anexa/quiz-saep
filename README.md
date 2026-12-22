@@ -90,6 +90,7 @@ Palavra-chave casa a palavra inteira; `*` no fim casa o começo da palavra; `|2`
 - `js/escolhas.js`: histórico de escolha por alternativa (esta turma, outras turmas, outras séries).
 - `js/som.js` e `js/fontes.js`: pontos de som e fontes sorteadas por estudante.
 - `js/bonecos.js`: bonecos das placas (arte de `config/personagens.json` ou boneco em branco), retratos e a plateia da turma. O app move o boneco e recorta o rosto das listas; a imagem é parada.
+- `js/situacoes.js`: quando um boneco entra em sequência (velocidade de 0 a 5) e quando há momento de herói (limites em `config/padrao.json`, `heroi`).
 - `js/icones.js`: ícones do app (celular, webcam, insígnias), no lugar de emojis.
 - `js/pavio.js`: barra de tempo em pavio (canvas; respeita "reduzir movimento" e a pausa).
 - `js/turma.js`: lista de nomes (salva só no `localStorage` do PC).

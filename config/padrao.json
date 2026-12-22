@@ -23,6 +23,8 @@
   "_recebeu_placa_padrao": "PROVISÓRIO: na lista de entrega, todos começam marcados como 'recebeu'; o professor desmarca quem faltou.",
   "embaralhar_ordem_questoes": false,
   "_embaralhar_ordem_questoes": "PROVISÓRIO: ordem das questões. As alternativas são sempre embaralhadas (decidido).",
+  "heroi": { "max_pessoas": 3, "max_pct": 15, "min_respostas": 5 },
+  "_heroi": "Momento de herói DECIDIDO 20/12 (único que acertou, ou quase ninguém). Os limites são ESCOLHA DE CLAUDE: quase ninguém = até 3 pessoas e até 15% de quem respondeu; só vale com 5 respostas ou mais.",
   "duracao_contador_pontos_ms": 1600,
   "servidores_turn": [
     {

@@ -1,0 +1,4 @@
+{
+  "_leia": "Arte dos personagens das placas. Vazio = todos usam o boneco em branco. Para cada placa pronta, acrescente: \"22\": { \"nome\": \"Vinte e Dois\", \"poses\": { \"parado\": \"tema/personagens/p22_parado.webp\", \"feliz\": \"tema/personagens/p22_feliz.webp\", \"triste\": \"tema/personagens/p22_triste.webp\" } }. Imagem de 512x512 com fundo transparente, boneco de corpo inteiro com os pés na borda de baixo, SEM a base e SEM o número (o app desenha os dois). Só 'parado' é obrigatória. O rosto das listas é recortado pelo app.",
+  "personagens": {}
+}

@@ -12,18 +12,16 @@
     "banco": {
       "titulo": "Abra as perguntas",
       "ajuda": "Coloque aqui o PDF da avaliação do SISBIA (pode ser mais de um, do mesmo curso) e a planilha da matriz SAEP do curso. O PDF do seu banco de perguntas próprias também entra, sozinho ou junto. Tudo é lido só neste navegador; nada vai para a internet.",
-      "pdf": "PDFs das avaliações ou do seu banco",
-      "matriz": "Planilha da matriz SAEP",
-      "pdfArrastar": "ou arraste os PDFs para cá",
+      "pdfArrastar": "ou arraste o PDF e a planilha juntos para cá",
       "pdfLendo": "Lendo {arquivo}…",
       "pdfLido": "{arquivo}: {n} questões",
-      "matrizArrastar": "ou arraste a planilha (.xls) para cá",
-      "matrizGuardada": "Já guardada neste navegador: {lista}. Só precisa abrir de novo se mudar.",
+      "matrizArrastar": "Matriz: nenhuma guardada ainda. Abra a planilha uma vez e ela fica neste navegador.",
+      "matrizGuardada": "Matriz guardada: {lista}. Só precisa abrir de novo se mudar.",
       "faltaMatriz": "Agora abra a planilha da matriz SAEP de {curso}.",
       "faltaMatrizSemCurso": "Agora abra a planilha da matriz SAEP do curso.",
       "faltaPdf": "Matriz guardada. Agora abra o PDF da avaliação.",
       "ondeFica": "A matriz é a planilha que vem do SISBIA (.xls). Abra uma vez: o navegador guarda para as próximas partidas.",
-      "exemplo": "experimentar com questões de exemplo",
+      "exemplo": "Experimentar com questões de exemplo",
       "resumo": "{n} questões prontas para jogar.",
       "problemas": "{n} questões foram puladas por problema no arquivo:",
       "omitidas": "{n} questões do PDF ficaram fora do quiz (o relatório da partida lista quais).",
@@ -31,9 +29,8 @@
       "pdfMais": "Para somar, arraste mais PDFs para cá",
       "proprioLido": "{arquivo}: {n} perguntas próprias",
       "tirar": "Tirar {arquivo}",
-      "matrizEmUso": "Em uso: {curso}, matriz de {ano}",
+      "matrizEmUso": "Matriz em uso: {curso}, {ano}. Para trocar, solte a planilha nova.",
       "matrizOutroAno": "Atenção: esta planilha é da matriz de {ano}, mas as palavras-chave do app foram feitas com a de {anoPalavras}. Algumas capacidades podem sair erradas; confira nos testes.",
-      "matrizTrocar": "Para trocar a matriz, arraste a planilha nova na caixa da matriz.",
       "repetidas": "{n} questões repetidas entre os PDFs ficaram uma vez só.",
       "resolvidas": "{n} questões com alerta resolvido por você entraram.",
       "pdfsOutroCurso": "Os PDFs são de cursos diferentes. Para somar, use avaliações do mesmo curso.",
@@ -41,12 +38,17 @@
       "semTitulo": "Banco",
       "proprioLido1": "{arquivo}: 1 pergunta própria",
       "resolvidas1": "1 questão com alerta resolvido por você entrou.",
-      "escolherPdf": "Escolher PDFs"
+      "baixe": "Baixe no SISBIA",
+      "baixeAjuda": "A avaliação em PDF, com a opção de gabarito marcada, e a planilha da matriz.",
+      "solte": "Solte aqui",
+      "escolherArquivos": "Escolher arquivos",
+      "comoFunciona": "Como funciona",
+      "avancou": "Banco pronto: {n} questões. Para somar outro PDF, volte ao passo 1."
     },
     "historico": {
       "titulo": "Já jogou com esta turma?",
-      "ajuda": "Abra o PDF do relatório da última partida desta turma (pode abrir vários). O app mostra o resumo da turma e já sabe a dificuldade de cada questão. Se é a primeira vez, pule este passo.",
-      "abrir": "Abrir relatório anterior",
+      "ajuda": "O relatório em PDF da última partida mostra o resumo da turma e a dificuldade de cada questão. Pode abrir vários.",
+      "abrir": "Sim, abrir o relatório",
       "limpar": "esquecer relatórios abertos",
       "resumo": "{partidas} partidas somadas.",
       "comNivel": "{n} de {total} questões deste banco já têm nível de dificuldade.",
@@ -54,7 +56,7 @@
       "abertos": "{ok} relatórios lidos.",
       "falhas": "{ok} relatórios lidos, {falhas} não puderam ser lidos (não são relatórios do Quiz SAEP).",
       "abrirMais": "Abrir mais relatórios",
-      "pular": "Pular",
+      "pular": "Não, é a primeira vez",
       "tituloTurma": "Já jogou com a turma {turma}?",
       "verResumo": "Ver resumo da turma",
       "filtroTitulo": "Turmas que entram nas barras de escolha, no resumo e nas insígnias:",
@@ -65,7 +67,6 @@
     },
     "turma": {
       "titulo": "Monte a turma",
-      "ajuda": "Escolha o colégio, o curso e a série e cole os nomes, um por linha. O app coloca em ordem alfabética, deixa só o primeiro e o último nome e diz a quem entregar cada placa.",
       "quantas": "Quantas placas vão ser usadas",
       "resumo": "{alunos} estudantes na lista, {placas} receberam placa.",
       "resumoSemLista": "Placas de 1 a {placas}.",
@@ -77,11 +78,16 @@
       "comListaLink": "colar uma lista de nomes",
       "ajudaSemLista": "Sem lista, o resultado sai por número de placa.",
       "editar": "editar turma selecionada",
-      "membros": "{nome}: {n} estudantes"
+      "membros": "{nome}: {n} estudantes",
+      "momento1": "1 · Escola e curso",
+      "momento2": "2 · Nomes",
+      "ajudaNomes": "O app coloca em ordem alfabética, deixa só o primeiro e o último nome e diz a quem entregar cada placa.",
+      "contagem": "{n} nomes",
+      "contagem1": "1 nome"
     },
     "celular": {
       "titulo": "Conecte o celular",
-      "ajuda": "Abra a câmera do celular e leia o código. O celular é só do professor: no escaneamento ele mostra o nome e a cor do resultado de cada placa.",
+      "ajuda": "Abra a câmera do celular e leia o código. O celular é só do professor: no escaneamento ele mostra o nome e se cada placa acertou (✓) ou errou (✗).",
       "qrAria": "QR code para conectar o celular",
       "abrirAqui": "Abrir o leitor nesta máquina (teste)",
       "aguardando": "Nenhum celular conectado ainda.",
@@ -175,14 +181,15 @@
     "esconderOutros": "esconder outros cursos",
     "filtrarCursos": "Filtrar cursos…",
     "nenhumCurso": "Nenhum curso com esse nome.",
-    "escolhaColegioPrimeiro": "Escolha o colégio para ver os cursos dele."
+    "escolhaColegioPrimeiro": "Escolha o colégio para ver os cursos dele.",
+    "trocarCurso": "Trocar curso"
   },
   "jogo": {
     "controlesAria": "Controles do professor",
     "questaoDe": "Questão {n} de {total}",
     "valor": "{p} pts",
-    "celulares": "📱 {n}",
-    "semCelular": "📱 0",
+    "celulares": "{n}",
+    "semCelular": "0",
     "celularesTitulo": "Celulares conectados",
     "botoes": {
       "escanear": "Escanear placas",
@@ -190,7 +197,6 @@
       "verPlacar": "Ver placar",
       "proxima": "Próxima questão",
       "verFinal": "Ver ranking final",
-      "reabrir": "Reabrir leitura",
       "simular": "Leitura simulada",
       "encerrar": "Encerrar partida",
       "mostrarQuestao": "Mostrar questão",
@@ -199,23 +205,32 @@
       "despausar": "Continuar",
       "mais2": "+2 min",
       "mais2Aria": "Mais 2 minutos no tempo",
-      "mais2Feito": "Mais 2 minutos."
+      "mais2Feito": "Mais 2 minutos.",
+      "atalho": "Espaço",
+      "voltar": "Voltar",
+      "voltarPara": {
+        "apresentacao": "Voltar para a apresentação",
+        "questao": "Voltar para a questão",
+        "prorrogacao": "Voltar para a prorrogação",
+        "escaneamento": "Reabrir a leitura",
+        "resultado": "Voltar para o resultado"
+      }
     },
     "faixa": {
       "questao": "Leia a questão com atenção.",
       "escaneamento": "Conferência final: confira a sua resposta e mostre a placa",
       "lidas": "{n} de {total} lidas",
       "respostaCerta": "Resposta certa: {letra}",
-      "pontosTurma": "Pontos da turma nesta questão:",
-      "porcentagem": "{pct}% de acerto ({acertos} de {respostas} respostas)",
-      "quemAcertou": "Acertaram",
-      "ganhos": "Pontos nesta questão",
-      "ninguem": "Ninguém.",
       "barra": "Escolha a sua resposta",
       "prorrogacao": "Prazo de prorrogação",
       "prorrogacaoFim": "Fim da prorrogação: mostre a sua placa quando o professor mandar",
       "faltam": "Faltam: {nomes}",
-      "pausado": "Tempo pausado"
+      "pausado": "Tempo pausado",
+      "deRespostas": "{acertos} de {respostas} respostas",
+      "semResposta": "{n} sem resposta",
+      "semResposta1": "1 sem resposta",
+      "acertaram": "acertaram",
+      "pontosTurmaCurto": "pontos da turma"
     },
     "apresentacao": {
       "questaoDe": "Questão {n} de {total}",
@@ -278,10 +293,12 @@
         "nao": "Duplas secretas reveladas: nenhuma dupla acertou junta.",
         "titulo2": "As duplas"
       }
-    }
+    },
+    "celularRotulo": "Celular"
   },
   "placar": {
-    "titulo": "Placar"
+    "titulo": "Placar",
+    "subiu": "subiu {n}"
   },
   "fim": {
     "titulo": "Ranking final",
@@ -292,8 +309,11 @@
     "gerando": "Gerando PDF…",
     "lembrete": "O app não guarda nada: baixe o relatório para usar os níveis de dificuldade nas próximas partidas.",
     "lugar": "{n}º lugar",
-    "baixado": "Relatório baixado ✓",
-    "arquivo": "relatorio-de-fim-de-partida"
+    "baixado": "Relatório baixado",
+    "arquivo": "relatorio-de-fim-de-partida",
+    "verTodos": "Ver a turma toda",
+    "verPodio": "Ver o pódio",
+    "desempate": "Empate em pontos: vale quem acertou mais e, depois, quem teve mais certezas certas."
   },
   "niveis": {
     "muito_facil": "Muito fácil",
@@ -410,36 +430,32 @@
     "erroLeitor": "Não consegui carregar o leitor. Confira a internet e recarregue a página.",
     "ligarCamera": "Abrir a câmera",
     "tirarFoto": "Tirar foto da turma",
-    "cameraNegada": "A câmera não abriu. Permita o uso da câmera para este site ou use \"Tirar foto da turma\".",
+    "cameraNegada": "A câmera não abriu. Permita o uso da câmera para este site ou use o botão \"Foto\".",
     "aguardandoPartida": "Aguardando o computador começar a partida.",
     "aguardeEscaneamento": "Espere o computador entrar no escaneamento.",
-    "ligueACamera": "A câmera não abriu sozinha: toque em \"Abrir a câmera\".",
+    "ligueACamera": "A câmera não abriu sozinha.",
     "escaneando": "Questão {questao}: {lidas} de {total} placas lidas.",
     "lendoFoto": "Lendo a foto…",
     "fotoInvalida": "Não consegui abrir essa imagem.",
     "fotoLida": "{n} placas da turma nesta foto.",
-    "fim": "Partida encerrada.",
-    "dica": "Passe o celular devagar pela sala. Sobre cada placa aparece o nome; dentro dela, se a resposta está certa ou errada e se é certeza ou dúvida.",
+    "fim": "Partida encerrada. Pode guardar o celular: o relatório é baixado no computador.",
+    "dica": "Passe o celular devagar pela sala. Sobre cada placa aparece o nome; dentro dela, ✓ acertou ou ✗ errou. Liso é certeza, listrado é dúvida.",
     "apresentacao": "Questão {questao} de {total}: apresentação no computador.",
     "questao": "Questão {questao} de {total} na tela.",
     "prorrogacao": "Questão {questao}: prazo de prorrogação.",
     "resultado": "Questão {questao}: resultado na tela.",
     "placar": "Placar na tela.",
-    "botaoIgual": "Os botões abaixo são os mesmos do computador.",
-    "legendaTitulo": "Cores",
-    "dentroCerta": "CERTA",
-    "dentroErrada": "ERRADA",
-    "dentroCerteza": "certeza",
-    "dentroDuvida": "dúvida",
     "cameraAuto": "A câmera liga sozinha no escaneamento e desliga quando ele acaba.",
     "carregando": "Conectando ao computador…",
     "carregandoAjuda": "Está demorando? Confira se o computador está com o código na tela e se os dois têm internet. Se precisar, leia o código de novo.",
-    "faltam": "Faltam {n}: {nomes}",
-    "faltamN": "Faltam {n}.",
     "encerrarFaltando": "Faltam {n}. Encerrar mesmo assim?",
-    "todosLidos": "Todas as placas foram lidas.",
     "historico": "Mostrar escolhas (barras e %)",
-    "historicoVazio": "Sem histórico desta questão nos relatórios carregados."
+    "contador": "{lidas} de {total}",
+    "gaveta": "Faltam {n}",
+    "gaveta1": "Falta 1",
+    "gavetaTodos": "Todas lidas",
+    "gavetaTitulo": "Quem falta",
+    "tirarFotoCurto": "Foto"
   },
   "erros": {
     "bancoNaoEJson": "Esse arquivo não é um banco de questões válido (JSON).",
@@ -461,7 +477,7 @@
     "nomesProjecao": "Nomes",
     "modoTeste": "Modo de teste (botão de leitura simulada)",
     "fechar": "Pronto",
-    "ajuda": "Estas escolhas valem para a partida inteira. Durante a partida, a engrenagem abre esta mesma configuração.",
+    "ajuda": "Está tudo pronto para continuar. Abra uma seção só se quiser mudar alguma coisa.",
     "ajudaPartida": "As mudanças valem na hora. Se mudar o prazo durante uma questão, a diferença entra no tempo que falta.",
     "grupoPartida": "Partida",
     "niveis": {
@@ -500,6 +516,30 @@
       "musica": "Música",
       "placar": "Efeitos de placar",
       "comemoracao": "Comemoração"
+    },
+    "secoes": {
+      "partida": "Partida e tempo",
+      "projecao": "Projeção e rodadas",
+      "som": "Som e aparência"
+    },
+    "resumos": {
+      "partida": "{n} questões · {prazo} + {prorrogacao} min",
+      "partida1": "1 questão · {prazo} + {prorrogacao} min",
+      "projecao": "{itens}",
+      "semProjecao": "só a resposta certa",
+      "semRodadas": "sem rodadas",
+      "rodadas": "{n} rodadas",
+      "rodadas1": "1 rodada",
+      "somLigado": "som ligado",
+      "somDesligado": "sem som"
+    },
+    "rodadasExplica": {
+      "dobro": "Na última questão: acertou dobra o total, errou zera.",
+      "consenso": "Todos acertam: bônus para todos.",
+      "meta": "A turma bate a meta de acertos: bônus para todos.",
+      "mare": "Poucos acertam: quem acertou ganha o dobro.",
+      "tudo": "Certeza vale o triplo, para mais e para menos.",
+      "duplas": "Duplas escondidas: os dois acertam, os dois ganham."
     }
   },
   "resumo": {
@@ -558,7 +598,8 @@
     }
   },
   "temas": {
-    "padrao": "Padrão",
+    "padrao": "#padrão",
+    "quizSaep": "#quiz-saep",
     "escolar": "#Escolar"
   },
   "insignias": {
@@ -854,7 +895,7 @@
     "mire": "Câmera ligada. Mire na turma: placas lidas ganham um contorno.",
     "erroCamera": "Não foi possível ligar a webcam. Confira se ela está conectada e se o navegador tem permissão.",
     "erroLeitor": "Não foi possível carregar o leitor de placas.",
-    "botao": "📷 Webcam",
+    "botao": "Webcam",
     "naPartida": "A webcam deste computador lê as placas no escaneamento."
   }
 }

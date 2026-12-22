@@ -1,15 +1,18 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="padrao">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz SAEP</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="tema/icones/icone.svg" type="image/svg+xml">
-<!-- Aparência: cores, fontes, molduras e durações ficam em tema/tema.css (trocar o tema não mexe no layout) -->
+<!-- Aparência: tema/tema.css é a base e o tema #quiz-saep; #padrão (o que abre por padrão) e #Escolar só trocam as variáveis -->
+<link rel="stylesheet" href="tema/fontes-app.css">
 <link rel="stylesheet" href="tema/tema.css">
-<link rel="stylesheet" href="tema/tema-escolar.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/bonecos.css">
+<link rel="stylesheet" href="tema/tema-escolar.css">
+<link rel="stylesheet" href="tema/tema-padrao.css">
 </head>
 <body class="pc" data-tela="carregando">
 
@@ -32,8 +35,8 @@
         <circle cx="146" cy="150" r="30" fill="currentColor"/>
         <path d="M132 150l10 10 18-20" stroke="var(--cor-fundo)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <span class="rotulo" data-t="inicio.sisbia"></span>
       <span class="nome" data-t="inicio.sisbiaNome"></span>
+      <span class="rotulo" data-t="inicio.sisbia"></span>
     </button>
     <button class="porta" id="p-criar">
       <!-- Silhueta: balão de fala com "?" e lápis escrevendo -->
@@ -48,11 +51,13 @@
           <rect x="138" y="94" width="24" height="6" fill="var(--cor-fundo)" opacity=".6"/>
         </g>
       </svg>
-      <span class="rotulo" data-t="inicio.criar"></span>
       <span class="nome" data-t="inicio.criarNome"></span>
+      <span class="rotulo" data-t="inicio.criar"></span>
       <span class="dica-arrastar" data-t="inicio.criarArrastar"></span>
     </button>
   </div>
+  <!-- Bonecos das placas (consultoria 2): preenchido por js/app-pc.js -->
+  <div class="prateleira" id="inicio-bonecos"></div>
 </section>
 
 <!-- Criar perguntas: Seu banco → Suas perguntas (editor com prévia) → Salvar e jogar. Código em js/criar.js. -->
@@ -66,12 +71,12 @@
 </section>
 
 <section class="tela" id="tela-preparar" hidden>
-  <header class="prep-topo nao-imprimir">
-    <div class="marca"><h1 data-t="app.nome"></h1><p class="sub" data-t="app.slogan"></p></div>
-    <div class="topo-direita"><button class="btn fino b-inicio" data-t="inicio.voltar"></button><button class="btn-icone celulares" id="b-celular-prep" data-t-title="jogo.celularesTitulo"></button></div>
+  <!-- Topo em uma linha (consultoria 2): nome, passos e botões; o slogan fica só na página inicial -->
+  <header class="prep-topo uma-linha nao-imprimir">
+    <h1 data-t="app.nome"></h1>
+    <nav class="passos" id="passos" data-t-aria="preparar.passosAria"></nav>
+    <div class="topo-direita"><button class="btn fino b-inicio" data-t="inicio.voltar"></button><button class="btn fino celulares" id="b-celular-prep" data-t-title="jogo.celularesTitulo"></button></div>
   </header>
-
-  <nav class="passos nao-imprimir" id="passos" data-t-aria="preparar.passosAria"></nav>
 
   <div class="janela" id="janela" aria-live="polite">
     <p class="janela-passo nao-imprimir" id="janela-passo"></p>
@@ -80,40 +85,43 @@
          e o banco é montado aqui mesmo (js/gerador/gerar.js), sem arquivo JSON. Depois segue para a Turma. -->
     <div class="passo" data-passo="1">
       <h2 data-t="preparar.banco.titulo"></h2>
-      <p class="explica" data-t="preparar.banco.ajuda"></p>
-      <ol class="explica lista-passos">
-        <li data-t="gerador.pdf.passo1"></li>
-        <li data-t="gerador.pdf.passo2"></li>
-      </ol>
-      <div class="banco-arquivos">
-        <label class="zona-soltar" id="zona-pdf">
-          <span class="zona-rotulo" data-t="preparar.banco.pdf"></span>
-          <span class="btn pri" data-t="preparar.banco.escolherPdf"></span>
-          <span class="suave" id="pdf-estado"></span>
-          <input type="file" id="f-pdf" accept=".pdf,application/pdf" multiple hidden>
-        </label>
-        <label class="zona-soltar" id="zona-matriz">
-          <span class="zona-rotulo" data-t="preparar.banco.matriz"></span>
-          <span class="btn pri" data-t="gerador.matriz.abrir"></span>
-          <span class="suave" id="matriz-estado"></span>
-          <input type="file" id="f-matriz" accept=".xls,.xlsx,.ods,.json,application/json,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
-        </label>
-      </div>
-      <!-- 18/12 (pedido): links para baixar no SISBIA; abrem em outra aba (precisa do login do SENAI) -->
-      <div class="banco-arquivos links-sisbia">
-        <a class="btn fino" href="https://sisbia.senai.br/main/evaluation" target="_blank" rel="noopener" data-t="sisbia.baixarAvaliacao" data-t-title="sisbia.abreNovaAba"></a>
-        <a class="btn fino" href="https://sisbia.senai.br/main/matrix-saep" target="_blank" rel="noopener" data-t="sisbia.baixarMatriz" data-t-title="sisbia.abreNovaAba"></a>
+      <!-- Consultoria 2: sequência "baixe, solte", com uma área só para PDF e planilha (o app sabe qual é qual) -->
+      <div class="trilha">
+        <section class="trilha-passo">
+          <h3><span class="trilha-n" aria-hidden="true">1</span><span data-t="preparar.banco.baixe"></span></h3>
+          <p class="explica curta" data-t="preparar.banco.baixeAjuda"></p>
+          <a class="btn" href="https://sisbia.senai.br/main/evaluation" target="_blank" rel="noopener" data-t="sisbia.baixarAvaliacao" data-t-title="sisbia.abreNovaAba"></a>
+          <a class="btn" href="https://sisbia.senai.br/main/matrix-saep" target="_blank" rel="noopener" data-t="sisbia.baixarMatriz" data-t-title="sisbia.abreNovaAba"></a>
+        </section>
+        <section class="trilha-passo">
+          <h3><span class="trilha-n" aria-hidden="true">2</span><span data-t="preparar.banco.solte"></span></h3>
+          <label class="zona-soltar" id="zona-arquivos">
+            <svg class="zona-ico" viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5h16l8 8v11M12 5v38h14M28 5v8h8"/><path d="M36 28v14M30 36l6 6 6-6"/></svg>
+            <span class="btn pri" data-t="preparar.banco.escolherArquivos"></span>
+            <span class="suave" id="pdf-estado" aria-live="polite"></span>
+            <input type="file" id="f-arquivos" accept=".pdf,application/pdf,.xls,.xlsx,.ods,.json,application/json,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden>
+          </label>
+          <p class="matriz-linha" id="matriz-linha"><span id="matriz-estado"></span></p>
+        </section>
       </div>
       <ul class="lista-arquivos" id="lista-arquivos" hidden></ul>
       <div id="matriz-info" class="matriz-info"></div>
-      <p class="explica suave" data-t="preparar.banco.ondeFica"></p>
       <progress id="banco-progresso" max="1" value="0" hidden></progress>
       <p class="aviso" id="banco-erro" role="alert"></p>
       <div id="info-banco" class="info"></div>
       <!-- V4-2: questões com alerta podem ser resolvidas e entrar no banco -->
       <p class="alertas-linha" id="alertas-linha" hidden><span id="alertas-texto"></span> <button class="btn fino" id="b-alertas" data-t="alertas.abrir"></button></p>
       <button class="btn pri grande" id="b-banco-seguir" data-t="preparar.continuar" hidden></button>
-      <button class="link" id="b-exemplo" data-t="preparar.banco.exemplo"></button>
+      <button class="btn" id="b-exemplo" data-t="preparar.banco.exemplo"></button>
+      <details class="como-funciona">
+        <summary data-t="preparar.banco.comoFunciona"></summary>
+        <p class="explica curta" data-t="preparar.banco.ajuda"></p>
+        <ol class="explica curta lista-passos">
+          <li data-t="gerador.pdf.passo1"></li>
+          <li data-t="gerador.pdf.passo2"></li>
+          <li data-t="preparar.banco.ondeFica"></li>
+        </ol>
+      </details>
     </div>
 
     <!-- Passo 2: turma -->
@@ -125,9 +133,14 @@
         <div id="turma-membros" class="membros" aria-live="polite"></div>
       </div>
       <div id="turma-nova">
-        <p class="explica" data-t="preparar.turma.ajuda"></p>
-        <label class="campo"><span data-t="turma.nome"></span><input type="text" id="t-nome" maxlength="40" data-t-placeholder="turma.nomeExemplo"></label>
-        <div class="campos-escola">
+        <!-- Consultoria 2: dois momentos na mesma janela (primeiro a escola, depois os nomes) -->
+        <div class="momentos" role="tablist">
+          <button type="button" class="momento" role="tab" id="m-escola" data-momento="1" aria-controls="turma-m1" data-t="preparar.turma.momento1"></button>
+          <button type="button" class="momento" role="tab" id="m-nomes" data-momento="2" aria-controls="turma-m2" data-t="preparar.turma.momento2"></button>
+        </div>
+        <div id="turma-m1" role="tabpanel" aria-labelledby="m-escola">
+        <div class="campos-turma">
+          <label class="campo"><span data-t="turma.nome"></span><input type="text" id="t-nome" maxlength="40" data-t-placeholder="turma.nomeExemplo"></label>
           <label class="campo"><span data-t="turma.colegio"></span><select id="t-colegio"></select></label>
           <label class="campo"><span data-t="turma.serie"></span><select id="t-serie"></select></label>
         </div>
@@ -137,7 +150,11 @@
           <input type="hidden" id="t-curso">
           <div id="curso-lista" class="curso-lista" role="listbox" aria-labelledby="t-curso-rotulo"></div>
         </div>
-        <label class="campo"><span data-t="turma.colar"></span><textarea id="t-nomes" rows="8" data-t-placeholder="turma.colarExemplo"></textarea></label>
+        </div>
+        <div id="turma-m2" role="tabpanel" aria-labelledby="m-nomes" hidden>
+          <p class="explica" data-t="preparar.turma.ajudaNomes"></p>
+          <label class="campo"><span><span data-t="turma.colar"></span> <b id="t-contagem" aria-live="polite"></b></span><textarea id="t-nomes" rows="12" data-t-placeholder="turma.colarExemplo"></textarea></label>
+        </div>
       </div>
       <div id="turma-sem-lista" hidden>
         <p class="explica" data-t="preparar.turma.ajudaSemLista"></p>
@@ -162,8 +179,10 @@
       <p class="explica" data-t="preparar.historico.ajuda"></p>
       <div id="info-historico" class="info"></div>
       <div id="filtro-turmas" class="filtro-turmas" hidden></div>
-      <label class="btn pri grande"><span data-t="preparar.historico.abrir"></span><input type="file" id="f-historico" accept=".pdf,application/pdf" multiple hidden></label>
-      <button class="btn" id="b-historico-seguir" data-t="preparar.historico.pular"></button>
+      <div class="respostas-duas">
+        <label class="btn pri grande"><span data-t="preparar.historico.abrir"></span><input type="file" id="f-historico" accept=".pdf,application/pdf" multiple hidden></label>
+        <button class="btn grande" id="b-historico-seguir" data-t="preparar.historico.pular"></button>
+      </div>
       <button class="link perigo" id="b-limpar-historico" data-t="preparar.historico.limpar" hidden></button>
     </div>
 
@@ -179,14 +198,17 @@
       <p class="explica" data-t="config.ajuda"></p>
       <div id="lugar-config">
         <div id="form-config" class="form-config">
-          <fieldset>
+          <details class="secao" id="sec-partida">
+            <summary><span class="secao-nome" data-t="config.secoes.partida"></span><span class="secao-resumo" id="sec-partida-resumo"></span></summary>
+            <div class="secao-corpo">
+          <fieldset class="so-antes">
             <legend data-t="config.grupoPartida"></legend>
             <label class="campo slider"><span data-t="config.quantas"></span>
               <span class="slider-linha"><input type="range" id="n-questoes" min="1" value="10"><output id="o-questoes" class="slider-valor"></output></span></label>
             <label class="check"><input type="checkbox" id="k-embaralhar"><span data-t="config.embaralhar"></span></label>
           </fieldset>
           <!-- Pedido 20/12: escolher a dificuldade das questões. Só aparece depois de abrir relatórios no passo 3. -->
-          <fieldset id="filtro-niveis" class="grupo-niveis" hidden>
+          <fieldset id="filtro-niveis" class="grupo-niveis so-antes" hidden>
             <legend data-t="config.niveis.titulo"></legend>
             <p class="explica curta" data-t="config.niveis.ajuda"></p>
             <div id="lista-niveis" class="lista-niveis"></div>
@@ -208,6 +230,11 @@
                 <button type="button" class="btn-tempo" data-passo="0.5" data-t-aria="config.mais">+</button></div>
               <input type="hidden" id="n-prorrogacao"></div>
           </fieldset>
+            </div>
+          </details>
+          <details class="secao" id="sec-projecao">
+            <summary><span class="secao-nome" data-t="config.secoes.projecao"></span><span class="secao-resumo" id="sec-projecao-resumo"></span></summary>
+            <div class="secao-corpo">
           <fieldset class="grupo-icones">
             <legend data-t="config.grupoProjecao"></legend>
             <label class="toggle-ico"><input type="checkbox" id="k-placar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg><span data-t="config.placar"></span></label>
@@ -216,20 +243,21 @@
             <label class="toggle-ico"><input type="checkbox" id="k-proj-ganhos"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span data-t="config.ganhos"></span></label>
             <label class="toggle-ico"><input type="checkbox" id="k-nomes"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span data-t="config.nomesProjecao"></span></label>
           </fieldset>
-          <fieldset class="grupo-rodadas">
+          <fieldset class="grupo-rodadas so-antes">
             <legend data-t="config.grupoRodadas"></legend>
             <p class="explica curta" data-t="config.rodadasAjuda"></p>
-            <label class="check"><input type="checkbox" id="k-dobro"><span data-t="config.rodadas.dobro"></span></label>
-            <label class="check"><input type="checkbox" id="k-r-consenso"><span data-t="config.rodadas.consenso"></span></label>
-            <label class="check"><input type="checkbox" id="k-r-meta"><span data-t="config.rodadas.meta"></span></label>
-            <label class="check"><input type="checkbox" id="k-r-mare"><span data-t="config.rodadas.mare"></span></label>
-            <label class="check"><input type="checkbox" id="k-r-tudo"><span data-t="config.rodadas.tudo"></span></label>
-            <label class="check"><input type="checkbox" id="k-r-duplas"><span data-t="config.rodadas.duplas"></span></label>
+            <label class="check rodada"><input type="checkbox" id="k-dobro"><span><b data-t="config.rodadas.dobro"></b><small data-t="config.rodadasExplica.dobro"></small></span></label>
+            <label class="check rodada"><input type="checkbox" id="k-r-consenso"><span><b data-t="config.rodadas.consenso"></b><small data-t="config.rodadasExplica.consenso"></small></span></label>
+            <label class="check rodada"><input type="checkbox" id="k-r-meta"><span><b data-t="config.rodadas.meta"></b><small data-t="config.rodadasExplica.meta"></small></span></label>
+            <label class="check rodada"><input type="checkbox" id="k-r-mare"><span><b data-t="config.rodadas.mare"></b><small data-t="config.rodadasExplica.mare"></small></span></label>
+            <label class="check rodada"><input type="checkbox" id="k-r-tudo"><span><b data-t="config.rodadas.tudo"></b><small data-t="config.rodadasExplica.tudo"></small></span></label>
+            <label class="check rodada"><input type="checkbox" id="k-r-duplas"><span><b data-t="config.rodadas.duplas"></b><small data-t="config.rodadasExplica.duplas"></small></span></label>
           </fieldset>
-          <fieldset>
-            <legend data-t="config.grupoExtras"></legend>
-            <label class="campo"><span data-t="config.tema"></span><select id="s-tema"><option value="padrao" data-t="temas.padrao"></option><option value="escolar" data-t="temas.escolar"></option></select></label>
-          </fieldset>
+            </div>
+          </details>
+          <details class="secao" id="sec-som">
+            <summary><span class="secao-nome" data-t="config.secoes.som"></span><span class="secao-resumo" id="sec-som-resumo"></span></summary>
+            <div class="secao-corpo">
           <fieldset class="grupo-som">
             <legend data-t="config.grupoSom"></legend>
             <label class="check"><input type="checkbox" id="k-sons"><span data-t="config.sons"></span></label>
@@ -240,10 +268,16 @@
               <label class="fader"><output data-vol-out="comemoracao"></output><input type="range" min="0" max="100" step="5" data-vol="comemoracao"><span data-t="config.volume.comemoracao"></span></label>
             </div>
           </fieldset>
+          <fieldset>
+            <legend data-t="config.grupoExtras"></legend>
+            <label class="campo"><span data-t="config.tema"></span><select id="s-tema"><option value="padrao" data-t="temas.padrao"></option><option value="quiz-saep" data-t="temas.quizSaep"></option><option value="escolar" data-t="temas.escolar"></option></select></label>
+          </fieldset>
           <label class="check suave"><input type="checkbox" id="k-teste"><span data-t="config.modoTeste"></span></label>
+            </div>
+          </details>
         </div>
       </div>
-      <button class="btn pri grande" id="b-config-seguir" data-t="preparar.continuar"></button>
+      <div class="janela-rodape"><button class="btn pri grande" id="b-config-seguir" data-t="preparar.continuar"></button></div>
     </div>
 
     <!-- Passo 6: entrega das placas e "Confirmar lista" -->
@@ -280,7 +314,7 @@
   <form method="dialog">
     <h2 data-t="preparar.celular.titulo"></h2>
     <div class="qr-area">
-      <div class="qr-espera" id="qr-espera"><div id="qr" class="qr" role="img" data-t-aria="preparar.celular.qrAria"></div></div>
+      <div class="qr-espera" id="qr-espera"><span class="qr-celular" id="qr-celular" aria-hidden="true"></span><div id="qr" class="qr" role="img" data-t-aria="preparar.celular.qrAria"></div></div>
       <div>
         <p class="explica" data-t="preparar.celular.ajuda"></p>
         <p id="estado-conexao" class="conexao" aria-live="polite"></p>
@@ -291,8 +325,8 @@
     <!-- V4-14: sem celular, escanear com a webcam deste PC -->
     <div class="webcam-area">
       <label class="check"><input type="checkbox" id="k-webcam"><span data-t="webcam.usar"></span></label>
-      <p class="explica suave" data-t="webcam.ajuda"></p>
       <div id="webcam-config" hidden>
+        <p class="explica suave" data-t="webcam.ajuda"></p>
         <label class="campo"><span data-t="webcam.camera"></span><select id="s-webcam"></select></label>
         <p id="webcam-estado" class="suave" aria-live="polite"></p>
         <div id="webcam-lugar-pop"></div>
@@ -330,7 +364,7 @@
     <h2 data-t="config.titulo"></h2>
     <p class="explica" data-t="config.ajudaPartida"></p>
     <div id="lugar-config-dialogo"></div>
-    <div class="linha fim"><button class="btn pri" value="ok" data-t="config.fechar"></button></div>
+    <div class="linha fim"><button class="btn perigo" type="button" id="b-encerrar" data-t="jogo.botoes.encerrar" hidden></button><button class="btn pri" value="ok" data-t="config.fechar"></button></div>
   </form>
 </dialog>
 
@@ -348,6 +382,7 @@
       <div class="apres-pips" id="a-pips" aria-hidden="true"></div>
       <p class="apres-nivel" id="a-nivel"></p>
       <p class="apres-cap" id="a-cap"></p>
+      <div class="apres-plateia" id="a-plateia"></div>
       <div class="apres-dobro" id="a-dobro" hidden><p class="dobro-titulo" id="a-especial-titulo"></p><p class="dobro-regra" id="a-especial-regra"></p></div>
     </div>
 
@@ -369,24 +404,23 @@
 
   <nav class="controles" data-t-aria="jogo.controlesAria">
     <div class="grupo">
+      <button class="btn icone-texto voltar" id="b-voltar" hidden></button>
       <button class="btn icone-texto" id="b-pausar" hidden aria-pressed="false"><span class="ico" aria-hidden="true"></span><span class="rot"></span></button>
       <button class="btn icone-texto" id="b-mais2" data-t-aria="jogo.botoes.mais2Aria" data-t-title="jogo.botoes.mais2Aria" hidden>
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="14" r="7"></circle><path d="M11 14v-3.5M11 14l2.5 1.5M9 4h4M11 4v3"></path><text x="16.2" y="8.2" font-size="7.5" font-weight="700" fill="currentColor" stroke="none" font-family="system-ui, sans-serif">+2</text></svg>
         <span data-t="jogo.botoes.mais2"></span>
       </button>
-      <button class="btn prorrogar" id="b-prorrogar" data-t="jogo.botoes.prorrogacao" hidden></button>
+      <button class="btn" id="b-prorrogar" data-t="jogo.botoes.prorrogacao" hidden></button>
     </div>
     <div class="grupo centro">
-      <button class="btn pri grande" id="b-principal"></button>
+      <button class="btn pri grande" id="b-principal"><span class="rot"></span><kbd data-t="jogo.botoes.atalho"></kbd></button>
     </div>
     <div class="grupo direita">
-      <button class="btn fino" id="b-reabrir" data-t="jogo.botoes.reabrir" hidden></button>
       <button class="btn fino" id="b-simular" data-t="jogo.botoes.simular" hidden></button>
       <button class="btn fino celulares" id="j-celulares" data-t-title="jogo.celularesTitulo"></button>
       <button class="btn-icone" id="b-engrenagem" data-t-aria="config.abrir" data-t-title="config.abrir">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
       </button>
-      <button class="btn fino perigo" id="b-encerrar" data-t="jogo.botoes.encerrar"></button>
     </div>
   </nav>
 </section>
@@ -397,23 +431,26 @@
   <h1 class="placar-titulo" data-t="placar.titulo"></h1>
   <ol id="placar-top" class="placar-top"></ol>
   <ol id="placar-lista" class="placar-resto"></ol>
-  <footer class="rodape-acao rodape-fixo">
-    <button class="btn pri grande" id="b-placar-seguir"></button>
+  <footer class="rodape-acao rodape-fixo tres">
+    <button class="btn icone-texto voltar" id="b-placar-voltar"></button>
+    <button class="btn pri grande" id="b-placar-seguir"><span class="rot"></span><kbd data-t="jogo.botoes.atalho"></kbd></button>
   </footer>
 </section>
 
 <!-- ============ FIM: ranking final com pódio ============ -->
 <!-- Item 7 da consultoria (20/12): só sobe ao pódio quem pontuou, empatados dividem o degrau, o nome quebra em vez de cortar,
      e o aviso do relatório faz parte do botão (pendente até baixar). -->
-<section class="tela tela-ranking" id="tela-fim" hidden>
+<section class="tela tela-ranking" id="tela-fim" data-vista="podio" hidden>
   <h1 class="placar-titulo final" data-t="fim.titulo"></h1>
   <p id="fim-resumo" class="sub centro"></p>
   <div class="podio" id="podio" aria-live="polite"></div>
-  <ol id="fim-lista" class="placar-resto aparece-depois"></ol>
-  <footer class="rodape-acao rodape-fixo">
+  <p id="fim-desempate" class="sub centro" hidden></p>
+  <ol id="fim-lista" class="placar-resto"></ol>
+  <footer class="rodape-acao rodape-fixo tres">
+    <span class="lado"><button class="btn" id="b-vista"></button></span>
     <button class="btn pri grande b-relatorio" id="b-pdf" aria-describedby="fim-aviso"><span class="rot"></span><span class="pendente" aria-hidden="true">!</span></button>
-    <button class="btn" id="b-csv" data-t="fim.baixarCsv"></button>
-    <button class="btn" id="b-nova" data-t="fim.novaPartida"></button>
+    <span class="lado fim"><button class="btn" id="b-csv" data-t="fim.baixarCsv"></button>
+    <button class="btn" id="b-nova" data-t="fim.novaPartida"></button></span>
     <p id="fim-aviso" class="so-leitor"></p>
   </footer>
 </section>

@@ -18,6 +18,8 @@
   --cor-texto-primaria: #1d2f5c;   /* item 4 (20/12): azul-escuro sobre o laranja = 4,7:1 (o branco dava 2,8:1) */
   --cor-perigo: #d8432f;
   --cor-certo: #2f9a5a;
+  --cor-errado: #d8432f;
+  --cor-neutro: #7d88a3;
   --cor-aviso: #f0a030;
   /* Item 4 (20/12): laranja, dourado, vermelho e verde só como fundo ou contorno; como texto, versões escuras */
   --cor-aviso-texto: #9a4a00;       /* 5,5:1 sobre o creme (o laranja dava 1,9:1) */
@@ -27,10 +29,10 @@
 
   --quadro-fundo: #fffdf6;
   --moldura-questao: #2b57a8;
-  --moldura-escaneamento: #f07c22;
-  --moldura-resultado: #d9a520;
-  --brilho-moldura-ativo: 0 0 0 4px rgba(240, 124, 34, .18);
-  --destaque-certa: #d9a520;
+  --moldura-escaneamento: #7a4fc4;  /* consultoria 2: roxo = placas sendo lidas; verde = acertou; dourado = só prêmio */
+  --moldura-resultado: #2f9a5a;
+  --brilho-moldura-ativo: 0 0 0 4px rgba(122, 79, 196, .18);
+  --destaque-certa: #2f9a5a;
   --hover-alternativa: rgba(43, 87, 168, .45);
 
   --prep-fundo: #f6efdc;
@@ -45,7 +47,7 @@
 
   /* Fontes "de escola" do próprio sistema (provisórias; as 100 fontes sorteadas entram em config/fontes.json) */
   --fonte-titulo: "Comic Sans MS", "Chalkboard SE", "Comic Neue", "Segoe Print", cursive;
-  --fonte-texto: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --fonte-texto: "Trebuchet MS", "Atkinson Hyperlegible Next", system-ui, sans-serif;
   --fonte-numeros: "Comic Sans MS", "Chalkboard SE", ui-rounded, sans-serif;
 
   --raio: 10px;

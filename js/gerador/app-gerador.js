@@ -125,6 +125,8 @@ function soltar(zona, aoSoltar) {
 }
 
 async function iniciar() {
+  // Mesmo tema escolhido no quiz (o navegador guarda a escolha)
+  try { const tema = localStorage.getItem('quizSaep.tema'); if (['padrao', 'quiz-saep', 'escolar'].includes(tema)) document.documentElement.dataset.tema = tema; } catch (e) { /* sem armazenamento: fica o #padrão */ }
   await carregarTextos('pt-BR', '../');
   aplicarTextos();
   document.title = t('gerador.tituloPagina');

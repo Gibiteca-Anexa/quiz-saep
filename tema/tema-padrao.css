@@ -1,0 +1,148 @@
+/* =====================================================================
+   TEMA #padrão — primeira versão (22/12). É o tema que abre com o app.
+   Direção decidida: gincana (inspiração no Fall Guys) com bonequinhos de brinquedo (algo entre Toy Story e Pokémon).
+   Inspiração de clima, com desenho próprio. Ideia que junta as duas coisas: a gincana acontece no chão do quarto,
+   em cima de um tapete de EVA, e tudo na tela é brinquedo de plástico:
+     fundo    = tapete de EVA de encaixar      botões  = plástico grosso que afunda ao apertar
+     quadro   = cartela branca com borda       bonecos = vinil sobre base numerada
+     pódio    = blocos de empilhar             insígnias = adesivos
+   Só troca variáveis e acabamentos; o layout continua em css/app.css.
+   Cores: magenta = aperte aqui · verde = acertou · vermelho = errou · laranja = tempo e risco ·
+          roxo = placas sendo lidas · dourado = só prêmio · A, B, C, D = só as letras.
+   ===================================================================== */
+[data-tema="padrao"] {
+  --cor-fundo: #8fe0e4;
+  --cor-superficie: #ffffff;
+  --cor-superficie-2: #ebe7f7;
+  --cor-texto: #231a4d;
+  --cor-texto-suave: #544a7d;
+  --cor-linha: #c9c1e4;
+  --cor-primaria: #cf1766;
+  --cor-texto-primaria: #ffffff;
+  --cor-perigo: #c9291f;
+  --cor-certo: #1f9d55;
+  --cor-errado: #c9291f;
+  --cor-neutro: #7c7399;
+  --cor-aviso: #f28a1c;
+  --cor-aviso-texto: #9a4a00;
+  --cor-perigo-texto: #b3241b;
+  --cor-certo-texto: #14713b;
+  --cor-texto-sobre-verde: #ffffff;
+
+  --quadro-fundo: #ffffff;
+  --moldura-questao: #3a2d80;
+  --moldura-escaneamento: #7c3fe0;
+  --moldura-resultado: #1f9d55;
+  --moldura-largura: 7px;
+  --cor-prorrogacao: #f28a1c;
+  --brilho-moldura: 0 7px 0 rgba(35, 26, 77, .28);
+  --brilho-moldura-ativo: 0 7px 0 rgba(35, 26, 77, .28);
+  --destaque-certa: #1f9d55;
+  --hover-alternativa: rgba(207, 23, 102, .55);
+
+  /* Tapete de EVA: dois azuis quase iguais, encaixados, para não disputar com a questão */
+  --tapete: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='%2382d8dd'%3E%3Cpath d='M0 0h110v110H0zM110 110h110v110H110z'/%3E%3Ccircle cx='119' cy='55' r='14'/%3E%3Ccircle cx='101' cy='165' r='14'/%3E%3Ccircle cx='55' cy='211' r='14'/%3E%3Ccircle cx='165' cy='101' r='14'/%3E%3C/g%3E%3Cg fill='%238fe0e4'%3E%3Ccircle cx='9' cy='55' r='14'/%3E%3Ccircle cx='55' cy='101' r='14'/%3E%3Ccircle cx='211' cy='165' r='14'/%3E%3Ccircle cx='165' cy='211' r='14'/%3E%3C/g%3E%3C/svg%3E");
+  --prep-fundo: transparent;
+  --janela-fundo: #ffffff;
+  --janela-texto: #231a4d;
+  --janela-texto-suave: #544a7d;
+  --janela-linha: #cdc5e6;
+  --janela-sombra: 0 8px 0 rgba(35, 26, 77, .28);
+
+  --pavio-questao: #8a6a3e;
+  --pavio-prorrogacao: rgb(214, 48, 36);
+  --pavio-queimado: rgba(35, 26, 77, .75);
+  --pavio-fino: 5;
+  --pavio-grosso: 11;
+
+  --cor-selo: #6a35c8;
+  --cor-ouro: #f0b51e;
+  --cor-prata: #a9b4c9;
+  --cor-bronze: #d0834a;
+  --cor-insignia: #8a5a00;
+
+  /* A Bagel só entra de 26 px para cima (abaixo disso o "e" parece "c" e o zero vira uma bolinha);
+     botões e subtítulos ficam na Atkinson bem pesada, e os números menores na Fredoka. */
+  --fonte-titulo: "Bagel Fat One", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --fonte-numeros: "Fredoka Numeros", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+
+  --raio: 20px;
+  --raio-pequeno: 12px;
+  --sombra: 0 8px 0 rgba(35, 26, 77, .28);
+  --curva-entrada: cubic-bezier(.3, 1.35, .5, 1);
+}
+[data-tema="padrao"] body { background: var(--cor-fundo) var(--tapete); }
+[data-tema="padrao"] :is(h1, h2, .apres-pontos, .apres-pontos b, .placar-titulo, .dobro-titulo, .porta .nome, .lidas.grande, .numerao, .total-turma b, .placar-top .pts, .lugar1 .podio-pts, .cel-contador) { font-family: var(--fonte-titulo); font-weight: 400; font-synthesis: none; }
+[data-tema="padrao"] .btn.pri, [data-tema="padrao"] h3 { font-weight: 800; }
+[data-tema="padrao"] .podio-lugar { font-family: var(--fonte-texto); font-weight: 800; }
+
+/* Botões de plástico: têm espessura e afundam */
+[data-tema="padrao"] .btn { border-radius: 16px; background: #fff; border: 3px solid var(--cor-texto); box-shadow: 0 4px 0 var(--cor-texto); color: var(--cor-texto); transition: transform .08s, box-shadow .08s; }
+[data-tema="padrao"] .janela .btn:not(.pri) { background: #fff; border-color: var(--cor-texto); }
+[data-tema="padrao"] .btn:hover { border-color: var(--cor-texto); background: #f4f0ff; }
+[data-tema="padrao"] .btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--cor-texto); }
+[data-tema="padrao"] .btn.pri { background: var(--cor-primaria); color: #fff; border-color: #7d0a3b; box-shadow: 0 5px 0 #7d0a3b; }
+[data-tema="padrao"] .btn.pri:hover { background: #dd2274; }
+[data-tema="padrao"] .btn.pri:active { box-shadow: 0 0 0 #7d0a3b; }
+[data-tema="padrao"] .btn.fino { border-width: 2px; box-shadow: 0 3px 0 var(--cor-texto); border-radius: 12px; }
+[data-tema="padrao"] .btn.perigo { background: #fff; color: var(--cor-perigo-texto); border-color: var(--cor-perigo); box-shadow: 0 4px 0 var(--cor-perigo); }
+[data-tema="padrao"] .btn[data-armado] { background: var(--cor-perigo); color: #fff; }
+[data-tema="padrao"] .btn-icone { background: #fff; border: 2px solid var(--cor-texto); color: var(--cor-texto); box-shadow: 0 3px 0 var(--cor-texto); }
+[data-tema="padrao"] .btn:focus-visible, [data-tema="padrao"] .btn-icone:focus-visible { outline: 4px solid #ffd84a; outline-offset: 3px; }
+[data-tema="padrao"] kbd { font-family: var(--fonte-texto); }
+
+/* Janelas e quadro: cartela branca de borda grossa */
+[data-tema="padrao"] :is(.janela, .config) { border: 5px solid var(--cor-texto); }
+[data-tema="padrao"] .janela.destaque { box-shadow: var(--janela-sombra); }
+[data-tema="padrao"] .config::backdrop { background: rgba(35, 26, 77, .6); }
+[data-tema="padrao"] .faixa { background: #fff; box-shadow: 0 5px 0 rgba(35, 26, 77, .28); }
+[data-tema="padrao"] .faixa[data-fase="escaneamento"] { background: #f1e9ff; }
+[data-tema="padrao"] .faixa[data-fase="prorrogacao"] { background: #fff0dc; }
+[data-tema="padrao"] .controles, [data-tema="padrao"] .rodape-fixo { background: #fff; border-top: 5px solid var(--cor-texto); }
+[data-tema="padrao"] .barra { background: #e2dcf3; }
+[data-tema="padrao"] :is(.campo input, .campo textarea, .campo select, .campos-turma select, .form-config select) { background: #fff; border: 2px solid var(--janela-linha); }
+
+/* Topo sobre o tapete */
+[data-tema="padrao"] .passo-pilula { background: #fff; border: 2px solid var(--cor-texto); }
+[data-tema="padrao"] .passo-pilula:disabled { background: rgba(255, 255, 255, .55); border-color: var(--cor-texto-suave); }
+[data-tema="padrao"] .passo-pilula.atual { background: var(--cor-texto); color: #fff; border-color: var(--cor-texto); }
+[data-tema="padrao"] .passo-liga { height: 4px; background: var(--cor-texto); opacity: .35; }
+[data-tema="padrao"] #tela-inicio .sub, [data-tema="padrao"] #tela-preparar .sub { color: var(--cor-texto); }
+
+/* Página inicial: as portas são cartelas de brinquedo, com furo de pendurar */
+[data-tema="padrao"] .porta { position: relative; background: #fff; border: 5px solid var(--cor-texto); box-shadow: 0 9px 0 rgba(35, 26, 77, .28); }
+[data-tema="padrao"] .porta::before { content: ""; position: absolute; top: 14px; left: 50%; width: 64px; height: 16px; margin-left: -32px; border-radius: 9px; background: var(--cor-fundo); box-shadow: inset 0 3px 0 rgba(35, 26, 77, .25); }
+[data-tema="padrao"] .porta:is(:hover, :focus-visible) { border-color: var(--cor-primaria); box-shadow: 0 9px 0 #7d0a3b; }
+[data-tema="padrao"] .porta > svg { color: var(--cor-primaria); }
+
+/* Apresentação: a capacidade vira etiqueta */
+[data-tema="padrao"] .apres-num { color: var(--cor-texto); }
+[data-tema="padrao"] .apres-cap { border: 4px solid var(--cor-texto); border-radius: 16px; }
+[data-tema="padrao"] .apres-pips .pip { height: 18px; border-radius: 9px; border: 3px solid var(--cor-texto); background: #fff; }
+[data-tema="padrao"] .apres-pips .pip.cheio { background: var(--cor-selo); }
+[data-tema="padrao"] .apres-dobro { border-width: 4px; background: #fff; }
+[data-tema="padrao"] .dobro-titulo { color: #a24a00; }
+[data-tema="padrao"] .apresentacao:is([data-especial="consenso"], [data-especial="meta"], [data-especial="duplas"], [data-especial="mare"]) .apres-dobro { background: #fff8e1; }
+[data-tema="padrao"] .apresentacao:is([data-especial="consenso"], [data-especial="meta"], [data-especial="duplas"], [data-especial="mare"]) .dobro-titulo, [data-tema="padrao"] .rolo .frase.aconteceu { color: #7a5200; }
+
+/* Placar e pódio */
+[data-tema="padrao"] .placar-titulo { color: var(--cor-texto); }
+[data-tema="padrao"] .placar-top li { border-width: 4px; border-color: var(--cor-texto); box-shadow: 0 5px 0 rgba(35, 26, 77, .28); }
+[data-tema="padrao"] .placar-top li.top1 { border-color: var(--cor-ouro); background: #fff6d6; }
+[data-tema="padrao"] .placar-top li.top2 { border-color: var(--cor-prata); }
+[data-tema="padrao"] .placar-top li.top3 { border-color: var(--cor-bronze); }
+[data-tema="padrao"] .placar-top li.top1 :is(.pos, .pts) { color: var(--cor-texto); }
+/* Blocos de empilhar, com pinos em cima */
+[data-tema="padrao"] .podio-bloco { position: relative; border: 5px solid var(--cor-texto); border-bottom: 0; border-radius: 14px 14px 0 0; }
+[data-tema="padrao"] .podio-bloco::before { content: ""; position: absolute; left: 12%; right: 12%; top: -17px; height: 14px; background: repeating-linear-gradient(90deg, var(--pino) 0 34px, transparent 34px calc((100% - 34px) / 3)); border-radius: 5px 5px 0 0; }
+[data-tema="padrao"] .podio-bonecos .boneco { margin-bottom: 4px; }
+[data-tema="padrao"] .lugar1 .podio-bloco { --pino: #c98f00; background: #ffd34d; }
+[data-tema="padrao"] .lugar2 .podio-bloco { --pino: #8793ab; background: #d3dbe9; }
+[data-tema="padrao"] .lugar3 .podio-bloco { --pino: #a7622d; background: #f0b98c; }
+[data-tema="padrao"] .faiscas { display: none; }
+[data-tema="padrao"] .insig.temporaria { background: #fff6d6; }
+
+/* Celular */
+[data-tema="padrao"] .cel-topo { border-bottom: 5px solid var(--cor-texto); }
+[data-tema="padrao"] body:not([data-fase="escaneamento"]) .cel-barra { border-top: 5px solid var(--cor-texto); }
+[data-tema="padrao"] .cel-gaveta-corpo { border: 5px solid var(--cor-texto); }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="padrao">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,9 +7,12 @@
 <title>Quiz SAEP · leitor</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="tema/icones/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tema/fontes-app.css">
 <link rel="stylesheet" href="tema/tema.css">
-<link rel="stylesheet" href="tema/tema-escolar.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/bonecos.css">
+<link rel="stylesheet" href="tema/tema-escolar.css">
+<link rel="stylesheet" href="tema/tema-padrao.css">
 </head>
 <body class="celular" data-fase="preparando">
 <header class="cel-topo">
@@ -18,36 +21,49 @@
 </header>
 
 <!-- P5 (V3): carregamento enquanto o celular procura o computador depois de ler o QR code.
-     Texto do que está acontecendo, animação simples e, depois de 10 s, uma ajuda (aprovado na direção de arte). -->
+     Texto do que está acontecendo, bonecos pulando e, depois de 10 s, uma ajuda (aprovado na direção de arte). -->
 <div id="c-carregando" class="cel-carregando" role="status" aria-live="polite" hidden>
-  <div class="carregando-anim" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="carregando-anim" id="c-carregando-bonecos" aria-hidden="true"></div>
   <p class="carregando-texto" data-t="celular.carregando"></p>
   <p class="carregando-ajuda" id="c-carregando-ajuda" data-t="celular.carregandoAjuda" hidden></p>
 </div>
 
+<!-- Consultoria 2 (22/12): a tela tem três partes fixas: topo, meio (o que está acontecendo) e barra de botões embaixo,
+     ao alcance do polegar. No escaneamento o vídeo ocupa a tela inteira e os botões ficam por cima dele. -->
 <main class="cel-main">
   <p id="c-sem-sala" class="cel-aviso" data-t="celular.semSala" hidden></p>
-  <div id="c-status" class="cel-status" aria-live="polite"></div>
+  <div class="cel-meio" id="c-meio">
+    <p id="c-status" class="cel-status" aria-live="polite"></p>
+    <p class="cel-dica suave so-espera" data-t="celular.cameraAuto"></p>
+    <p class="cel-dica suave so-espera" data-t="celular.dica"></p>
+  </div>
 
-  <!-- Escaneamento (V2-3 e V2-9): a câmera liga sozinha; vídeo ao vivo por baixo, nomes e cores por cima -->
+  <!-- Escaneamento (V2-3 e V2-9): a câmera liga sozinha; vídeo ao vivo por baixo, nome e resultado por cima de cada placa -->
   <section id="c-escanear" class="cel-escanear" hidden>
-    <!-- 18/12: sem moldura nem legenda; cada placa lida mostra por dentro "CERTA/ERRADA" e "certeza/dúvida" -->
     <div id="c-visor" class="cel-visor"><video id="c-video" muted playsinline hidden></video><canvas id="c-canvas"></canvas></div>
-    <p id="c-faltam" class="cel-faltam"></p>
-    <div class="cel-botoes">
-      <button class="btn pri grande" id="c-camera" data-t="celular.ligarCamera" disabled hidden></button>
-      <label class="btn" id="c-foto-btn" aria-disabled="true"><span data-t="celular.tirarFoto"></span><input type="file" id="c-foto" accept="image/*" capture="environment" hidden></label>
+    <p id="c-contador" class="cel-contador"></p>
+    <div class="cel-falhou" id="c-falhou" hidden>
+      <p data-t="celular.ligueACamera"></p>
+      <button class="btn pri grande" id="c-camera" data-t="celular.ligarCamera" disabled></button>
     </div>
   </section>
+</main>
 
+<!-- Botões sincronizados: os mesmos do computador; apertar aqui vale como apertar lá -->
+<footer class="cel-barra">
+  <div class="cel-ferramentas" id="c-ferramentas" hidden>
+    <details class="cel-gaveta" id="c-gaveta">
+      <summary class="btn"><span id="c-faltam"></span></summary>
+      <div class="cel-gaveta-corpo"><h2 data-t="celular.gavetaTitulo"></h2><div id="c-grade" class="grade-placas nomes"></div></div>
+    </details>
+    <label class="btn icone-texto" id="c-foto-btn" data-t-aria="celular.tirarFoto" aria-disabled="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"></path><circle cx="12" cy="13.2" r="3.4"></circle></svg>
+      <span data-t="celular.tirarFotoCurto"></span><input type="file" id="c-foto" accept="image/*" capture="environment" hidden></label>
+  </div>
   <div class="prazo" id="c-prazo" hidden><canvas class="pavio" id="c-pavio" aria-hidden="true"></canvas></div>
-  <!-- Botões sincronizados: os mesmos do computador; apertar aqui vale como apertar lá -->
   <div class="cel-acoes" id="c-acoes" hidden>
-    <p class="cel-dica suave so-espera" data-t="celular.botaoIgual"></p>
-    <button class="btn pri grande" id="c-principal"></button>
     <!-- P4 (V3): switch do histórico (começa desligado). Ligado, a tela da questão no PC mostra as barras de escolha de cada alternativa. -->
     <label class="cel-switch" id="c-hist-linha" hidden><input type="checkbox" id="c-hist" role="switch"><span class="switch-trilho" aria-hidden="true"></span><span data-t="celular.historico"></span></label>
-    <p class="cel-dica suave" id="c-hist-vazio" data-t="celular.historicoVazio" hidden></p>
     <div class="cel-linha">
       <button class="btn prorrogar" id="c-prorrogar" data-t="jogo.botoes.prorrogacao" hidden></button>
       <button class="btn icone-texto" id="c-mais2" data-t-aria="jogo.botoes.mais2Aria" hidden>
@@ -55,11 +71,9 @@
         <span data-t="jogo.botoes.mais2"></span>
       </button>
     </div>
+    <button class="btn pri grande" id="c-principal"></button>
   </div>
-  <div id="c-grade" class="grade-placas"></div>
-  <p class="cel-dica suave so-espera" data-t="celular.cameraAuto"></p>
-  <p class="cel-dica suave so-espera" data-t="celular.dica"></p>
-</main>
+</footer>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <!-- Leitor de placas: OpenCV.js (fica no próprio site, funciona depois de baixado uma vez) + núcleo aprovado -->

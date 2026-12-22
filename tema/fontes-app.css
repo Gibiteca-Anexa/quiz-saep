@@ -1,0 +1,7 @@
+/* Fontes que vêm com o app (consultoria 2, 22/12): antes cada aparelho usava a fonte que tivesse.
+   Leitura: Atkinson Hyperlegible Next (Braille Institute), feita para não confundir letras parecidas (I, l, 1, O, 0).
+   Título do tema #padrão: Bagel Fat One. Números do #padrão: Fredoka, só os algarismos (3 KB), porque o zero dela não é cortado.
+   As três são livres (OFL); licenças em tema/fontes/app/. */
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url(fontes/app/atkinson-hyperlegible-next.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Bagel Fat One"; src: url(fontes/app/bagel-fat-one.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Fredoka Numeros"; src: url(fontes/app/fredoka-numeros.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }

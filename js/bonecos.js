@@ -17,7 +17,7 @@ export async function carregarPersonagens() {
 }
 export function definirPersonagens(d) { personagens = d || {}; }
 
-// Cor da base por dezena (PROPOSTA de 20/12, ainda não aprovada): 1–9, 10–19, 20–29, 30–39, 40–45.
+// Cor da base por dezena (aprovada em 22/12): 1–9, 10–19, 20–29, 30–39, 40–45.
 export function familia(placa) { return Math.min(5, Math.floor((+placa || 0) / 10) + 1); }
 // Enfeite da cabeça do boneco em branco, só para os vizinhos não ficarem iguais.
 export function molde(placa) { return (+placa || 0) % 5; }

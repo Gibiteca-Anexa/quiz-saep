@@ -1,6 +1,6 @@
 // Guarda os arquivos do app no aparelho para abrir sem internet depois da primeira visita.
 // Ao publicar uma versão nova, mude VERSAO para o navegador baixar tudo de novo.
-const VERSAO = 'quiz-saep-v5.0-consultoria2-2026-12-22';
+const VERSAO = 'quiz-saep-v5.0-consultoria2b-2026-12-22';
 const ARQUIVOS = [
   './', 'index.html', 'celular.html', 'manifest.webmanifest',
   'css/app.css', 'css/bonecos.css', 'tema/fontes-app.css', 'tema/tema.css', 'tema/tema-escolar.css', 'tema/tema-padrao.css', 'tema/fontes/app/atkinson-hyperlegible-next.woff2', 'tema/fontes/app/bagel-fat-one.woff2', 'tema/fontes/app/fredoka-numeros.woff2', 'textos/pt-BR.json', 'config/padrao.json',

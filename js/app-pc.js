@@ -773,6 +773,7 @@ function ajustarEntrega() {
   const el = $('t-lista'), cab = $('pop-entrega').querySelector('.entrega-cab'), n = el.children.length;
   if (!$('pop-entrega').open || !n) { el.style.setProperty('--colunas', 1); cab.style.setProperty('--colunas', 1); return; }
   const cabecalho = cols => { cab.innerHTML = Array.from({ length: cols }, () => `<span class="cab-col"><span>${esc(t('preparar.placas.colPlaca'))}</span><span>${esc(t('preparar.placas.colEstudante'))}</span></span>`).join(''); };
+  el.classList.remove('nomes-em-2', 'sem-rosto', 'justa');
   cabecalho(1); // antes de medir: o cabeçalho também ocupa altura
   el.style.setProperty('--colunas', 1); el.style.setProperty('--linhas', n);
   const gap = parseFloat(getComputedStyle(el).rowGap) || 0, hLi = el.firstElementChild.offsetHeight + gap;
@@ -781,6 +782,18 @@ function ajustarEntrega() {
   for (const x of [el, cab]) x.style.setProperty('--colunas', cols);
   el.style.setProperty('--linhas', Math.ceil(n / cols));
   cabecalho(cols);
+  ajustarNomes(el, '.nome-col');
+}
+// Turma cheia (até 45 placas) em projetor de 1024 px: o nome nunca é cortado. Primeiro ele quebra em duas linhas;
+// se uma palavra ainda não couber, o rosto sai e dá lugar ao nome.
+function ajustarNomes(el, seletor) {
+  el.classList.remove('nomes-em-2', 'sem-rosto', 'justa');
+  const corta = () => [...el.querySelectorAll(seletor)].some(x => x.scrollWidth > x.clientWidth + 1);
+  const rola = () => el.scrollHeight > el.clientHeight + 1;
+  if (corta()) el.classList.add('nomes-em-2');
+  if (corta()) el.classList.add('sem-rosto');
+  if (rola()) el.classList.add('justa');       // linhas mais juntas antes de mexer na letra
+  if (rola()) el.classList.add('nomes-em-2');
 }
 function desenharEntrega() {
   const tu = turmaAtual();
@@ -1452,7 +1465,7 @@ function listaEmColunas(el, itens, de) {
 }
 function ajustarColunas(el) {
   const n = el.children.length;
-  el.classList.remove('compacta');
+  el.classList.remove('compacta', 'nomes-em-2', 'sem-rosto', 'justa');
   if (!n || el.hidden) return;
   const caber = maxCols => {
     el.style.setProperty('--colunas', 1); el.style.setProperty('--linhas', n);
@@ -1464,6 +1477,7 @@ function ajustarColunas(el) {
     return n <= porColuna * maxCols;
   };
   if (!caber(3)) { el.classList.add('compacta'); caber(4); }
+  ajustarNomes(el, '.quem');
 }
 function listaRanking(elTop, elResto, antes) {
   const rk = rankingComPosicao(), de = x => antes ? (antes.get(x.placa) ?? 0) : x.total;

@@ -386,7 +386,7 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
 .placar-top :is(.pos, .pts) { font: 800 min(var(--p3), calc((70cqw - 22px) / 4.7))/1 var(--fonte-numeros); }
 .placar-top .pos { grid-area: pos; color: var(--cor-texto-suave); }
 .placar-top .pts { grid-area: pts; justify-self: end; }
-.placar-top .quem { grid-area: quem; font-size: var(--p2); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.placar-top .quem { grid-area: quem; font-size: min(var(--p2), max(16px, 10.5cqw)); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
 .placar-top li.top1 { border-color: var(--cor-ouro); background: color-mix(in srgb, var(--cor-ouro) 12%, var(--cor-superficie)); }
 .placar-top li.top1 .pos, .placar-top li.top1 .pts { color: var(--cor-ouro); }
 .placar-top li.top2 { border-color: var(--cor-prata); }
@@ -402,6 +402,14 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
 .placar-resto .pts, .placar-top .pts, .podio-pts { font-family: var(--fonte-numeros); font-variant-numeric: tabular-nums; }
 .placar-resto .quem { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .placar-resto .insignias { display: inline-flex; margin-left: .3em; }
+/* Nome comprido em coluna estreita (ajustarNomes): duas linhas; se preciso, sem o rosto */
+.placar-resto.nomes-em-2 .quem, .pop-entrega .entrega.nomes-em-2 .nome-col { white-space: normal; font-size: 16px; line-height: 1.05; }
+.pop-entrega .entrega.nomes-em-2 li { min-height: 36px; gap: 8px; }
+.placar-resto.justa { row-gap: 1px; } .placar-resto.justa li { padding-block: 0; }
+.pop-entrega .entrega.justa { row-gap: 0; } .pop-entrega .entrega.justa li { min-height: 32px; }
+.placar-resto.nomes-em-2 li { grid-template-columns: 1.9em auto minmax(0, 1fr) auto; }
+.placar-resto.sem-rosto li { grid-template-columns: 1.9em minmax(0, 1fr) auto; }
+:is(.placar-resto, .pop-entrega .entrega).sem-rosto .retrato { display: none; }
 .placar-resto li.top1 { box-shadow: inset 3px 0 0 var(--cor-ouro); }
 .placar-resto li.top2 { box-shadow: inset 3px 0 0 var(--cor-prata); }
 .placar-resto li.top3 { box-shadow: inset 3px 0 0 var(--cor-bronze); }
@@ -424,6 +432,7 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
 .podio-bonecos { display: flex; justify-content: center; min-height: 0; }
 .podio-bonecos .boneco { height: clamp(110px, 25vh, 300px); width: auto; margin-bottom: -10px; z-index: 1; --atraso: inherit; }
 .lugar1 .podio-bonecos .boneco { height: clamp(130px, 31vh, 380px); }
+@media (max-width: 1100px) { .podio-bonecos .boneco { height: clamp(100px, 21vh, 260px); } .lugar1 .podio-bonecos .boneco { height: clamp(120px, 26vh, 300px); } } /* o rodapé usa duas linhas */
 .degrau.empate .podio-bonecos .boneco { height: clamp(80px, 17vh, 200px); }
 .podio-nomes { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-width: 100%; }
 .podio-nomes li { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 .3em; }

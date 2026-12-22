@@ -16,6 +16,16 @@ export async function carregarPersonagens() {
   catch (e) { personagens = {}; }
 }
 export function definirPersonagens(d) { personagens = d || {}; }
+// Bordão do personagem (opcional, em config/personagens.json): aparece no balão do momento de herói.
+export function bordaoDe(placa) { return (personagens[placa] || {}).bordao || ''; }
+
+// Ação variada ao ganhar pontos (decidido em 20/12): quatro pulos, sorteados sem repetir o anterior da mesma placa.
+export const PULOS = ['salto', 'mortal', 'pirueta', 'gingado'];
+const ultimoPulo = new Map();
+export function sortearPulo(placa, rnd = Math.random) {
+  const opcoes = PULOS.filter(p => p !== ultimoPulo.get(placa)), pulo = opcoes[Math.floor(rnd() * opcoes.length)];
+  ultimoPulo.set(placa, pulo); return pulo;
+}
 
 // Cor da base por dezena (aprovada em 22/12): 1–9, 10–19, 20–29, 30–39, 40–45.
 export function familia(placa) { return Math.min(5, Math.floor((+placa || 0) / 10) + 1); }
@@ -45,13 +55,18 @@ const CORPO = m => `<g class="bn-corpo">
     <path class="bn-boca bn-feliz" d="M28.5 35.5c1.5 2.6 5.5 2.6 7 0"/><path class="bn-boca bn-triste" d="M28.5 38c1.5-2.4 5.5-2.4 7 0"/>
   </g></g>`;
 
+// Riscos de velocidade atrás de quem está em sequência: 1, 2 ou 3, conforme a velocidade.
+const VENTO = vel => `<g class="bn-vento">${['M-3 42h13', 'M0 30h10', 'M0 54h10'].slice(0, vel >= 5 ? 3 : vel >= 3 ? 2 : 1).map(d => `<path d="${d}"/>`).join('')}</g>`;
+
 const escAttr = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Boneco inteiro, de pé na base com o número da placa.
 //   categoria: animação (ver CATEGORIAS); forca: 1 a 3 (duvida, certeza, momento de herói); i: posição, para não moverem todos juntos.
-export function boneco(placa, { categoria = 'espera', forca = 1, i = 0, extra = '' } = {}) {
+//   pulo: variação do ganho (PULOS); vel: 0 a 5, velocidade da sequência de certezas (a partir de 2 ele corre); freou: errou e perdeu velocidade.
+export function boneco(placa, { categoria = 'espera', forca = 1, i = 0, extra = '', pulo = 'salto', vel = 0, freou = false } = {}) {
+  const corre = vel >= 2; if (corre && categoria === 'espera') categoria = 'sequencia';
   const arte = arteDe(placa, categoria);
-  return `<span class="boneco${extra ? ' ' + extra : ''}" data-cat="${categoria}" data-placa="${+placa}" style="--fam:var(--familia-${familia(placa)});--forca:${forca};--i:${i}" aria-hidden="true">` +
-    `<svg viewBox="0 0 64 84"><path class="bn-lado" d="M6 67v8c0 11 52 11 52 0v-8z"/><ellipse class="bn-topo" cx="32" cy="67" rx="26" ry="8.5"/>${arte ? '' : CORPO(molde(placa))}` +
+  return `<span class="boneco${extra ? ' ' + extra : ''}" data-cat="${categoria}"${categoria === 'ganho' ? ` data-pulo="${pulo}"` : ''}${corre ? ' data-corre' : ''}${freou ? ' data-freou' : ''} data-placa="${+placa}" style="--fam:var(--familia-${familia(placa)});--forca:${forca};--i:${i}${corre ? `;--vel:${vel}` : ''}" aria-hidden="true">` +
+    `<svg viewBox="0 0 64 84"><path class="bn-lado" d="M6 67v8c0 11 52 11 52 0v-8z"/><ellipse class="bn-topo" cx="32" cy="67" rx="26" ry="8.5"/>${corre ? VENTO(vel) : ''}${arte ? '' : CORPO(molde(placa))}` +
     `<text class="bn-num" x="32" y="81" text-anchor="middle">${+placa}</text></svg>${arte ? `<img class="bn-arte" src="${escAttr(arte)}" alt="">` : ''}</span>`;
 }
 // Base vazia, vista de cima: a placa ainda não foi lida. Mostra o número grande.
@@ -88,8 +103,8 @@ export function ajustarRetratos(raiz = document) {
   }, true);
 }
 // Plateia da turma: uma base por placa; quem está em "presentes" aparece de pé.
-export function plateia(placas, { presentes = null, categoria = 'espera' } = {}) {
+export function plateia(placas, { presentes = null, categoria = 'espera', ritmo = null } = {}) {
   const linhas = placas.length > 22 ? 2 : 1;
   return `<div class="plateia${linhas === 1 ? ' uma-fila' : ''}" style="--por-linha:${Math.max(8, Math.ceil(placas.length / linhas))}" aria-hidden="true">` +
-    placas.map((p, i) => presentes && !presentes.has(p) ? baseVazia(p, i) : boneco(p, { categoria, i })).join('') + '</div>';
+    placas.map((p, i) => presentes && !presentes.has(p) ? baseVazia(p, i) : boneco(p, { categoria, i, vel: ritmo && ritmo.has(p) ? ritmo.get(p).vel : 0 })).join('') + '</div>';
 }

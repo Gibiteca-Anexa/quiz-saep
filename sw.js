@@ -1,13 +1,13 @@
 // Guarda os arquivos do app no aparelho para abrir sem internet depois da primeira visita.
 // Ao publicar uma versão nova, mude VERSAO para o navegador baixar tudo de novo.
-const VERSAO = 'quiz-saep-v5.0-consultoria2b-2026-12-22';
+const VERSAO = 'quiz-saep-v5.1-movimentos-2026-12-22';
 const ARQUIVOS = [
   './', 'index.html', 'celular.html', 'manifest.webmanifest',
   'css/app.css', 'css/bonecos.css', 'tema/fontes-app.css', 'tema/tema.css', 'tema/tema-escolar.css', 'tema/tema-padrao.css', 'tema/fontes/app/atkinson-hyperlegible-next.woff2', 'tema/fontes/app/bagel-fat-one.woff2', 'tema/fontes/app/fredoka-numeros.woff2', 'textos/pt-BR.json', 'config/padrao.json',
   'config/escolas.json', 'config/cursos.json', 'config/sons.json', 'config/fontes.json', 'config/personagens.json',
   'js/app-pc.js', 'js/app-celular.js', 'js/textos.js', 'js/banco.js', 'js/pontuacao.js', 'js/partida.js',
   'js/turma.js', 'js/resumo.js', 'js/pavio.js', 'js/relatorios.js', 'js/pdf.js', 'js/conexao.js', 'js/leitor-core.js',
-  'js/som.js', 'js/fontes.js', 'js/insignias.js', 'js/escolhas.js', 'js/criar.js', 'js/pdf-banco.js', 'js/rodadas.js', 'js/webcam.js', 'js/icones.js', 'js/bonecos.js',
+  'js/som.js', 'js/fontes.js', 'js/insignias.js', 'js/escolhas.js', 'js/criar.js', 'js/pdf-banco.js', 'js/rodadas.js', 'js/webcam.js', 'js/icones.js', 'js/bonecos.js', 'js/situacoes.js',
   'vendor/trystero.mjs', 'vendor/pdf-lib.mjs', 'vendor/qrcode.mjs', 'vendor/opencv.js',
   'tema/icones/ampulheta.svg', 'tema/icones/relogio.svg', 'tema/icones/podio.svg', 'tema/icones/olho-fechado.svg', 'tema/icones/icone.svg',
   'tema/sons/apresentacao.mp3', 'tema/sons/questao.mp3', 'tema/sons/barra.mp3', 'tema/sons/prorrogacao.mp3', 'tema/sons/mais2.mp3', 'tema/sons/escaneamento.mp3', 'tema/sons/leitura.mp3', 'tema/sons/resultado.mp3', 'tema/sons/cemPorCento.mp3', 'tema/sons/insignia.mp3', 'tema/sons/dobroOuNada.mp3', 'tema/sons/placar.mp3', 'tema/sons/podio.mp3', 'tema/sons/musica.mp3',

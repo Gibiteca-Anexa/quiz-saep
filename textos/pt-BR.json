@@ -298,7 +298,8 @@
   },
   "placar": {
     "titulo": "Placar",
-    "subiu": "subiu {n}"
+    "subiu": "subiu {n}",
+    "heroi": { "unico": "Só uma pessoa acertou!", "poucos": "Quase ninguém acertou!" }
   },
   "fim": {
     "titulo": "Ranking final",

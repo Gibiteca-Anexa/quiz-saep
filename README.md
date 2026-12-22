@@ -70,7 +70,7 @@ Palavra-chave casa a palavra inteira; `*` no fim casa o começo da palavra; `|2`
 | Cores, fontes, molduras, durações das animações | `tema/tema-padrao.css` (#padrão, o que abre com o app), `tema/tema.css` (#quiz-saep, o visual escuro, e a base dos outros) e `tema/tema-escolar.css` (#Escolar, provisório) |
 | **Arte dos personagens** (um por placa) | `config/personagens.json` + imagens em `tema/personagens/` (o formato está explicado no próprio arquivo). Sem imagem, a placa aparece como um boneco em branco. O personagem pode mostrar outro número (`numero`): a placa 1 é o Carro e aparece como 95; a câmera continua lendo o código 1 |
 | **Efeitos do tema de um personagem** (poeira, chama, fumaça, placa de trânsito) | `config/personagens.json`, campo `efeitos`, por situação; os desenhos ficam em `tema/personagens/`. Quem não tem `efeitos` só faz os movimentos comuns |
-| Movimento dos bonecos (9 categorias: espera, confirmação, ganho, perda, sequência, conquista, evento, ausência, retrato) | `css/bonecos.css` |
+| Movimento dos bonecos (9 categorias: espera, confirmação, ganho, perda, sequência, conquista, evento, ausência, retrato) | `css/bonecos.css`. As alturas usam `--u` (1/64 da largura do boneco), nunca `px`, para valer em qualquer tamanho de tela |
 | Colégios, cursos e séries | `config/escolas.json` |
 | Palavras-chave do gerador por curso (capacidade automática) | `config/palavras-chave/<curso>.json` |
 | Sons de cada momento (arquivos em `tema/sons/`, todos CC0; créditos em `tema/sons/CREDITOS.md`) | `config/sons.json`: caminho do arquivo em `arquivo` |

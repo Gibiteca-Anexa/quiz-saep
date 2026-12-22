@@ -64,6 +64,29 @@ export function retrato(placa, categoria = 'retrato') {
   return `<span class="retrato" data-cat="${categoria}" style="--fam:var(--familia-${familia(placa)})" aria-hidden="true">` +
     (arte ? `<img class="bn-arte" src="${escAttr(arte)}" alt="">` : `<svg viewBox="6 0 52 50">${CORPO(m)}</svg>`) + '</span>';
 }
+// Recorte do retrato quando há arte final. Boneco alto mostra o topo, onde está a cabeça; boneco largo
+// (um carro, dois patos lado a lado) aparece inteiro. A caixa é a parte desenhada da imagem, em fração (0 a 1).
+export function recorteDoRosto({ x, y, w, h }) {
+  const largo = w > h * 1.1, lado = largo ? w * 1.1 : w;
+  return { cx: x + w / 2, cy: largo ? y + h / 2 : y + lado / 2, zoom: 1 / lado };
+}
+function caixaDaArte(img) {
+  const n = 64, c = document.createElement('canvas'); c.width = c.height = n;
+  const g = c.getContext('2d', { willReadFrequently: true }), k = n / Math.max(img.naturalWidth, img.naturalHeight);
+  const lw = img.naturalWidth * k, lh = img.naturalHeight * k; g.drawImage(img, (n - lw) / 2, n - lh, lw, lh);
+  const d = g.getImageData(0, 0, n, n).data; let x0 = n, y0 = n, x1 = -1, y1 = -1;
+  for (let i = 0; i < n * n; i++) if (d[i * 4 + 3] > 40) { const x = i % n, y = Math.floor(i / n); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  return x1 < 0 ? { x: 0, y: 0, w: 1, h: 1 } : { x: x0 / n, y: y0 / n, w: (x1 - x0 + 1) / n, h: (y1 - y0 + 1) / n };
+}
+const recortes = new Map(); // arquivo -> recorte, para medir cada imagem uma vez só
+export function ajustarRetratos(raiz = document) {
+  raiz.addEventListener('load', e => {
+    const img = e.target; if (!img.matches || !img.matches('.retrato .bn-arte')) return;
+    if (!recortes.has(img.src)) recortes.set(img.src, recorteDoRosto(caixaDaArte(img)));
+    const { cx, cy, zoom } = recortes.get(img.src), pct = v => `${(v * 100).toFixed(1)}%`;
+    Object.assign(img.style, { width: pct(zoom), height: pct(zoom), left: pct(.5 - cx * zoom), top: pct(.5 - cy * zoom), opacity: 1 });
+  }, true);
+}
 // Plateia da turma: uma base por placa; quem está em "presentes" aparece de pé.
 export function plateia(placas, { presentes = null, categoria = 'espera' } = {}) {
   const linhas = placas.length > 22 ? 2 : 1;

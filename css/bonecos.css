@@ -28,7 +28,7 @@
 /* I retrato: rosto num disco da cor da base */
 .retrato { position: relative; flex: none; display: inline-block; width: 1.75em; height: 1.75em; border-radius: 50%; overflow: hidden; background: color-mix(in srgb, var(--fam) 55%, var(--cor-superficie)); border: 2px solid var(--fam); vertical-align: middle; line-height: 0; }
 .retrato svg { display: block; width: 100%; height: 118%; }
-.retrato .bn-arte { inset: 0; width: 170%; height: 170%; left: -35%; bottom: auto; object-position: 50% 0; }
+.retrato .bn-arte { inset: auto; max-width: none; opacity: 0; } /* js/bonecos.js mede a imagem e posiciona o rosto (ajustarRetratos) */
 
 /* A espera: balanço curto, cada um no seu tempo */
 .boneco[data-cat="espera"] .bn-corpo, .boneco[data-cat="espera"] .bn-arte { animation: bnEspera 4.2s ease-in-out infinite; animation-delay: calc(var(--i) * -370ms); }

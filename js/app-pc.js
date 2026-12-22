@@ -27,7 +27,7 @@ import * as Gerador from './gerador/gerar.js';
 import { abrirCriar, ligarCriar } from './criar.js';
 import { Webcam, listarCameras } from './webcam.js';
 import { icone } from './icones.js';
-import { carregarPersonagens, boneco, retrato, plateia } from './bonecos.js';
+import { carregarPersonagens, ajustarRetratos, boneco, retrato, plateia } from './bonecos.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1775,6 +1775,7 @@ async function iniciar() {
   try { S.escolas = await (await fetch('config/escolas.json', { cache: 'no-cache' })).json(); } catch (e) { /* sem lista */ }
   await carregarCursos();
   await Promise.all([Som.carregarSons(), carregarFontes(), carregarPersonagens()]);
+  ajustarRetratos();
   $('inicio-bonecos').innerHTML = [2, 38, 14, 45, 22, 7, 31, 19, 26, 41].map((n, i) => boneco(n, { i })).join('');
   let tema = 'padrao'; try { tema = localStorage.getItem('quizSaep.tema') || 'padrao'; } catch (e) { /* sem armazenamento */ }
   if (params.has('tema')) tema = params.get('tema');

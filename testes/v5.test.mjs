@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { lerBanco } from '../js/banco.js';
 import { Partida } from '../js/partida.js';
-import { familia, arteDe, definirPersonagens, boneco, plateia, POSE_DE, CATEGORIAS } from '../js/bonecos.js';
+import { familia, arteDe, definirPersonagens, boneco, plateia, recorteDoRosto, POSE_DE, CATEGORIAS } from '../js/bonecos.js';
 
 const raiz = new URL('../', import.meta.url);
 const ler = c => readFileSync(new URL(c, raiz), 'utf8');
@@ -59,4 +59,11 @@ test('Todo arquivo do cache offline existe, e os temas e fontes novos estão nel
   const lista = [...ler('sw.js').matchAll(/'([^']+\.[a-z0-9]+)'/g)].map(m => m[1]);
   for (const a of lista) assert.ok(existsSync(new URL(a, raiz)), a);
   for (const a of ['tema/tema-padrao.css', 'tema/fontes-app.css', 'css/bonecos.css', 'js/bonecos.js', 'js/icones.js', 'config/personagens.json', 'tema/fontes/app/bagel-fat-one.woff2', 'tema/fontes/app/fredoka-numeros.woff2']) assert.ok(lista.includes(a), a);
+});
+
+test('Retrato: boneco alto mostra a cabeça e boneco largo aparece inteiro', () => {
+  const alto = recorteDoRosto({ x: .2, y: .05, w: .6, h: .95 }); // em pé
+  assert.equal(alto.cx, .5); assert.ok(alto.cy < .4, 'olha para o topo'); assert.ok(alto.zoom > 1.5);
+  const largo = recorteDoRosto({ x: .05, y: .5, w: .9, h: .5 }); // um carro no chão do quadro
+  assert.equal(largo.cy, .75, 'centro do desenho'); assert.ok(1 / largo.zoom >= .9, 'cabe a largura toda');
 });

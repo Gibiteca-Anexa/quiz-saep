@@ -69,6 +69,7 @@ Palavra-chave casa a palavra inteira; `*` no fim casa o começo da palavra; `|2`
 | **Todos os textos da interface e do relatório** (e do gerador, seção `gerador`) | `textos/pt-BR.json` |
 | Cores, fontes, molduras, durações das animações | `tema/tema-padrao.css` (#padrão, o que abre com o app), `tema/tema.css` (#quiz-saep, o visual escuro, e a base dos outros) e `tema/tema-escolar.css` (#Escolar, provisório) |
 | **Arte dos personagens** (um por placa) | `config/personagens.json` + imagens em `tema/personagens/` (o formato está explicado no próprio arquivo). Sem imagem, a placa aparece como um boneco em branco. O personagem pode mostrar outro número (`numero`): a placa 1 é o Carro e aparece como 95; a câmera continua lendo o código 1 |
+| **Efeitos do tema de um personagem** (poeira, chama, fumaça, placa de trânsito) | `config/personagens.json`, campo `efeitos`, por situação; os desenhos ficam em `tema/personagens/`. Quem não tem `efeitos` só faz os movimentos comuns |
 | Movimento dos bonecos (9 categorias: espera, confirmação, ganho, perda, sequência, conquista, evento, ausência, retrato) | `css/bonecos.css` |
 | Colégios, cursos e séries | `config/escolas.json` |
 | Palavras-chave do gerador por curso (capacidade automática) | `config/palavras-chave/<curso>.json` |
@@ -89,8 +90,8 @@ Palavra-chave casa a palavra inteira; `*` no fim casa o começo da palavra; `|2`
 - `js/insignias.js`: insígnias da V3 a partir dos anexos dos PDFs + a partida atual.
 - `js/escolhas.js`: histórico de escolha por alternativa (esta turma, outras turmas, outras séries).
 - `js/som.js` e `js/fontes.js`: pontos de som e fontes sorteadas por estudante.
-- `js/bonecos.js`: bonecos das placas (arte de `config/personagens.json` ou boneco em branco), retratos e a plateia da turma. O app move o boneco e recorta o rosto das listas (ou usa `rosto`); a imagem é parada. `numeroDe` diz o número mostrado; o histórico guarda o código da placa.
-- `js/situacoes.js`: quando um boneco entra em sequência (velocidade de 0 a 5) e quando há momento de herói (limites em `config/padrao.json`, `heroi`).
+- `js/bonecos.js`: bonecos das placas (arte de `config/personagens.json` ou boneco em branco), retratos e a plateia da turma. O app move o boneco e recorta o rosto das listas (ou usa `rosto`); a imagem é parada. `numeroDe` diz o número mostrado; o histórico guarda o código da placa. A figura é separada da base, então um movimento pode levar o boneco para fora dela sem mexer no número.
+- `js/situacoes.js`: quando um boneco entra em sequência (velocidade de 0 a 5), quando há momento de herói (limites em `config/padrao.json`, `heroi`) e qual é a reação de cada um no Placar.
 - `js/icones.js`: ícones do app (celular, webcam, insígnias), no lugar de emojis.
 - `js/pavio.js`: barra de tempo em pavio (canvas; respeita "reduzir movimento" e a pausa).
 - `js/turma.js`: lista de nomes (salva só no `localStorage` do PC).

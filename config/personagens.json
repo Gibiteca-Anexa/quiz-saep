@@ -1,5 +1,5 @@
 {
-  "_leia": "Arte dos personagens das placas. Quem não está aqui usa o boneco em branco. A chave é o número da placa física (1 a 45), o código que a câmera lê. Campos: \"nome\"; \"poses\": { \"parado\", \"feliz\", \"triste\" } (só 'parado' é obrigatória). Imagem de 512x512 com fundo transparente, boneco de corpo inteiro com os pés na borda de baixo, SEM a base e SEM o número (o app desenha os dois). Opcionais: \"bordao\" (texto curto do balão no momento de herói); \"numero\" (número mostrado, quando é outro: o Carro é a placa 1 e mostra 95); \"impresso\" (número que está hoje na placa de papel, enquanto for diferente do mostrado; apague quando imprimir a placa nova); \"desce\" (quanto a arte desce na base, em %, para quem tem quatro rodas); \"rosto\" (por pose, centro x, centro y e lado do recorte das listas, em fração da imagem; sem isso o app recorta sozinho).",
+  "_leia": "Arte dos personagens das placas. Quem não está aqui usa o boneco em branco. A chave é o número da placa física (1 a 45), o código que a câmera lê. Campos: \"nome\"; \"poses\": { \"parado\", \"feliz\", \"triste\" } (só 'parado' é obrigatória). Imagem de 512x512 com fundo transparente, boneco de corpo inteiro com os pés na borda de baixo, SEM a base e SEM o número (o app desenha os dois). Opcionais: \"bordao\" (texto curto do balão no momento de herói); \"numero\" (número mostrado, quando é outro: o Carro é a placa 1 e mostra 95); \"impresso\" (número que está hoje na placa de papel, enquanto for diferente do mostrado; apague quando imprimir a placa nova); \"desce\" (quanto a arte desce na base, em %, para quem tem quatro rodas); \"rosto\" (por pose, centro x, centro y e lado do recorte das listas, em fração da imagem; sem isso o app recorta sozinho); \"efeitos\" (nível 2 do plano de arte, por situação: acertou_duvida, acertou_certeza, errou_duvida, errou_certeza, perdeu_sequencia, mais_tempo). Cada efeito tem: \"jeito\" (solta, acende, sobe, para, freia ou acelera; explicados em js/bonecos.js); \"arte\" (imagem quadrada com o dobro do tamanho da do boneco, com o lugar dele bem no meio); \"origem\" (de onde o efeito nasce, x e y em fração da imagem do boneco); \"pose\" e \"antes\" (pose durante e antes do efeito); \"riscos\" (riscos de vento, 1 a 3); \"aviso\" (imagem que sobe por trás do cartão do Placar).",
   "personagens": {
     "1": {
       "nome": "Carro",
@@ -16,6 +16,14 @@
         "parado": [0.6, 0.56, 0.56],
         "feliz": [0.62, 0.46, 0.58],
         "triste": [0.65, 0.58, 0.58]
+      },
+      "efeitos": {
+        "acertou_duvida": { "jeito": "solta", "arte": "tema/personagens/p95_poeira.svg", "origem": [0.34, 0.95] },
+        "acertou_certeza": { "jeito": "acende", "arte": "tema/personagens/p95_chama.svg", "origem": [0.3, 0.85] },
+        "errou_duvida": { "jeito": "para", "pose": "parado", "riscos": 2, "aviso": "tema/personagens/p95_placa_pare.svg" },
+        "errou_certeza": { "jeito": "sobe", "antes": "parado", "arte": "tema/personagens/p95_fumaca.svg", "origem": [0.89, 0.61] },
+        "perdeu_sequencia": { "jeito": "freia", "antes": "feliz", "riscos": 3, "aviso": "tema/personagens/p95_placa_devagar.svg" },
+        "mais_tempo": { "jeito": "acelera", "riscos": 3 }
       }
     }
   }

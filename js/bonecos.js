@@ -26,6 +26,28 @@ export function impressosDiferentes(placas) {
 // Bordão do personagem (opcional, em config/personagens.json): aparece no balão do momento de herói.
 export function bordaoDe(placa) { return (personagens[placa] || {}).bordao || ''; }
 
+// Efeitos do tema (nível 2 do plano de arte): um por situação, só para quem tem "efeitos" em config/personagens.json.
+//   jeito: como o app move o boneco e o efeito
+//     solta: sai do chão a cada pulo (poeira) · acende: vai junto com o boneco enquanto ele está no ar (chama)
+//     sobe: o boneco engasga, tomba e o efeito sobe e some (fumaça) · para: vem andando e para · freia: vinha correndo e perde velocidade
+//     acelera: arranca, com riscos de vento
+//   aviso: imagem que sobe por trás do cartão do Placar (placa de trânsito).
+export const SITUACOES = ['acertou_duvida', 'acertou_certeza', 'errou_duvida', 'errou_certeza', 'perdeu_sequencia', 'mais_tempo'];
+export function efeitoDe(placa, situacao) { const p = personagens[placa] || {}; return (p.poses && (p.efeitos || {})[situacao]) || null; }
+export function avisoDe(placa, situacao) {
+  const { aviso } = efeitoDe(placa, situacao) || {};
+  return aviso ? `<span class="aviso-tema" aria-hidden="true"><img src="${escAttr(aviso)}" alt=""></span>` : '';
+}
+// Baixa antes as imagens dos personagens da turma: sem isso, com a internet da escola, a chama chegaria depois do pulo.
+const baixadas = new Map();
+export function imagensDe(placa) {
+  const { poses = {}, efeitos = {} } = personagens[placa] || {};
+  return [...new Set([...Object.values(poses), ...Object.values(efeitos).flatMap(e => [e.arte, e.aviso])].filter(Boolean))];
+}
+export function baixarImagens(placas) {
+  for (const url of placas.flatMap(imagensDe)) if (!baixadas.has(url)) { const img = new Image(); img.src = url; baixadas.set(url, img); }
+}
+
 // Ação variada ao ganhar pontos (decidido em 20/12): quatro pulos, sorteados sem repetir o anterior da mesma placa.
 export const PULOS = ['salto', 'mortal', 'pirueta', 'gingado'];
 const ultimoPulo = new Map();
@@ -66,18 +88,23 @@ const CORPO = m => `<g class="bn-corpo">
   </g></g>`;
 
 // Riscos de velocidade atrás de quem está em sequência: 1, 2 ou 3, conforme a velocidade.
-const VENTO = vel => `<g class="bn-vento">${['M-3 42h13', 'M0 30h10', 'M0 54h10'].slice(0, vel >= 5 ? 3 : vel >= 3 ? 2 : 1).map(d => `<path d="${d}"/>`).join('')}</g>`;
+const VENTO = n => `<g class="bn-vento">${['M-3 42h13', 'M0 30h10', 'M0 54h10'].slice(0, n).map(d => `<path d="${d}"/>`).join('')}</g>`;
 
 const escAttr = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Boneco inteiro, de pé na base com o número da placa.
 //   categoria: animação (ver CATEGORIAS); forca: 1 a 3 (duvida, certeza, momento de herói); i: posição, para não moverem todos juntos.
 //   pulo: variação do ganho (PULOS); vel: 0 a 5, velocidade da sequência de certezas (a partir de 2 ele corre); freou: errou e perdeu velocidade.
-export function boneco(placa, { categoria = 'espera', forca = 1, i = 0, extra = '', pulo = 'salto', vel = 0, freou = false } = {}) {
+//   situacao: uma de SITUACOES, para somar o efeito do tema de quem tem.
+// A figura (.bn-figura) é separada da base: tudo o que está dentro dela se move junto, e a base com o número fica no lugar.
+export function boneco(placa, { categoria = 'espera', forca = 1, i = 0, extra = '', pulo = 'salto', vel = 0, freou = false, situacao = '' } = {}) {
   const corre = vel >= 2; if (corre && categoria === 'espera') categoria = 'sequencia';
-  const arte = arteDe(placa, categoria), desce = arte && personagens[placa].desce;
-  return `<span class="boneco${extra ? ' ' + extra : ''}" data-cat="${categoria}"${categoria === 'ganho' ? ` data-pulo="${pulo}"` : ''}${corre ? ' data-corre' : ''}${freou ? ' data-freou' : ''} data-placa="${+placa}" style="--fam:var(--familia-${familia(placa)});--forca:${forca};--i:${i}${corre ? `;--vel:${vel}` : ''}" aria-hidden="true">` +
-    `<svg viewBox="0 0 64 84"><path class="bn-lado" d="M6 67v8c0 11 52 11 52 0v-8z"/><ellipse class="bn-topo" cx="32" cy="67" rx="26" ry="8.5"/>${corre ? VENTO(vel) : ''}${arte ? '' : CORPO(molde(placa))}` +
-    `<text class="bn-num" x="32" y="81" text-anchor="middle">${numeroDe(placa)}</text></svg>${arte ? `<img class="bn-arte" src="${escAttr(arte)}" alt=""${desce ? ` style="--desce:${+desce}%"` : ''}>` : ''}</span>`;
+  const ef = efeitoDe(placa, situacao) || {}, poses = (personagens[placa] || {}).poses || {}, riscos = corre ? (vel >= 5 ? 3 : vel >= 3 ? 2 : 1) : ef.riscos || 0;
+  const arte = poses[ef.pose] || arteDe(placa, categoria), desce = arte && personagens[placa].desce;
+  const [ox, oy] = ef.origem || [.5, 1], efeito = ef.arte ? `<img class="bn-efeito" src="${escAttr(ef.arte)}" alt="" style="--ox:${+ox};--oy:${+oy}">` : '', fixo = efeito && `<span class="bn-fixo">${efeito}</span>`;
+  const figura = arte && `${ef.jeito === 'solta' ? fixo : ''}<span class="bn-figura">${ef.jeito === 'acende' ? efeito : ''}<img class="bn-arte${poses[ef.antes] ? ' bn-depois' : ''}" src="${escAttr(arte)}" alt="">${poses[ef.antes] ? `<img class="bn-arte bn-antes" src="${escAttr(poses[ef.antes])}" alt="">` : ''}</span>${ef.jeito === 'sobe' ? fixo : ''}`;
+  return `<span class="boneco${extra ? ' ' + extra : ''}" data-cat="${categoria}"${categoria === 'ganho' ? ` data-pulo="${pulo}"` : ''}${ef.jeito ? ` data-jeito="${escAttr(ef.jeito)}"` : ''}${corre ? ' data-corre' : ''}${freou ? ' data-freou' : ''} data-placa="${+placa}" style="--fam:var(--familia-${familia(placa)});--forca:${forca};--i:${i}${corre ? `;--vel:${vel}` : ''}${desce ? `;--desce:${+desce}%` : ''}" aria-hidden="true">` +
+    `<svg viewBox="0 0 64 84"><path class="bn-lado" d="M6 67v8c0 11 52 11 52 0v-8z"/><ellipse class="bn-topo" cx="32" cy="67" rx="26" ry="8.5"/>${riscos ? VENTO(riscos) : ''}${arte ? '' : CORPO(molde(placa))}` +
+    `<text class="bn-num" x="32" y="81" text-anchor="middle">${numeroDe(placa)}</text></svg>${figura || ''}</span>`;
 }
 // Base vazia, vista de cima: a placa ainda não foi lida. Mostra o número grande.
 export function baseVazia(placa, i = 0) {
@@ -115,8 +142,8 @@ export function ajustarRetratos(raiz = document) {
   }, true);
 }
 // Plateia da turma: uma base por placa; quem está em "presentes" aparece de pé.
-export function plateia(placas, { presentes = null, categoria = 'espera', ritmo = null } = {}) {
+export function plateia(placas, { presentes = null, categoria = 'espera', ritmo = null, situacao = '' } = {}) {
   const linhas = placas.length > 22 ? 2 : 1;
   return `<div class="plateia${linhas === 1 ? ' uma-fila' : ''}" style="--por-linha:${Math.max(8, Math.ceil(placas.length / linhas))}" aria-hidden="true">` +
-    placas.map((p, i) => presentes && !presentes.has(p) ? baseVazia(p, i) : boneco(p, { categoria, i, vel: ritmo && ritmo.has(p) ? ritmo.get(p).vel : 0 })).join('') + '</div>';
+    placas.map((p, i) => presentes && !presentes.has(p) ? baseVazia(p, i) : boneco(p, { categoria, i, vel: ritmo && ritmo.has(p) ? ritmo.get(p).vel : 0, situacao })).join('') + '</div>';
 }

@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { lerBanco } from '../js/banco.js';
 import { Partida } from '../js/partida.js';
-import { familia, arteDe, definirPersonagens, boneco, baseVazia, retrato, plateia, recorteDoRosto, sortearPulo, bordaoDe, numeroDe, impressosDiferentes, PULOS, POSE_DE, CATEGORIAS } from '../js/bonecos.js';
-import { ritmoDaTurma, heroisDaQuestao } from '../js/situacoes.js';
+import { familia, arteDe, definirPersonagens, boneco, baseVazia, retrato, plateia, recorteDoRosto, sortearPulo, bordaoDe, numeroDe, impressosDiferentes, efeitoDe, avisoDe, imagensDe, SITUACOES, PULOS, POSE_DE, CATEGORIAS } from '../js/bonecos.js';
+import { ritmoDaTurma, heroisDaQuestao, situacaoNoPlacar } from '../js/situacoes.js';
 import { calcularRelatorios, csvPorAluno } from '../js/relatorios.js';
 
 const raiz = new URL('../', import.meta.url);
@@ -137,4 +137,43 @@ test('config/personagens.json: placas do kit, números sem repetição, imagens 
     for (const r of Object.values(d.rosto || {})) assert.ok(r.length === 3 && r.every(v => v > 0 && v <= 1), 'rosto em fração');
   }
   assert.equal(new Set(numeros.values()).size, kit, 'dois estudantes com o mesmo número');
+});
+
+// ---------- Efeitos do tema (22/12): chama, poeira, fumaça e placas de trânsito do Carro ----------
+test('Reação no Placar: uma por vez, na ordem insígnia, pontos, sequência perdida, erro', () => {
+  const l = (letra, correta, duvida, delta) => ({ letra, correta, duvida, delta });
+  assert.equal(situacaoNoPlacar(l('A', true, false, 800), { insignia: true }), 'conquista');
+  assert.equal(situacaoNoPlacar(l('A', true, false, 800)), 'acertou_certeza');
+  assert.equal(situacaoNoPlacar(l('A', true, true, 400)), 'acertou_duvida');
+  assert.equal(situacaoNoPlacar(l('B', false, false, -400), { freou: true }), 'perdeu_sequencia');
+  assert.equal(situacaoNoPlacar(l('B', false, false, -400)), 'errou_certeza');
+  assert.equal(situacaoNoPlacar(l('B', false, false, 0)), 'errou_certeza', 'já estava em zero');
+  assert.equal(situacaoNoPlacar(l('B', false, true, 0)), 'errou_duvida');
+  assert.equal(situacaoNoPlacar(l(null, false, false, 0)), 'espera', 'sem resposta não é erro');
+  assert.equal(situacaoNoPlacar(undefined), 'espera');
+});
+
+test('Efeito do tema: só aparece na situação dele, e só para quem tem arte', () => {
+  const efeitos = { acertou_certeza: { jeito: 'acende', arte: 'fogo.svg', origem: [.3, .8] }, acertou_duvida: { jeito: 'solta', arte: 'po.svg' }, errou_certeza: { jeito: 'sobe', arte: 'fumo.svg', antes: 'parado' }, errou_duvida: { jeito: 'para', pose: 'parado', riscos: 2, aviso: 'pare.svg' } };
+  definirPersonagens({ 1: { poses: { parado: 'p.webp', feliz: 'f.webp', triste: 't.webp' }, efeitos }, 2: { efeitos } });
+  const nitro = boneco(1, { categoria: 'ganho', situacao: 'acertou_certeza' });
+  assert.match(nitro, /data-jeito="acende"/); assert.match(nitro, /<span class="bn-figura"><img class="bn-efeito" src="fogo.svg" alt="" style="--ox:0.3;--oy:0.8"><img class="bn-arte" src="f.webp"/, 'a chama anda junto, atrás do boneco');
+  assert.match(boneco(1, { categoria: 'ganho', situacao: 'acertou_duvida' }), /<span class="bn-fixo"><img class="bn-efeito" src="po.svg"[^>]*><\/span><span class="bn-figura">/, 'a poeira fica no chão');
+  assert.match(boneco(1, { categoria: 'perda', situacao: 'errou_certeza' }), /bn-depois" src="t.webp" alt=""><img class="bn-arte bn-antes" src="p.webp"/, 'engasga parado e depois fica triste');
+  const para = boneco(1, { categoria: 'perda', situacao: 'errou_duvida' }); assert.match(para, /src="p.webp"/); assert.equal(para.match(/<path d="M[-0-9]+ (42|30|54)h/g).length, 2);
+  assert.match(avisoDe(1, 'errou_duvida'), /pare.svg/); assert.equal(avisoDe(1, 'errou_certeza'), ''); assert.equal(avisoDe(3, 'errou_duvida'), '');
+  assert.doesNotMatch(boneco(1, { categoria: 'ganho' }), /bn-efeito|data-jeito/); assert.equal(efeitoDe(2, 'acertou_certeza'), null); assert.match(boneco(2, { categoria: 'ganho', situacao: 'acertou_certeza' }), /bn-corpo/);
+  assert.deepEqual(imagensDe(1), ['p.webp', 'f.webp', 't.webp', 'fogo.svg', 'po.svg', 'fumo.svg', 'pare.svg']); assert.deepEqual(imagensDe(9), []);
+  definirPersonagens({});
+});
+
+test('config/personagens.json: efeitos conhecidos, com desenho no cache offline e poses que existem', () => {
+  const { personagens } = JSON.parse(ler('config/personagens.json')), lista = ler('sw.js'), css = ler('css/bonecos.css');
+  for (const [placa, d] of Object.entries(personagens)) for (const [sit, e] of Object.entries(d.efeitos || {})) {
+    assert.ok(SITUACOES.includes(sit), `${placa}: ${sit}`); assert.ok(css.includes(`[data-jeito="${e.jeito}"]`), `jeito sem movimento: ${e.jeito}`);
+    for (const a of [e.arte, e.aviso].filter(Boolean)) { assert.ok(lista.includes(`'${a}'`), a); assert.doesNotMatch(ler(a), /<text|<image|<script|href=/, 'desenho sem fonte nem arquivo de fora'); }
+    if (e.arte) assert.match(ler(e.arte), /viewBox="-256 -256 1024 1024"/, 'o boneco fica no meio do quadro do efeito');
+    for (const p of [e.pose, e.antes].filter(Boolean)) assert.ok(d.poses[p], p);
+    if (e.origem) assert.ok(e.origem.length === 2 && e.origem.every(v => v >= 0 && v <= 1), 'origem em fração');
+  }
 });

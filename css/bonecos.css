@@ -17,9 +17,11 @@
 .bn-topo { fill: var(--fam); stroke: var(--bn-contorno); stroke-width: 1.6; }
 .bn-lado { fill: color-mix(in srgb, var(--fam) 82%, #1a1240); stroke: var(--bn-contorno); stroke-width: 1.6; stroke-linejoin: round; }
 .bn-num { font: 800 13px var(--fonte-texto); fill: #fff; stroke: #1a1240; stroke-width: 2.6px; paint-order: stroke; }
-/* --desce: arte com quatro rodas (ou base larga) encosta mais embaixo, para caber toda em cima da base */
-.bn-arte { position: absolute; left: 0; right: 0; bottom: calc(17% - var(--desce, 0%)); width: 100%; height: 83%; object-fit: contain; object-position: 50% 100%; }
-.bn-corpo, .bn-arte { transform-box: fill-box; transform-origin: 50% 100%; }
+/* A figura é um quadrado em pé na base, e o que está dentro dela se move junto. A base fica no lugar.
+   --desce: arte com quatro rodas (ou base larga) encosta mais embaixo, para caber toda em cima da base */
+.bn-figura, .bn-fixo { position: absolute; left: 0; bottom: calc(17% - var(--desce, 0%)); width: 100%; aspect-ratio: 1; }
+.bn-arte { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.bn-corpo, .bn-figura { transform-box: fill-box; transform-origin: 50% 100%; }
 
 /* H ausência: base vazia vista de cima, com o número grande */
 .boneco.vazia { display: inline-grid; place-items: end center; }
@@ -32,41 +34,85 @@
 .retrato .bn-arte { inset: auto; max-width: none; opacity: 0; } /* js/bonecos.js mede a imagem e posiciona o rosto (ajustarRetratos) */
 
 /* A espera: balanço curto, cada um no seu tempo */
-.boneco[data-cat="espera"] .bn-corpo, .boneco[data-cat="espera"] .bn-arte { animation: bnEspera 4.2s ease-in-out infinite; animation-delay: calc(var(--i) * -370ms); }
+.boneco[data-cat="espera"] :is(.bn-corpo, .bn-figura) { animation: bnEspera 4.2s ease-in-out infinite; animation-delay: calc(var(--i) * -370ms); }
 @keyframes bnEspera { 0%, 78%, 100% { transform: none; } 84% { transform: rotate(-4deg); } 92% { transform: rotate(3deg); } }
 /* B confirmação: cai em cima da base e assenta */
-.boneco[data-cat="confirmacao"] .bn-corpo, .boneco[data-cat="confirmacao"] .bn-arte { animation: bnChega .42s cubic-bezier(.3, 1.4, .6, 1) both; }
+.boneco[data-cat="confirmacao"] :is(.bn-corpo, .bn-figura) { animation: bnChega .42s cubic-bezier(.3, 1.4, .6, 1) both; }
 @keyframes bnChega { 0% { transform: translateY(-46px) scaleY(1.08); opacity: 0; } 60% { transform: scale(1.12, .84); opacity: 1; } 100% { transform: none; } }
 /* C ganho: pulo; --forca 1 (dúvida), 2 (certeza), 3 (herói) aumenta altura e giro */
 .boneco[data-cat="ganho"] { --pulo: bnGanho; }
-.boneco[data-cat="ganho"] :is(.bn-corpo, .bn-arte) { animation: var(--pulo) .8s cubic-bezier(.3, .8, .4, 1) 2 both; animation-delay: calc(var(--i) * 90ms); }
+.boneco[data-cat="ganho"] :is(.bn-corpo, .bn-figura) { animation: var(--pulo) .8s cubic-bezier(.3, .8, .4, 1) 2 both; animation-delay: calc(var(--i) * 90ms); }
 .boneco[data-pulo="mortal"] { --pulo: bnMortal; } .boneco[data-pulo="pirueta"] { --pulo: bnPirueta; } .boneco[data-pulo="gingado"] { --pulo: bnGingado; }
-.boneco[data-pulo="mortal"] :is(.bn-corpo, .bn-arte) { transform-origin: 50% 55%; }
+.boneco[data-pulo="mortal"] .bn-corpo { transform-origin: 50% 55%; } .boneco[data-pulo="mortal"] .bn-figura { transform-origin: 50% 51%; }
 @keyframes bnMortal { 0%, 100% { transform: none; } 18% { transform: translateY(3px) rotate(-8deg); } 55% { transform: translateY(calc(var(--forca) * -7px - 8px)) rotate(190deg); } 85% { transform: translateY(2px) rotate(360deg); } 100% { transform: rotate(360deg); } }
 @keyframes bnPirueta { 0%, 100% { transform: none; } 14% { transform: scale(1.1, .88); } 38% { transform: translateY(calc(var(--forca) * -8px)) scaleX(-1); } 62% { transform: translateY(calc(var(--forca) * -8px)) scaleX(1); } 84% { transform: scale(1.08, .9); } }
 @keyframes bnGingado { 0%, 100% { transform: none; } 22% { transform: translate(-5px, calc(var(--forca) * -5px)) rotate(-12deg); } 42% { transform: scale(1.06, .92); } 66% { transform: translate(5px, calc(var(--forca) * -7px)) rotate(12deg); } 86% { transform: scale(1.06, .92); } }
 @keyframes bnGanho { 0%, 100% { transform: none; } 15% { transform: scale(1.1, .86); } 50% { transform: translateY(calc(var(--forca) * -9px)) rotate(calc(var(--forca) * 5deg)); } 82% { transform: scale(1.08, .9); } }
-/* D perda: tomba para o lado e levanta (leve, sem humilhar) */
-.boneco[data-cat="perda"] .bn-corpo, .boneco[data-cat="perda"] .bn-arte { animation: bnPerda .9s ease-out both; animation-delay: calc(var(--i) * 90ms); }
+/* D perda: tomba para o lado e levanta (leve, sem humilhar). Acontece uma vez só: espera a tela do Placar terminar de entrar */
+.boneco[data-cat="perda"] { --espera: calc(var(--i) * 90ms + .3s); }
+.boneco[data-cat="perda"] :is(.bn-corpo, .bn-figura) { animation: bnPerda .9s ease-out var(--espera) both; }
 @keyframes bnPerda { 0%, 100% { transform: none; } 30%, 60% { transform: rotate(calc(8deg + var(--forca) * 5deg)); } }
 /* E sequência: inclina para a frente e corre; --vel (2 a 5) encurta o passo e soma riscos de vento. Quem erra freia e segue mais devagar */
 .boneco[data-corre] { --passo: calc(.68s - var(--vel) * .07s); }
-.boneco[data-cat="sequencia"] :is(.bn-corpo, .bn-arte) { animation: bnSequencia var(--passo, .45s) ease-in-out infinite alternate; }
-.boneco[data-cat="ganho"][data-corre] :is(.bn-corpo, .bn-arte) { animation: var(--pulo) .8s cubic-bezier(.3, .8, .4, 1) 2 both, bnSequencia var(--passo) ease-in-out infinite alternate; animation-delay: calc(var(--i) * 90ms), calc(var(--i) * 90ms + 1.6s); }
-.boneco[data-freou] :is(.bn-corpo, .bn-arte) { animation: bnFreou .9s ease-out both; animation-delay: calc(var(--i) * 90ms); }
-.boneco[data-freou][data-corre] :is(.bn-corpo, .bn-arte) { animation: bnFreou .9s ease-out both, bnSequencia var(--passo) ease-in-out infinite alternate; animation-delay: calc(var(--i) * 90ms), calc(var(--i) * 90ms + .9s); }
+.boneco[data-cat="sequencia"] :is(.bn-corpo, .bn-figura) { animation: bnSequencia var(--passo, .45s) ease-in-out infinite alternate; }
+.boneco[data-cat="ganho"][data-corre] :is(.bn-corpo, .bn-figura) { animation: var(--pulo) .8s cubic-bezier(.3, .8, .4, 1) 2 both, bnSequencia var(--passo) ease-in-out infinite alternate; animation-delay: calc(var(--i) * 90ms), calc(var(--i) * 90ms + 1.6s); }
+.boneco[data-freou] :is(.bn-corpo, .bn-figura) { animation: bnFreou .9s ease-out both; animation-delay: calc(var(--i) * 90ms); }
+.boneco[data-freou][data-corre] :is(.bn-corpo, .bn-figura) { animation: bnFreou .9s ease-out both, bnSequencia var(--passo) ease-in-out infinite alternate; animation-delay: calc(var(--i) * 90ms), calc(var(--i) * 90ms + .9s); }
 @keyframes bnFreou { 0% { transform: rotate(9deg); } 35% { transform: rotate(-11deg) translateX(3px); } 65% { transform: rotate(-6deg); } 100% { transform: none; } }
 .bn-vento { fill: none; stroke: var(--cor-texto-suave); stroke-width: 2.6; stroke-linecap: round; }
 .bn-vento path { stroke-dasharray: 9 7; animation: bnVento calc(var(--passo) * 2) linear infinite; }
 @keyframes bnVento { to { stroke-dashoffset: 16; } }
 @keyframes bnSequencia { from { transform: rotate(7deg) translateX(-1px); } to { transform: rotate(10deg) translateX(2px); } }
 /* F conquista: pulo com volta completa, depois fica comemorando devagar */
-.boneco[data-cat="conquista"] .bn-corpo, .boneco[data-cat="conquista"] .bn-arte { animation: bnConquista .9s cubic-bezier(.3, .8, .4, 1) both, bnFesta 1.6s ease-in-out .9s infinite; animation-delay: var(--atraso, 0ms), calc(var(--atraso, 0ms) + .9s); }
+.boneco[data-cat="conquista"] :is(.bn-corpo, .bn-figura) { animation: bnConquista .9s cubic-bezier(.3, .8, .4, 1) both, bnFesta 1.6s ease-in-out .9s infinite; animation-delay: var(--atraso, 0ms), calc(var(--atraso, 0ms) + .9s); }
 @keyframes bnConquista { 0% { transform: translateY(-60px) scale(.7); opacity: 0; } 55% { transform: scale(1.15, .8); opacity: 1; } 75% { transform: translateY(-12px) rotate(-6deg); } 100% { transform: none; } }
 @keyframes bnFesta { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-9px) rotate(4deg); } }
 /* G evento da turma: ola, uma vez, discreta */
-.boneco[data-cat="evento"] .bn-corpo, .boneco[data-cat="evento"] .bn-arte { animation: bnOla .6s ease-in-out both; animation-delay: calc(var(--i) * 28ms); }
+.boneco[data-cat="evento"] :is(.bn-corpo, .bn-figura) { animation: bnOla .6s ease-in-out both; animation-delay: calc(var(--i) * 28ms); }
 @keyframes bnOla { 0%, 100% { transform: none; } 50% { transform: translateY(-9px); } }
+
+/* Efeitos do tema (nível 2 do plano de arte): o desenho e o "jeito" de cada situação estão em config/personagens.json ("efeitos").
+   O quadro do efeito tem o dobro do tamanho da figura, com ela no meio; --ox e --oy dizem de onde ele nasce (na imagem do boneco, 0 a 1).
+   Sem movimento, o efeito aparece parado no ponto mais forte. */
+.bn-efeito { position: absolute; left: -50%; bottom: -50%; width: 200%; height: 200%; max-width: none; transform-origin: calc(25% + var(--ox) * 50%) calc(25% + var(--oy) * 50%); }
+.boneco[data-cat="ganho"][data-jeito] { --espera: calc(var(--i) * 90ms); }
+/* solta: sai do chão a cada pulo (poeira) */
+.boneco[data-jeito="solta"] .bn-efeito { animation: bnSolta .8s ease-out var(--espera) 2 both; }
+@keyframes bnSolta { 0%, 12% { opacity: 0; transform: scale(.3); } 28% { opacity: 1; transform: scale(.8); } 62% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1.12); } }
+/* acende: vai junto enquanto o boneco está no ar (chama) */
+.boneco[data-jeito="acende"] .bn-efeito { animation: bnAcende .8s linear var(--espera) 2 both; }
+@keyframes bnAcende { 0%, 10%, 86%, 100% { transform: scale(0); } 24% { transform: scale(1.12); } 40% { transform: scale(.88); } 58% { transform: scale(1.08); } 72% { transform: scale(.8); } }
+/* sobe: engasga na pose de antes, tomba na pose triste, e o efeito sobe e some (fumaça). bn-antes e bn-depois: troca de pose no meio do movimento */
+.boneco[data-jeito="sobe"] .bn-figura { animation: bnFalha .9s ease-out var(--espera) both; }
+.boneco[data-jeito="sobe"] .bn-efeito { animation: bnSobe .9s ease-out var(--espera) both; }
+.bn-antes { opacity: 0; }
+.boneco[data-jeito] .bn-antes { animation: bnAntes .9s linear var(--espera) both; } .boneco[data-jeito] .bn-depois { animation: bnDepois .9s linear var(--espera) both; }
+@keyframes bnFalha { 0%, 8%, 16%, 24% { transform: translateX(-2.5%); } 4%, 12%, 20% { transform: translateX(2.5%); } 30% { transform: none; } 45%, 60% { transform: rotate(13deg); } 78% { transform: rotate(5deg); } 100% { transform: none; } }
+@keyframes bnSobe { 0%, 5% { opacity: 0; transform: scale(.2); } 25% { opacity: 1; transform: scale(.55); } 65% { opacity: 1; transform: translateY(-3%) scale(1); } 100% { opacity: 0; transform: translateY(-8%) scale(1.1); } }
+@keyframes bnAntes { 0%, 28% { opacity: 1; } 28.1%, 100% { opacity: 0; } }
+@keyframes bnDepois { 0%, 28% { opacity: 0; } 28.1%, 100% { opacity: 1; } }
+/* para: vem andando, com riscos de vento, e freia */
+.boneco[data-jeito="para"] { --passo: .4s; }
+.boneco[data-jeito="para"] .bn-figura { animation: bnPara .9s ease-out var(--espera) both; }
+.boneco[data-jeito="para"] .bn-vento { opacity: 0; animation: bnVentoPara .9s linear var(--espera) both; }
+@keyframes bnPara { 0% { transform: translateX(-9%) rotate(3deg); } 18% { transform: translateX(-6%) rotate(1deg); } 36% { transform: translateX(-2%) rotate(4deg); } 56% { transform: translateX(2%) rotate(9deg); } 78% { transform: rotate(-3deg); } 100% { transform: none; } }
+/* freia: vinha correndo, freia na placa e, se ainda sobrou velocidade, segue mais devagar (sequência perdida) */
+.boneco[data-jeito="freia"] { --espera: calc(var(--i) * 90ms + .5s); --passo: calc(.68s - max(var(--vel, 2), 2) * .07s); }
+.boneco[data-jeito="freia"] .bn-figura { animation: bnFreou .9s ease-out var(--espera) both; }
+.boneco[data-jeito="freia"][data-corre] .bn-figura { animation: bnFreou .9s ease-out var(--espera) both, bnSequencia var(--passo) ease-in-out calc(var(--espera) + .9s) infinite alternate; }
+.boneco[data-jeito="freia"]:not([data-corre]) .bn-vento { opacity: 0; animation: bnVentoPara .9s linear var(--espera) both; }
+@keyframes bnVentoPara { 0%, 34% { opacity: 1; } 50%, 100% { opacity: 0; } }
+/* acelera: abaixa atrás e arranca (+2 min), no ritmo da ola da turma */
+.boneco[data-jeito="acelera"] { --passo: .28s; --espera: calc(var(--i) * 28ms); }
+.boneco[data-jeito="acelera"] .bn-figura { animation: bnAcelera .9s cubic-bezier(.3, .8, .4, 1) var(--espera) both; }
+@keyframes bnAcelera { 0%, 100% { transform: none; } 18% { transform: translateX(-6%) rotate(-6deg); } 48% { transform: translate(8%, -14%) rotate(7deg); } 76% { transform: translateX(5%) rotate(3deg); } }
+/* Aviso do tema: a placa de trânsito sobe por trás do cartão do Placar, fica uns 2 s, para dar tempo de ler, e desce */
+.aviso-tema { position: absolute; left: 4px; bottom: calc(100% + var(--borda-cartao, 2px)); height: clamp(58px, 10.4vh, 86px); overflow: hidden; pointer-events: none; }
+.aviso-tema img { display: block; height: 100%; width: auto; transform-origin: 50% 100%; animation: bnAviso 2.5s linear .3s both; }
+@keyframes bnAviso { 0%, 6% { transform: translateY(101%); animation-timing-function: ease-out; } 14% { transform: none; } 18% { transform: scaleY(.93); } 22%, 90% { transform: none; animation-timing-function: ease-in; } 100% { transform: translateY(101%); } }
+/* No cartão do meio a placa cairia em cima da palavra "Placar": o título dá lugar a ela e volta depois */
+#tela-placar:has(.placar-top li:is(:nth-child(3):nth-last-child(n+2), :nth-child(2):nth-last-child(-n+2)) .aviso-tema) .placar-titulo { opacity: 0; animation: tituloCede 2.8s linear both; }
+@keyframes tituloCede { 0%, 10%, 100% { opacity: 1; } 16%, 92% { opacity: 0; } }
 
 /* Plateia da turma (Apresentação e Escaneamento) */
 .plateia { display: grid; grid-template-columns: repeat(var(--por-linha, 19), minmax(0, 1fr)); justify-items: center; align-items: end; gap: 0 2px; }
@@ -96,4 +142,4 @@
 .balao::after { content: ""; position: absolute; left: 50%; bottom: -11px; width: 16px; height: 16px; background: inherit; border: solid var(--bn-contorno); border-width: 0 3px 3px 0; transform: translateX(-50%) rotate(45deg); }
 @keyframes bnBalao { from { transform: scale(0); } }
 @media (prefers-reduced-motion: reduce) { .heroi, .balao, .energia { animation: none; } }
-@media (prefers-reduced-motion: reduce) { .boneco *, .bn-arte { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .boneco *, .aviso-tema *, .placar-titulo { animation: none !important; } }

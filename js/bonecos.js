@@ -1,0 +1,72 @@
+// Bonecos das placas (consultoria 2, 22/12). Direção decidida em 21/12: bonequinhos presentes no quiz inteiro,
+// algo entre Toy Story e Pokémon (inspiração; desenho próprio).
+// Enquanto a arte final não chega, cada placa usa um "boneco em branco": o vinil sem pintura, na cor da base.
+// Quando a arte de um personagem ficar pronta, basta pôr os arquivos em tema/personagens/ e citar em
+// config/personagens.json; nenhum código muda. O app move o boneco (css/bonecos.css); a arte só troca de pose.
+//
+// Categorias de animação (as mesmas letras da ficha dos personagens):
+//   A espera · B confirmacao · C ganho · D perda · E sequencia · F conquista · G evento · H ausencia · I retrato
+export const CATEGORIAS = ['espera', 'confirmacao', 'ganho', 'perda', 'sequencia', 'conquista', 'evento', 'ausencia', 'retrato'];
+// Pose usada em cada categoria (3 artes por personagem no nível 1). Sem a pose certa, cai na pose parada.
+export const POSE_DE = { espera: 'parado', confirmacao: 'parado', ganho: 'feliz', perda: 'triste', sequencia: 'feliz', conquista: 'feliz', evento: 'feliz', ausencia: 'parado', retrato: 'parado' };
+let personagens = {};
+
+export async function carregarPersonagens() {
+  try { personagens = (await (await fetch('config/personagens.json', { cache: 'no-cache' })).json()).personagens || {}; }
+  catch (e) { personagens = {}; }
+}
+export function definirPersonagens(d) { personagens = d || {}; }
+
+// Cor da base por dezena (PROPOSTA de 20/12, ainda não aprovada): 1–9, 10–19, 20–29, 30–39, 40–45.
+export function familia(placa) { return Math.min(5, Math.floor((+placa || 0) / 10) + 1); }
+// Enfeite da cabeça do boneco em branco, só para os vizinhos não ficarem iguais.
+export function molde(placa) { return (+placa || 0) % 5; }
+// Arte de um personagem numa pose, com a queda para a pose parada. null = boneco em branco.
+export function arteDe(placa, categoria = 'espera') {
+  const poses = (personagens[placa] || {}).poses;
+  if (!poses) return null;
+  return poses[POSE_DE[categoria] || 'parado'] || poses.parado || null;
+}
+
+const ENFEITES = [
+  '<path class="bn-traco" d="M25 13C23 8 20 7 18 4M39 13c2-5 5-6 7-9"/><circle class="bn-vinil" cx="17.5" cy="4" r="3"/><circle class="bn-vinil" cx="46.5" cy="4" r="3"/>',
+  '<path class="bn-vinil" d="M15 19L13 4l13 7zM49 19l2-15-13 7z"/>',
+  '<path class="bn-peca" d="M13 20C13 9 21 5 32 5s19 4 19 15zM47 20h11c0-4-5-6-9-6z"/>',
+  '<path class="bn-peca" d="M30 12c-6-2-7-8-3-11 0 4 3 5 5 4 1-3 5-5 9-3-4 1-3 4-4 6-1 3-4 4-7 4z"/>',
+  '<path class="bn-peca" d="M32 9c-4-6-12-6-12-1s8 5 12 1c4 4 12 4 12-1s-8-5-12 1z"/>',
+];
+const CORPO = m => `<g class="bn-corpo">
+  <ellipse class="bn-pe" cx="25.5" cy="65" rx="6" ry="4"/><ellipse class="bn-pe" cx="38.5" cy="65" rx="6" ry="4"/>
+  <path class="bn-vinil" d="M22 44c-6 1-10 5-9 8s6 1 9-2zM42 44c6 1 10 5 9 8s-6 1-9-2z"/>
+  <path class="bn-vinil" d="M21 45c0-5 22-5 22 0l2.5 17c.5 4-27.5 4-27 0z"/>
+  <g class="bn-cabeca">${m === 2 ? '' : ENFEITES[m]}<ellipse class="bn-vinil" cx="32" cy="28" rx="20.5" ry="17.5"/>${m === 2 ? ENFEITES[2] : ''}
+    <ellipse class="bn-brilho" cx="23" cy="20" rx="6" ry="3.2" transform="rotate(-28 23 20)"/>
+    <ellipse class="bn-olho" cx="25" cy="30" rx="2.4" ry="3.4"/><ellipse class="bn-olho" cx="39" cy="30" rx="2.4" ry="3.4"/>
+    <path class="bn-boca bn-feliz" d="M28.5 35.5c1.5 2.6 5.5 2.6 7 0"/><path class="bn-boca bn-triste" d="M28.5 38c1.5-2.4 5.5-2.4 7 0"/>
+  </g></g>`;
+
+const escAttr = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Boneco inteiro, de pé na base com o número da placa.
+//   categoria: animação (ver CATEGORIAS); forca: 1 a 3 (duvida, certeza, momento de herói); i: posição, para não moverem todos juntos.
+export function boneco(placa, { categoria = 'espera', forca = 1, i = 0, extra = '' } = {}) {
+  const arte = arteDe(placa, categoria);
+  return `<span class="boneco${extra ? ' ' + extra : ''}" data-cat="${categoria}" data-placa="${+placa}" style="--fam:var(--familia-${familia(placa)});--forca:${forca};--i:${i}" aria-hidden="true">` +
+    `<svg viewBox="0 0 64 84"><path class="bn-lado" d="M6 67v8c0 11 52 11 52 0v-8z"/><ellipse class="bn-topo" cx="32" cy="67" rx="26" ry="8.5"/>${arte ? '' : CORPO(molde(placa))}` +
+    `<text class="bn-num" x="32" y="81" text-anchor="middle">${+placa}</text></svg>${arte ? `<img class="bn-arte" src="${escAttr(arte)}" alt="">` : ''}</span>`;
+}
+// Base vazia, vista de cima: a placa ainda não foi lida. Mostra o número grande.
+export function baseVazia(placa, i = 0) {
+  return `<span class="boneco vazia" data-cat="ausencia" data-placa="${+placa}" style="--fam:var(--familia-${familia(placa)});--i:${i}" aria-hidden="true"><b>${+placa}</b></span>`;
+}
+// Retrato: só o rosto num disco, para listas e nomes.
+export function retrato(placa, categoria = 'retrato') {
+  const arte = arteDe(placa, categoria), m = molde(placa);
+  return `<span class="retrato" data-cat="${categoria}" style="--fam:var(--familia-${familia(placa)})" aria-hidden="true">` +
+    (arte ? `<img class="bn-arte" src="${escAttr(arte)}" alt="">` : `<svg viewBox="6 0 52 50">${CORPO(m)}</svg>`) + '</span>';
+}
+// Plateia da turma: uma base por placa; quem está em "presentes" aparece de pé.
+export function plateia(placas, { presentes = null, categoria = 'espera' } = {}) {
+  const linhas = placas.length > 22 ? 2 : 1;
+  return `<div class="plateia${linhas === 1 ? ' uma-fila' : ''}" style="--por-linha:${Math.max(8, Math.ceil(placas.length / linhas))}" aria-hidden="true">` +
+    placas.map((p, i) => presentes && !presentes.has(p) ? baseVazia(p, i) : boneco(p, { categoria, i })).join('') + '</div>';
+}

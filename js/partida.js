@@ -74,7 +74,7 @@ export class Partida {
   }
 
   // Botão "Prorrogação": só a partir da Questão.
-  prorrogar() { return this.fase === 'questao' ? this.irPara('prorrogacao') : this.fase; }
+  prorrogar() { if (this.fase === 'questao') { this.rodada.prorrogou = true; return this.irPara('prorrogacao'); } return this.fase; }
 
   avancar() {
     if (this.terminou) return this.fase;
@@ -171,6 +171,20 @@ export class Partida {
     this.totais = new Map(r.totaisAntes);
     r.resultado = null; r.totaisAntes = null;
     this.fase = 'escaneamento';
+    return true;
+  }
+
+  // Voltar (22/12): desfaz o último avanço dentro da questão atual. As leituras já feitas ficam guardadas;
+  // do Resultado volta ao escaneamento e desfaz os pontos (reabrirLeitura). Não volta para a questão anterior.
+  faseAnterior() {
+    const r = this.rodada; if (!r || this.terminou) return null;
+    return { questao: 'apresentacao', prorrogacao: 'questao', escaneamento: r.prorrogou ? 'prorrogacao' : 'questao', resultado: 'escaneamento' }[this.fase] || null;
+  }
+  voltar() {
+    const antes = this.faseAnterior(); if (!antes) return false;
+    if (this.fase === 'resultado') return this.reabrirLeitura();
+    if (this.fase === 'prorrogacao') this.rodada.prorrogou = false;
+    this.fase = antes;
     return true;
   }
 

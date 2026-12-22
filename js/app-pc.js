@@ -7,6 +7,8 @@
 // V3 (18/12): nome cortado, colégio/curso/série na turma, entrega em pop-up com switch, configuração com
 // slider e relógio, celular com "carregando", moldura e switch do histórico de escolhas, insígnias,
 // rodada "O dobro ou nada", pontos de som (marcadores provisórios), fontes sorteadas e tema #Escolar.
+// V5 (22/12, consultoria 2): tema #padrão, bonecos das placas, passo 1 em "baixe, solte", turma em dois momentos,
+// configuração em três seções, Voltar na partida, resultado em verde, pódio com bonecos e lista em vista separada.
 import { carregarTextos, t, aplicarTextos } from './textos.js';
 import { lerBanco, embaralhar } from './banco.js';
 import { somarHistorico, pontosDaQuestao, NIVEIS } from './pontuacao.js';
@@ -24,6 +26,8 @@ import { escolhasHistoricas, temEscolhas, fracao } from './escolhas.js';
 import * as Gerador from './gerador/gerar.js';
 import { abrirCriar, ligarCriar } from './criar.js';
 import { Webcam, listarCameras } from './webcam.js';
+import { icone } from './icones.js';
+import { carregarPersonagens, boneco, retrato, plateia } from './bonecos.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -39,7 +43,7 @@ const S = {
   placar: true, proj: { acertou: false, pct: true, ganhos: false },
   nomesProj: true, modoTeste: false, timer: null, rankingAntes: null, historicoGravado: false, pavio: null,
   // Preparação guiada
-  passo: 1, alcancado: 1, historicoPulado: false,
+  passo: 1, alcancado: 1, historicoPulado: false, momento: 1,
   turmaModo: 'nova',          // 'salva' | 'nova' | 'semLista'
   editando: null,             // { nomeOriginal } quando "editar turma selecionada"
   // V3
@@ -48,12 +52,18 @@ const S = {
 };
 const RODADAS_SORTEADAS = ['consenso', 'meta', 'mare', 'tudo', 'duplas'];
 const camposDaPartida = () => ['n-questoes', 'filtro-niveis', 'k-embaralhar', 'k-dobro', ...RODADAS_SORTEADAS.map(x => 'k-r-' + x)].map($);
-const ICONE_INSIG = { medalhinha: '🏅', fogo5: '🔥', fogo10: '🔥', clube100k: '💯', precisao: '🎯', ascendente: '⭐' };
+const TEMAS = ['padrao', 'quiz-saep', 'escolar'];
 
 // ---------- utilidades ----------
-function mostrarTela(nome) {
+// Uma transição só para o app inteiro (consultoria 2): avançar entra pela direita, voltar entra pela esquerda.
+function entrar(el, voltando = false) {
+  el.classList.remove('entrando', 'voltando'); void el.offsetWidth; el.classList.add('entrando'); el.classList.toggle('voltando', voltando);
+}
+function mostrarTela(nome, voltando = false) {
+  const mudou = document.body.dataset.tela !== nome;
   document.body.dataset.tela = nome;
   for (const s of document.querySelectorAll('.tela')) s.hidden = s.id !== 'tela-' + nome;
+  if (mudou && ['inicio', 'placar', 'fim'].includes(nome)) entrar($('tela-' + nome), voltando);
 }
 function toast(msg, ms = 4000) {
   const el = $('toast'); el.textContent = msg; el.classList.add('on');
@@ -71,6 +81,9 @@ function nomeArquivoSeguro(s, max = 40) {
   const corte = x.slice(0, max + 1), i = corte.lastIndexOf('-');
   return (i > 0 ? corte.slice(0, i) : x.slice(0, max)).replace(/-+$/, '');
 }
+// Botão principal: o texto muda, o atalho escrito ao lado fica.
+function rotular(id, txt) { $(id).querySelector('.rot').textContent = txt; }
+const SETA_VOLTAR = '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 6 6"/></svg>';
 // Botão que pede um segundo clique para confirmar (sem janelas de alerta).
 function confirmarDuplo(btn, acao) {
   btn.addEventListener('click', () => {
@@ -86,9 +99,10 @@ function rotuloPlaca(placa) {
   const nome = S.nomes.get(placa);
   return S.nomesProj && nome ? nome : t('geral.placaN', { n: placa });
 }
-// Nome com a fonte sorteada do estudante (V3). Só o texto: para usar dentro de innerHTML.
-function nomeHTML(placa) {
-  const f = S.fontes.get(placa);
+// Nome do estudante, para usar dentro de innerHTML. A fonte sorteada (V3) entra só onde o nome é grande
+// (pódio e insígnias novas): em listas e chips os nomes ficavam ilegíveis (consultoria, item 18).
+function nomeHTML(placa, sorteada = false) {
+  const f = sorteada ? S.fontes.get(placa) : null;
   return `<span class="nome-est"${f ? ` style="font-family:'${esc(f)}',var(--fonte-texto)"` : ''}>${esc(rotuloPlaca(placa))}</span>`;
 }
 // Insígnias de um estudante, em ícones pequenos (arte provisória até a V4).
@@ -96,11 +110,11 @@ function insigHTML(placa, info = S.insig.get(placa)) {
   const l = insigniasDe(info); if (!l.length) return '';
   return `<span class="insignias">${l.map(x => {
     const nome = t('insignias.' + x.tipo + '.nome');
-    return `<span class="insig i-${x.tipo}${TEMPORARIAS.has(x.tipo) ? ' temporaria' : ''}" title="${esc(nome)}" aria-label="${esc(nome)}">${ICONE_INSIG[x.tipo]}${x.tipo === 'fogo5' ? '<small>5</small>' : x.tipo === 'fogo10' ? '<small>10</small>' : ''}${x.n > 1 ? `<small>×${x.n}</small>` : ''}</span>`;
+    return `<span class="insig i-${x.tipo}${TEMPORARIAS.has(x.tipo) ? ' temporaria' : ''}" title="${esc(nome)}" aria-label="${esc(nome)}">${icone(x.tipo)}${x.tipo === 'fogo5' ? '<small>5</small>' : x.tipo === 'fogo10' ? '<small>10</small>' : ''}${x.n > 1 ? `<small>×${x.n}</small>` : ''}</span>`;
   }).join('')}</span>`;
 }
 function aplicarTema(tema) {
-  S.tema = tema === 'escolar' ? 'escolar' : 'padrao';
+  S.tema = TEMAS.includes(tema) ? tema : 'padrao';
   document.documentElement.dataset.tema = S.tema;
   try { localStorage.setItem('quizSaep.tema', S.tema); } catch (e) { /* sem armazenamento */ }
 }
@@ -135,11 +149,12 @@ function animarContadores(raiz) {
 // PREPARAÇÃO GUIADA: fundo grande + uma janela por passo
 // =====================================================================
 function irPasso(n) {
+  const voltando = n < S.passo;
   S.passo = n; S.alcancado = Math.max(S.alcancado, n);
   desenharPreparar();
   // Item 5 (20/12): o passo 6 é a própria lista de entrega em tela cheia, sem janela intermediária.
   if (PASSOS[n - 1] === 'placas') abrirEntrega();
-  const j = $('janela'); j.classList.remove('entrando'); void j.offsetWidth; j.classList.add('entrando');
+  const j = $('janela'); entrar(j, voltando); scrollTo(0, 0);
   const foco = j.querySelector(`.passo[data-passo="${n}"] .btn.pri:not([hidden])`);
   if (foco) foco.focus({ preventScroll: true });
 }
@@ -161,16 +176,17 @@ function resumoPasso(n) {
 function desenharPassos() {
   $('passos').innerHTML = PASSOS.map((k, i) => {
     const n = i + 1, atual = n === S.passo, pronto = n < S.alcancado || (n === S.alcancado && n !== S.passo && resumoPasso(n));
-    const resumo = n !== S.passo ? resumoPasso(n) : null;
-    const rot = resumo || t('preparar.passos.' + k);
-    return `<button class="passo-pilula${atual ? ' atual' : ''}${pronto ? ' pronto' : ''}" data-ir="${n}" ${n > S.alcancado ? 'disabled' : ''} ${atual ? 'aria-current="step"' : ''}>
-      <span class="passo-n" aria-hidden="true">${pronto && !atual ? '✓' : n}</span><span>${esc(rot)}</span></button>`;
+    // Consultoria 2: passo feito mostra só o nome e o ✓; o detalhe (banco, turma…) aparece ao passar o mouse.
+    const resumo = n !== S.passo ? resumoPasso(n) : null, nome = t('preparar.passos.' + k);
+    return `<button class="passo-pilula${atual ? ' atual' : ''}${pronto ? ' pronto' : ''}" data-ir="${n}" ${n > S.alcancado ? 'disabled' : ''} ${atual ? 'aria-current="step"' : ''}${resumo ? ` title="${esc(resumo)}" aria-label="${esc(resumo)}"` : ''}>
+      <span class="passo-n" aria-hidden="true">${pronto && !atual ? '✓' : n}</span><span>${esc(nome)}</span></button>`;
   }).join('<span class="passo-liga" aria-hidden="true"></span>');
 }
 
 function desenharPreparar() {
   for (const el of document.querySelectorAll('#janela .passo')) el.hidden = +el.dataset.passo !== S.passo;
   $('janela').classList.toggle('larga', PASSOS[S.passo - 1] === 'resumo');
+  $('janela').classList.toggle('media', PASSOS[S.passo - 1] === 'banco');
   $('janela').classList.toggle('destaque', PASSOS[S.passo - 1] === 'historico');
   $('janela-passo').textContent = t('preparar.passo', { n: S.passo, total: PASSOS.length });
   desenharPassos();
@@ -184,7 +200,8 @@ function desenharPreparar() {
 // V4-5 (19/12): o PDF de um banco próprio ("Utilize as suas próprias perguntas") também entra, sozinho ou junto.
 // V4-2 (19/12): as questões com alerta podem ser resolvidas aqui e entram no banco.
 // V4-4 (19/12): mostra a matriz em uso (curso e ano) e avisa quando o ano é diferente do usado nas palavras-chave.
-// ESCOLHA DE CLAUDE (V4): o passo 1 não pula mais sozinho para a Turma, para dar tempo de somar outros PDFs; o professor aperta "Continuar".
+// V5 (pedido de 20/12): o passo 1 avança sozinho quando os arquivos bastam e não há nada para resolver nem avisar.
+// Para somar outro PDF, o professor volta ao passo 1; aí ele não avança sozinho.
 const G = { sisbia: [], proprios: [], matrizNova: null, cursos: null, lendo: null, r: null, pendentes: [] };
 function desenharPassoBanco() {
   const b = S.banco;
@@ -195,18 +212,15 @@ function desenharPassoBanco() {
   $('lista-arquivos').innerHTML = arquivos.map(a => `<li><span>${esc(a.txt)}</span><button type="button" class="link perigo" data-tirar="${a.tipo}:${a.i}" aria-label="${esc(t('preparar.banco.tirar', { arquivo: a.nome }))}">✕</button></li>`).join('');
   $('lista-arquivos').hidden = !arquivos.length;
   $('pdf-estado').textContent = G.lendo ? t('preparar.banco.pdfLendo', { arquivo: G.lendo }) : arquivos.length ? t('preparar.banco.pdfMais') : t('preparar.banco.pdfArrastar');
-  $('zona-pdf').classList.toggle('pronta', arquivos.length > 0 && !G.lendo);
+  $('zona-arquivos').classList.toggle('pronta', arquivos.length > 0 && !G.lendo);
   // Matriz em uso (V4-4)
   const curso = G.r ? G.r.curso : (G.sisbia[0] ? Gerador.nomeDoCurso(G.sisbia[0].leitura.dados.curso, G.cursos || []) : '');
   const info = G.sisbia.length ? Gerador.infoMatriz(curso, G.cursos || []) : null;
   const nomes = Gerador.nomesDasMatrizes(G.cursos || []);
   $('matriz-estado').textContent = info ? t('preparar.banco.matrizEmUso', { curso: info.curso, ano: info.ano || '—' })
     : nomes.length ? t('preparar.banco.matrizGuardada', { lista: nomes.join(', ') }) : t('preparar.banco.matrizArrastar');
-  $('zona-matriz').classList.toggle('pronta', !!info || (!G.sisbia.length && nomes.length > 0));
-  const av = [];
-  if (info && info.outroAno) av.push(t('preparar.banco.matrizOutroAno', { ano: info.ano, anoPalavras: info.anoPalavras }));
-  if (info) av.push(t('preparar.banco.matrizTrocar'));
-  $('matriz-info').innerHTML = av.map((x, i) => `<p class="${i === 0 && info.outroAno ? 'aviso' : 'suave'}">${esc(x)}</p>`).join('');
+  $('matriz-linha').classList.toggle('pronta', !!info || (!G.sisbia.length && nomes.length > 0));
+  $('matriz-info').innerHTML = info && info.outroAno ? `<p class="aviso">${esc(t('preparar.banco.matrizOutroAno', { ano: info.ano, anoPalavras: info.anoPalavras }))}</p>` : '';
   // Banco montado
   $('info-banco').innerHTML = b ? `<p><b>${esc(b.titulo)}</b> · ${esc(t('preparar.banco.resumo', { n: b.questoes.length }))}</p>` +
     (G.r && G.r.resumo.repetidas ? `<p class="suave">${esc(t('preparar.banco.repetidas', { n: G.r.resumo.repetidas }))}</p>` : '') +
@@ -227,7 +241,7 @@ function erroBanco(chave, vars) { $('banco-erro').textContent = chave ? t(chave,
 async function abrirArquivosPasso1(lista) {
   const arquivos = [...(lista || [])].filter(Boolean);
   if (!arquivos.length || G.lendo) return;
-  erroBanco(); $('zona-matriz').classList.remove('falta');
+  erroBanco(); $('matriz-linha').classList.remove('falta');
   await cursosDoGerador();
   const pdfs = arquivos.filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
   for (const f of arquivos.filter(f => !pdfs.includes(f))) await abrirMatrizDoCurso(f, false);
@@ -252,6 +266,13 @@ async function abrirArquivosPasso1(lista) {
   }
   G.lendo = null; pr.hidden = true;
   montarBancoDoPasso1();
+  if (podeAvancarSozinho()) { toast(t('preparar.banco.avancou', { n: S.banco.questoes.length }), 6000); irPasso(2); }
+}
+// Só avança na primeira vez, sem erro, sem alerta para resolver e sem aviso que o professor precise ler.
+function podeAvancarSozinho() {
+  const info = G.sisbia.length && G.r ? Gerador.infoMatriz(G.r.curso, G.cursos || []) : null;
+  return S.passo === 1 && S.alcancado === 1 && !!S.banco && !S.banco.problemas.length && !G.pendentes.length
+    && !S.bancoSemPalavras && !(info && info.outroAno) && !$('banco-erro').textContent;
 }
 // Compatível com a página inicial (arrastar um PDF do SISBIA lá).
 function abrirPdfDoSisbia(arquivo) { return abrirArquivosPasso1([arquivo]); }
@@ -262,7 +283,7 @@ async function abrirMatrizDoCurso(arquivo, montar = true) {
   catch (e) { erroBanco(e.chave || 'gerador.erros.matrizFormato'); return; }
   Gerador.guardarMatriz(m, G.cursos);
   G.matrizNova = m;
-  $('zona-matriz').classList.remove('falta');
+  $('matriz-linha').classList.remove('falta');
   if (montar) {
     if (G.sisbia.length) montarBancoDoPasso1();
     else { desenharPassoBanco(); if (!G.proprios.length) erroBanco('preparar.banco.faltaPdf'); }
@@ -286,11 +307,11 @@ function montarBancoDoPasso1() {
     // PDF sem o curso escrito e várias matrizes guardadas: usa a matriz que acabou de ser aberta.
     if (r.precisaMatriz && !r.curso && G.matrizNova) r = Gerador.gerarBanco(leitura, { arquivo, cursos: G.cursos, matriz: G.matrizNova });
     if (r.precisaMatriz) {
-      $('zona-matriz').classList.add('falta');
+      $('matriz-linha').classList.add('falta');
       erroBanco(r.curso ? 'preparar.banco.faltaMatriz' : 'preparar.banco.faltaMatrizSemCurso', { curso: r.curso });
       S.banco = null; return desenharPreparar();
     }
-    if (r.erro === 'matrizOutroCurso') { $('zona-matriz').classList.add('falta'); erroBanco('gerador.erros.matrizOutroCurso', { matriz: r.resumo.cursoMatriz, curso: r.curso }); S.banco = null; return desenharPreparar(); }
+    if (r.erro === 'matrizOutroCurso') { $('matriz-linha').classList.add('falta'); erroBanco('gerador.erros.matrizOutroCurso', { matriz: r.resumo.cursoMatriz, curso: r.curso }); S.banco = null; return desenharPreparar(); }
     G.r = r; G.pendentes = r.resumo.pendentes || [];
     S.bancoSemPalavras = r.semPalavras;
     if (r.ok) base = r.banco;
@@ -467,6 +488,7 @@ function desenharPassoTurma() {
   $('turma-nova').hidden = modo !== 'nova';
   $('turma-sem-lista').hidden = modo !== 'semLista';
   $('zona-perigo').hidden = !(modo === 'salva' && salvas.length);
+  desenharMomentos();
   if (modo === 'salva') {
     if (!salvas.find(x => x.nome === S.turmas.atual)) S.turmas.atual = salvas[0] ? salvas[0].nome : null;
     $('turma-lista-salvas').innerHTML = salvas.map(x => `<label class="opcao-turma"><input type="radio" name="turma" value="${esc(x.nome)}" ${x.nome === S.turmas.atual ? 'checked' : ''}>
@@ -480,6 +502,14 @@ function desenharPassoTurma() {
   link(sem, modo === 'semLista' ? 'nova' : 'semLista', modo === 'semLista' ? 'preparar.turma.comListaLink' : 'preparar.turma.semListaLink');
   ed.hidden = modo !== 'salva' || !salvas.length;
 }
+// Turma nova em dois momentos (consultoria 2): 1 = escola e curso, 2 = nomes.
+function desenharMomentos() {
+  for (const b of document.querySelectorAll('.momento')) { const on = +b.dataset.momento === S.momento; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }
+  $('turma-m1').hidden = S.momento !== 1; $('turma-m2').hidden = S.momento !== 2;
+  contarNomes();
+}
+function irMomento(n) { S.momento = n; $('t-aviso').textContent = ''; desenharMomentos(); (n === 2 ? $('t-nomes') : $('t-nome')).focus(); }
+function contarNomes() { const n = Turma.prepararNomes($('t-nomes').value).length; $('t-contagem').textContent = n ? '· ' + tn('preparar.turma.contagem', n) : ''; }
 function desenharMembros() {
   const tu = S.turmas.turmas.find(x => x.nome === S.turmas.atual);
   const escola = tu ? [tu.colegio, tu.curso, tu.serie].filter(Boolean).join(' · ') : '';
@@ -493,9 +523,7 @@ function preencherEscolas(colegio = $('t-colegio').value, curso = $('t-curso').v
   const E = S.escolas;
   $('t-colegio').innerHTML = op('', t('turma.escolha'), colegio) + E.colegios.map(c => op(c.nome, c.nome, colegio)).join('');
   $('t-curso').value = curso || '';
-  // Curso escolhido fora da lista do colégio (ex.: turma editada): a lista já abre para ele aparecer.
-  const col = E.colegios.find(c => c.nome === colegio);
-  S.cursosAbertos = !!(curso && !(col && col.cursos.includes(curso))); S.cursosFiltro = '';
+  S.cursosAbertos = false; S.trocandoCurso = false; S.cursosFiltro = '';
   desenharCursos();
   $('t-serie').innerHTML = op('', t('turma.escolha'), serie) + E.series.map(x => op(x, x, serie)).join('');
 }
@@ -524,6 +552,8 @@ function desenharCursos() {
     h += grupo(t('turma.cursosDoColegio'), daqui, 'destaque') + grupo(t('turma.cursosRioVerde'), rv, 'rio-verde') + grupo(t('turma.cursosOutros'), outros, '');
     if (f && !daqui.length && !rv.length && !outros.length) h += `<p class="curso-vazio">${esc(t('turma.nenhumCurso'))}</p>`;
   }
+  // Consultoria 2: com o curso escolhido, a lista recolhe e mostra só ele (antes empurrava os nomes para fora da tela).
+  if (sel && !S.trocandoCurso && !S.cursosAbertos) h = `<div class="curso-escolhido"><b>${esc(sel)}</b><button type="button" class="btn fino" id="b-curso-trocar">${esc(t('turma.trocarCurso'))}</button></div>`;
   const lista = $('curso-lista');
   const tinhaFoco = document.activeElement && document.activeElement.id === 't-curso-filtro';
   lista.innerHTML = h;
@@ -533,28 +563,31 @@ async function carregarCursos() {
   try { S.cursosTodos = (await (await fetch('config/cursos.json', { cache: 'no-cache' })).json()).cursos || []; } catch (e) { S.cursosTodos = []; }
 }
 function mudarModoTurma(modo) {
-  S.turmaModo = modo; $('t-aviso').textContent = '';
+  S.turmaModo = modo; $('t-aviso').textContent = ''; S.momento = 1;
   if (modo === 'nova') { S.editando = null; $('t-nome').value = t('turma.nomePadrao', { n: S.turmas.turmas.length + 1 }); $('t-nomes').value = ''; preencherEscolas('', cursoDoBanco(), ''); S.cursoDoBancoUsado = S.banco; }
   if (modo === 'editar') {
     const tu = S.turmas.turmas.find(x => x.nome === S.turmas.atual); if (!tu) return;
     S.editando = { nomeOriginal: tu.nome }; S.turmaModo = 'nova';
     $('t-nome').value = tu.nome; $('t-nomes').value = tu.alunos.map(a => a.nome).join('\n');
     preencherEscolas(tu.colegio || '', tu.curso || '', tu.serie || '');
+    if (tu.colegio && tu.curso && tu.serie) S.momento = 2; // o mais comum ao editar é mexer nos nomes
   }
   S.alcancado = Math.min(S.alcancado, 2);
   desenharPreparar();
-  if (modo === 'nova' || modo === 'editar') $('t-nomes').focus();
+  if (modo === 'nova' || modo === 'editar') (S.momento === 2 ? $('t-nomes') : $('t-nome')).focus();
 }
 function seguirTurma() {
   $('t-aviso').textContent = '';
   if (S.turmaModo === 'nova') {
+    const semEscola = () => !$('t-colegio').value || !$('t-curso').value || !$('t-serie').value;
+    if (S.momento === 1 && !semEscola()) return irMomento(2);
     const nomes = Turma.prepararNomes($('t-nomes').value);
-    if (!nomes.length) { $('t-aviso').textContent = t('turma.listaVazia'); $('t-nomes').focus(); return; }
+    if (S.momento === 2 && !nomes.length) { $('t-aviso').textContent = t('turma.listaVazia'); $('t-nomes').focus(); return; }
     const nome = $('t-nome').value.trim() || t('turma.nomePadrao', { n: S.turmas.turmas.length + 1 });
     const original = S.editando ? S.editando.nomeOriginal : null;
-    if (S.turmas.turmas.find(x => x.nome === nome && x.nome !== original)) { $('t-aviso').textContent = t('turma.nomeRepetido'); return; }
+    if (S.turmas.turmas.find(x => x.nome === nome && x.nome !== original)) { irMomento(1); $('t-aviso').textContent = t('turma.nomeRepetido'); return; }
     const colegio = $('t-colegio').value, curso = $('t-curso').value, serie = $('t-serie').value;
-    if (!colegio || !curso || !serie) { $('t-aviso').textContent = t('turma.faltaEscola'); (!colegio ? $('t-colegio') : !curso ? ($('curso-lista').querySelector('button') || $('t-colegio')) : $('t-serie')).focus(); return; }
+    if (!colegio || !curso || !serie) { irMomento(1); $('t-aviso').textContent = t('turma.faltaEscola'); (!colegio ? $('t-colegio') : !curso ? ($('curso-lista').querySelector('button') || $('t-colegio')) : $('t-serie')).focus(); return; }
     const antes = new Map(((S.turmas.turmas.find(x => x.nome === original) || {}).alunos || []).map(a => [a.nome, a.recebeu]));
     const alunos = Turma.numerar(nomes, S.cfg.tamanho_kit, S.cfg.recebeu_placa_padrao)
       .map(a => ({ ...a, recebeu: a.placa ? (antes.has(a.nome) ? antes.get(a.nome) : a.recebeu) : false }));
@@ -584,11 +617,11 @@ function desenharPassoHistorico() {
   if (b) for (const q of b.questoes) if (pontosDaQuestao(h.get(q.id), b.pontos_por_nivel).nivel) comNivel++;
   $('info-historico').innerHTML = nPart ? `<p>${esc(t('preparar.historico.resumo', { partidas: nPart }))} ${b ? esc(t('preparar.historico.comNivel', { n: comNivel, total: b.questoes.length })) : ''}</p>` : '';
   const lab = $('f-historico').closest('label');
-  lab.classList.toggle('pri', !nPart); lab.classList.toggle('grande', !nPart);
+  lab.classList.toggle('pri', !nPart);
   lab.querySelector('span').textContent = t(nPart ? 'preparar.historico.abrirMais' : 'preparar.historico.abrir');
   const seguir = $('b-historico-seguir');
   seguir.textContent = t(nPart ? 'preparar.historico.verResumo' : 'preparar.historico.pular');
-  seguir.classList.toggle('pri', !!nPart); seguir.classList.toggle('grande', !!nPart);
+  seguir.classList.toggle('pri', !!nPart);
   $('b-limpar-historico').hidden = !nPart;
   desenharFiltroTurmas();
 }
@@ -658,7 +691,7 @@ function desenharResumo() {
   const IN = calcularInsignias(partidasDaTurma());
   const comInsig = [...IN.values()].filter(x => insigniasDe(x).length).sort((a, b) => b.pontos - a.pontos);
   const medalhas = comInsig.length ? `<ul class="lista-insig">${comInsig.map(x => `<li><span class="quem">${esc(quem(x.placa))}</span>${insigHTML(x.placa, x)}</li>`).join('')}</ul>
-      <p class="nota legenda-insig">${['medalhinha', 'fogo5', 'fogo10', 'clube100k', 'precisao', 'ascendente'].map(k => `${ICONE_INSIG[k]} ${esc(t('insignias.' + k + '.nome'))}`).join(' · ')}</p>`
+      <p class="nota legenda-insig">${['medalhinha', 'fogo5', 'fogo10', 'clube100k', 'precisao', 'ascendente'].map(k => `${icone(k)} ${esc(t('insignias.' + k + '.nome'))}`).join(' · ')}</p>`
     : `<p class="nota">${esc(t(R.partidasComPlacas ? 'insignias.nenhuma' : 'resumo.semDadosPorEstudante'))}</p>`;
   const linhaRk = (pos, nome, a, b, cls = '') => `<li class="${cls}"><span class="pos">${pos}º</span><span class="quem">${esc(nome)}</span><span class="pts">${a}</span><span class="prec">${b}</span></li>`;
   const top = i => i < 3 ? 'top' + (i + 1) : '';
@@ -692,6 +725,16 @@ function desenharPassoConfig() {
   for (const el of camposDaPartida()) el.disabled = false;
   desenharFiltroNiveis();
   ajustarNumeroQuestoes();
+  resumirConfiguracao();
+}
+// Cada seção da configuração mostra, fechada, o que está escolhido (consultoria 2): dá para continuar sem abrir nada.
+function resumirConfiguracao() {
+  const v = id => String(Math.round(+$(id).value * 2) / 2).replace('.', ','), on = id => $(id).checked;
+  $('sec-partida-resumo').textContent = tn('config.resumos.partida', +$('n-questoes').value, { prazo: v('n-prazo'), prorrogacao: v('n-prorrogacao') });
+  const itens = [['k-placar', 'placar'], ['k-proj-acertou', 'quemAcertou'], ['k-proj-pct', 'porcentagem'], ['k-proj-ganhos', 'ganhos'], ['k-nomes', 'nomesProjecao']].filter(([id]) => on(id)).map(([, k]) => t('config.' + k).toLowerCase());
+  const nRod = ['k-dobro', ...RODADAS_SORTEADAS.map(x => 'k-r-' + x)].filter(on).length;
+  $('sec-projecao-resumo').textContent = `${itens.length ? itens.join(', ') : t('config.resumos.semProjecao')} · ${nRod ? tn('config.resumos.rodadas', nRod) : t('config.resumos.semRodadas')}`;
+  $('sec-som-resumo').textContent = `${t(on('k-sons') ? 'config.resumos.somLigado' : 'config.resumos.somDesligado')} · ${$('s-tema').selectedOptions[0] ? $('s-tema').selectedOptions[0].textContent : ''}`;
 }
 // Lê os campos da configuração. Na partida, vale na hora: o prazo da questão em andamento muda pela diferença.
 function lerConfiguracao() {
@@ -704,6 +747,7 @@ function lerConfiguracao() {
   Som.ligarSons($('k-sons').checked);
   if ($('s-tema').value !== S.tema) aplicarTema($('s-tema').value);
   $('o-questoes').textContent = $('n-questoes').value;
+  resumirConfiguracao();
 }
 
 // V4-17: sliders de volume (mesa de som). Mudam na hora, também na engrenagem durante a partida.
@@ -728,13 +772,15 @@ function abrirEntrega() { desenharEntrega(); if (!$('pop-entrega').open) $('pop-
 function ajustarEntrega() {
   const el = $('t-lista'), cab = $('pop-entrega').querySelector('.entrega-cab'), n = el.children.length;
   if (!$('pop-entrega').open || !n) { el.style.setProperty('--colunas', 1); cab.style.setProperty('--colunas', 1); return; }
+  const cabecalho = cols => { cab.innerHTML = Array.from({ length: cols }, () => `<span class="cab-col"><span>${esc(t('preparar.placas.colPlaca'))}</span><span>${esc(t('preparar.placas.colEstudante'))}</span></span>`).join(''); };
+  cabecalho(1); // antes de medir: o cabeçalho também ocupa altura
   el.style.setProperty('--colunas', 1); el.style.setProperty('--linhas', n);
   const gap = parseFloat(getComputedStyle(el).rowGap) || 0, hLi = el.firstElementChild.offsetHeight + gap;
   const porColuna = Math.max(1, Math.floor((el.clientHeight + gap) / hLi));
   const cols = Math.min(4, Math.max(1, Math.ceil(n / porColuna)));
   for (const x of [el, cab]) x.style.setProperty('--colunas', cols);
   el.style.setProperty('--linhas', Math.ceil(n / cols));
-  cab.innerHTML = Array.from({ length: cols }, () => `<span class="cab-col"><span>${esc(t('preparar.placas.colPlaca'))}</span><span>${esc(t('preparar.placas.colEstudante'))}</span></span>`).join('');
+  cabecalho(cols);
 }
 function desenharEntrega() {
   const tu = turmaAtual();
@@ -752,7 +798,7 @@ function desenharEntrega() {
       ${a.placa ? `<button type="button" class="switch-placa${a.recebeu ? ' on' : ''}" role="switch" aria-checked="${a.recebeu}" data-i="${i}"
         aria-label="${esc(t(a.recebeu ? 'preparar.placas.recebeu' : 'preparar.placas.faltou', { n: a.placa, nome: a.nome }))}"><span class="sw-num">${a.placa}</span><span class="sw-x" aria-hidden="true">✕</span></button>`
         : `<span class="switch-vazio">${esc(t('turma.semPlaca'))}</span>`}
-      <span class="nome-col">${esc(a.nome)}</span></li>`).join('');
+      ${a.placa ? retrato(a.placa) : ''}<span class="nome-col">${esc(a.nome)}</span></li>`).join('');
   atualizarResumoPlacas();
   ajustarEntrega();
 }
@@ -790,6 +836,7 @@ function desenharPopCelular() {
   // P5 (decidido 18/12): sinal visual de "esperando o celular ler o QR code".
   $('qr-espera').classList.toggle('esperando', !ok);
   $('qr-espera').dataset.texto = ok ? '' : t('preparar.celular.esperandoQr');
+  if (!$('qr-celular').innerHTML) $('qr-celular').innerHTML = icone('celular');
   $('b-comecar').hidden = !podeComecar;
   $('b-comecar').disabled = !ok;
   $('b-comecar-sem').hidden = !podeComecar || ok || !$('k-teste').checked;
@@ -882,7 +929,8 @@ function mostrarConexao() {
   $('estado-conexao').classList.toggle('ok', S.pares > 0);
   desenharRota();
   for (const id of ['j-celulares', 'b-celular-prep']) {
-    $(id).textContent = S.pares ? t('jogo.celulares', { n: S.pares }) : S.webcamModo ? t('webcam.botao') : t('jogo.semCelular');
+    const cam = !S.pares && S.webcamModo;
+    $(id).innerHTML = `${icone(cam ? 'webcam' : 'celular')}<span>${esc(cam ? t('webcam.botao') : t('jogo.celularRotulo'))}</span>${S.pares > 1 ? ` <b>${S.pares}</b>` : ''}<i class="luz" aria-hidden="true"></i>`;
     $(id).classList.toggle('ok', S.pares > 0 || !!S.webcamModo);
   }
 }
@@ -1051,6 +1099,7 @@ function desenharApresentacao() {
   const pts = $('a-pontos');
   pts.dataset.de = 0; pts.dataset.ate = r.P; pts.textContent = '0';
   $('apres').style.setProperty('--nivel', nv);
+  $('a-pips').hidden = !r.nivel; // sem nível medido, cinco marcas vazias pareciam "muito fácil"
   $('a-pips').innerHTML = [1, 2, 3, 4, 5].map(k => `<span class="pip${r.nivel && k <= nv ? ' cheio' : ''}"></span>`).join('');
   $('a-nivel').textContent = r.nivel ? t('jogo.apresentacao.nivel', { nivel: t('niveis.' + r.nivel) }) : t('jogo.apresentacao.semNivel');
   const cod = r.q.capacidade, txt = cod ? p.capacidades[cod] : null;
@@ -1062,7 +1111,9 @@ function desenharApresentacao() {
     $('a-especial-titulo').textContent = textoRodada(r, 'titulo');
     $('a-especial-regra').textContent = textoRodada(r, 'regra');
   } else delete $('apres').dataset.especial;
-  const a = $('apres'); a.classList.remove('entrando'); void a.offsetWidth; a.classList.add('entrando');
+  $('a-plateia').innerHTML = plateia(p.placas, { categoria: r.especial ? 'evento' : 'espera' });
+  entrar($('apres'), S.voltando);
+  const a = $('apres');
   animarContadores(a);
   Som.tocar(r.especial ? 'dobroOuNada' : 'apresentacao');
 }
@@ -1079,24 +1130,45 @@ function textoRodada(r, parte) {
 // Item 1 da consultoria (20/12): a questão mantém o mesmo tamanho em todos os estados. O espaço dela é
 // sempre medido como na Questão (faixa pequena embaixo); no Escaneamento e no Resultado a faixa usa só
 // o que sobra embaixo da questão, e o que não couber rola dentro da faixa, sem empurrar a questão.
-const RESERVA_FAIXA_PX = 96; // = altura mínima da faixa (--faixa-min no CSS)
+// = altura mínima da faixa (--faixa-min no CSS): cabe a plateia em duas filas. Com a projeção por pessoa ligada, reserva mais uma linha.
+const reservaFaixa = () => Math.max(108, innerWidth * 0.08) + (S.proj && (S.proj.acertou || S.proj.ganhos) ? Math.max(40, innerWidth * 0.03) : 0);
 function ajustarTamanho() {
   const q = $('quadro'), p = S.partida;
   if (!q || !p || document.body.dataset.tela !== 'jogo' || q.hidden) return;
   const palco = q.parentElement, f = $('faixa');
   const comTempo = p.fase === 'questao' || p.fase === 'prorrogacao';
   palco.classList.toggle('faixa-embaixo', !comTempo);
-  if (comTempo) {
-    q.style.maxHeight = '';
-    S.reservaFaixa = Math.max(RESERVA_FAIXA_PX, f.offsetHeight);
-  } else {
-    const cs = getComputedStyle(palco);
-    const livre = palco.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (parseFloat(cs.rowGap) || 0) - (S.reservaFaixa || RESERVA_FAIXA_PX);
-    q.style.maxHeight = Math.max(160, Math.floor(livre)) + 'px';
-  }
+  if (comTempo) S.reservaFaixa = Math.max(reservaFaixa(), f.offsetHeight);
+  // O tamanho da letra é medido sempre com a mesma altura livre, para a questão ficar igual em todos os estados.
+  const cs = getComputedStyle(palco);
+  const livre = palco.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (parseFloat(cs.rowGap) || 0) - (S.reservaFaixa || reservaFaixa());
+  q.style.maxHeight = Math.max(160, Math.floor(livre)) + 'px';
   let e = 1; q.style.setProperty('--escala', e);
   while (q.scrollHeight > q.clientHeight + 1 && e > 0.6) { e = Math.round((e - 0.05) * 100) / 100; q.style.setProperty('--escala', e); }
+  if (comTempo) q.style.maxHeight = ''; // com tempo correndo, a moldura ocupa o resto da tela
   const certa = q.querySelector('li.certa'); if (certa) certa.scrollIntoView({ block: 'nearest' });
+  paginarRolo();
+}
+// Lista do Resultado em páginas, de 4 em 4 segundos, sem ninguém precisar tocar em nada. Com o mouse em cima, a página espera.
+function paginarRolo() {
+  clearInterval(S.rolo);
+  const el = $('rolo'), chip = el && el.querySelector('.chip'); if (!chip) return;
+  el.style.height = ''; el.scrollTop = 0;
+  const gap = parseFloat(getComputedStyle(el).rowGap) || 0, linha = chip.offsetHeight + gap;
+  const cabem = Math.max(1, Math.floor((el.clientHeight + gap) / linha)), pagina = cabem * linha;
+  const total = Math.ceil((el.scrollHeight + gap - 2) / pagina);
+  $('rolo-pag').textContent = '';
+  if (total < 2) return;
+  el.style.height = pagina - gap + 'px';
+  let i = 0;
+  const pontos = () => { $('rolo-pag').textContent = Array.from({ length: total }, (_, k) => k === i ? '●' : '○').join(' '); };
+  pontos();
+  S.rolo = setInterval(() => {
+    if (!el.isConnected) return clearInterval(S.rolo);
+    if (el.matches(':hover')) return;
+    i = (i + 1) % total; pontos();
+    el.scrollTo({ top: i * pagina, behavior: reduzirMovimento.matches ? 'auto' : 'smooth' });
+  }, 4000);
 }
 
 // ---------- prazo: barra em pavio, sem segundos ----------
@@ -1144,7 +1216,7 @@ function entrarFase() {
   $('apres').hidden = !emApres; q.hidden = emApres; $('faixa').hidden = emApres;
   if (emApres) desenharApresentacao();
   if (p.fase === 'questao') {
-    q.classList.remove('entrando'); void q.offsetWidth; q.classList.add('entrando');
+    entrar(q, S.voltando);
     desenharQuestao();
   }
   q.dataset.fase = p.fase;
@@ -1190,6 +1262,11 @@ function acaoPrincipal() {
   p.avancar();
   entrarFase();
 }
+// Voltar (consultoria, item 12): desfaz o último avanço. Do Resultado, reabre a leitura e desfaz os pontos da questão.
+function voltarFase() {
+  const p = S.partida; if (!p || document.body.dataset.tela !== 'jogo' || !p.voltar()) return;
+  S.voltando = true; entrarFase(); S.voltando = false;
+}
 // Insígnias da turma = relatórios carregados desta turma + esta partida até agora (V3).
 function atualizarInsignias(completa = false) {
   const p = S.partida; if (!p) return;
@@ -1207,43 +1284,44 @@ function desenharFaixa() {
   const p = S.partida, f = $('faixa'), r = p.rodada;
   f.dataset.fase = p.fase;
   if (S.pavio) { S.pavio.parar(); S.pavio = null; }
+  clearInterval(S.rolo);
   if (p.fase === 'questao' || p.fase === 'prorrogacao') {
     f.innerHTML = `<p class="faixa-texto" id="faixa-texto"></p><div class="prazo" id="prazo" hidden><canvas class="pavio" id="pavio" aria-hidden="true"></canvas></div>`;
     S.pavio = new Pavio($('pavio'));
     atualizarPrazo(true);
   } else if (p.fase === 'escaneamento') {
-    // Item 1 (20/12): contador grande e barra de progresso; os nomes só aparecem quando faltam poucos.
-    f.innerHTML = `<div class="faixa-linha"><p class="faixa-texto forte">${esc(t('jogo.faixa.escaneamento'))}</p><span class="lidas grande" id="lidas"></span></div>
-      <div class="barra leitura cheia" id="barra-lidas" aria-hidden="true"><div class="barra-cheia" style="--alvo:0%"></div></div><p class="faltam" id="faltam"></p>`;
+    // Consultoria 2: plateia da turma. Cada placa é uma base com número; quando ela é lida, o boneco pula na base.
+    // Quem falta se vê pelo número das bases vazias; os nomes continuam aparecendo quando faltam poucos.
+    f.innerHTML = `<div class="barra leitura cheia" id="barra-lidas" aria-hidden="true"><div class="barra-cheia" style="--alvo:0%"></div></div>
+      <div class="faixa-leitura"><div><p class="faixa-texto forte">${esc(t('jogo.faixa.escaneamento'))}</p><span class="lidas grande" id="lidas"></span></div>${plateia(p.placas, { presentes: new Set(p.lidas()), categoria: 'ausencia' })}</div>
+      <p class="faltam" id="faltam"></p>`;
     atualizarGradeLeitura();
   } else if (p.fase === 'resultado') {
     const res = r.resultado;
-    let h = `<div class="faixa-linha"><p class="faixa-texto forte">${esc(t('jogo.faixa.respostaCerta', { letra: r.gabarito }))}</p>
-      <p class="total-turma">${esc(t('jogo.faixa.pontosTurma'))} <b data-de="0" data-ate="${res.pontosTurma}" data-sinal="1">0</b></p></div>`;
-    if (S.proj.pct) {
-      const pc = res.respostas ? Math.round(100 * res.acertos / res.respostas) : 0;
-      h += `<div class="barra" role="img" aria-label="${esc(t('jogo.faixa.porcentagem', { pct: pc, acertos: res.acertos, respostas: res.respostas }))}">
-        <div class="barra-cheia" style="--alvo:${pc}%"></div><span class="barra-texto">${esc(t('jogo.faixa.porcentagem', { pct: pc, acertos: res.acertos, respostas: res.respostas }))}</span></div>`;
-    }
-    if (S.proj.acertou) {
-      const certos = res.linhas.filter(l => l.correta);
-      h += `<div class="bloco"><p class="bloco-titulo">${esc(t('jogo.faixa.quemAcertou'))}</p><div class="chips">${certos.length ? certos.map(l => `<span class="chip certo">${nomeHTML(l.placa)}${l.duvida ? ' <i class="duvida-marca">?</i>' : ''}</span>`).join('') : `<span class="suave">${esc(t('jogo.faixa.ninguem'))}</span>`}</div></div>`;
-    }
-    if (S.proj.ganhos) {
-      const mud = res.linhas.filter(l => l.delta !== 0 || l.piscar);
-      h += `<div class="bloco"><p class="bloco-titulo">${esc(t('jogo.faixa.ganhos'))}</p><div class="chips">${mud.length ? mud.map(l => `<span class="chip ${l.delta > 0 ? 'ganhou' : 'perdeu'}${l.piscar ? ' piscar' : ''}">${nomeHTML(l.placa)} <b data-de="0" data-ate="${l.delta}" data-sinal="1">0</b></span>`).join('') : `<span class="suave">${esc(t('jogo.faixa.ninguem'))}</span>`}</div></div>`;
-    }
+    // Consultoria 2: a letra certa já está marcada na questão; a faixa mostra o número da turma, fora da barra e sem perder contraste.
+    const pc = res.respostas ? Math.round(100 * res.acertos / res.respostas) : 0, semResposta = p.placas.length - res.respostas;
+    const partes = [t('jogo.faixa.deRespostas', { acertos: res.acertos, respostas: res.respostas }), ...(semResposta ? [tn('jogo.faixa.semResposta', semResposta)] : [])];
+    // O que aparece por pessoa (rodada especial, insígnias novas, quem acertou, pontos) vai numa lista só, em páginas:
+    // a frase do alto nunca sai da faixa e a questão não encolhe por causa da lista.
+    const itens = [];
     if (res.especial) {
       const e = res.especial;
-      h += `<div class="bloco rodada-res${e.aconteceu ? ' aconteceu' : ''}" data-especial="${e.tipo}"><p class="bloco-titulo">${esc(textoRodada(r, e.aconteceu ? 'sim' : 'nao'))}</p>`;
-      if (e.tipo === 'duplas') {
-        h += `<div class="chips duplas">${e.duplas.map(d => `<span class="chip dupla${d.premiada ? ' certo' : ''}">${d.placas.map(x => nomeHTML(x)).join(' <i class="dupla-e">+</i> ')}${d.premiada ? ` <b data-de="0" data-ate="${e.bonus}" data-sinal="1">0</b>` : ''}</span>`).join('')}</div>`;
+      itens.push(`<p class="frase${e.aconteceu ? ' aconteceu' : ''}" data-especial="${e.tipo}">${esc(textoRodada(r, e.aconteceu ? 'sim' : 'nao'))}</p>`);
+      if (e.tipo === 'duplas') for (const d of [...e.duplas].sort((a, b) => !!b.premiada - !!a.premiada)) itens.push(`<span class="chip dupla${d.premiada ? ' certo' : ''}">${d.placas.map(x => nomeHTML(x)).join(' <i class="dupla-e">+</i> ')}${d.premiada ? ` <b>+${e.bonus.toLocaleString('pt-BR')}</b>` : ''}</span>`);
+    }
+    for (const x of S.novas) itens.push(`<span class="chip insig-nova${TEMPORARIAS.has(x.tipo) ? ' temporaria' : ''}">${icone(x.tipo)} ${nomeHTML(x.placa, true)} <small>${esc(t('insignias.' + x.tipo + '.nome'))}</small></span>`);
+    if (S.proj.acertou || S.proj.ganhos) {
+      const linhas = res.linhas.filter(l => (S.proj.acertou && l.correta) || (S.proj.ganhos && (l.delta !== 0 || l.piscar))).sort((a, b) => !!b.correta - !!a.correta);
+      for (const l of linhas) {
+        const pontos = S.proj.ganhos ? ` <b>${l.delta > 0 ? '+' : ''}${l.delta.toLocaleString('pt-BR')}</b>` : '';
+        itens.push(`<span class="chip ${l.correta ? 'certo' : 'perdeu'}${l.piscar ? ' piscar' : ''}">${retrato(l.placa, l.correta ? 'ganho' : 'perda')}${nomeHTML(l.placa)}${S.proj.acertou && l.correta && l.duvida ? ' <i class="duvida-marca">?</i>' : ''}${pontos}</span>`);
       }
-      h += '</div>';
     }
-    if (S.novas.length) {
-      h += `<div class="bloco novas-insig"><p class="bloco-titulo">${esc(t('insignias.novas'))}</p><div class="chips">${S.novas.map(x => `<span class="chip insig-nova${TEMPORARIAS.has(x.tipo) ? ' temporaria' : ''}">${ICONE_INSIG[x.tipo]} ${nomeHTML(x.placa)} <small>${esc(t('insignias.' + x.tipo + '.nome'))}</small></span>`).join('')}</div></div>`;
-    }
+    let h = `<div class="faixa-linha"><p class="faixa-texto forte">${S.proj.pct ? `<b class="numerao">${pc}%</b> ${esc(t('jogo.faixa.acertaram'))} <small>${esc(partes.join(' · '))}</small>` : esc(t('jogo.faixa.respostaCerta', { letra: r.gabarito }))}</p>
+      <span class="rolo-pag" id="rolo-pag" aria-hidden="true"></span>
+      <p class="total-turma"><b data-de="0" data-ate="${res.pontosTurma}" data-sinal="1">0</b> ${esc(t('jogo.faixa.pontosTurmaCurto'))}</p></div>`;
+    if (itens.length) h += `<div class="rolo" id="rolo">${itens.join('')}</div>`;
+    else if (S.proj.pct) h += `<div class="barra fina" aria-hidden="true"><div class="barra-cheia" style="--alvo:${pc}%"></div></div>`;
     f.innerHTML = h;
     requestAnimationFrame(() => f.querySelector('.barra')?.classList.add('cheia'));
     requestAnimationFrame(ajustarTamanho);
@@ -1267,7 +1345,7 @@ function atualizarPrazo(forcar = false) {
   caixa.hidden = !visivel;
   caixa.classList.toggle('prorrogacao', p.fase === 'prorrogacao');
   caixa.classList.toggle('acabou', p.fase === 'prorrogacao' && fracao <= 0);
-  if (S.pavio) S.pavio.definir({ fracao, tipo: p.fase === 'prorrogacao' ? 'prorrogacao' : 'questao', pausado: !!(pz && pz.pausado) });
+  if (S.pavio) S.pavio.definir({ fracao, tipo: p.fase === 'prorrogacao' ? 'prorrogacao' : 'questao', pausado: !!(pz && pz.pausado), restMs: pz ? pz.restMs : null });
   if (forcar || txt.dataset.chave !== chave) { txt.dataset.chave = chave; txt.textContent = t(chave); txt.classList.toggle('forte', visivel || chave === 'jogo.faixa.pausado'); }
   if (mudou && !forcar) { enviarEstado(); if (visivel && pz && pz.tipo === 'questao') Som.tocar('barra'); }
   return mudou;
@@ -1280,6 +1358,7 @@ function atualizarGradeLeitura() {
   const lidas = new Set(p.lidas()), total = p.placas.length;
   $('lidas').textContent = t('jogo.faixa.lidas', { n: lidas.size, total });
   barra.firstElementChild.style.setProperty('--alvo', (total ? Math.round(100 * lidas.size / total) : 0) + '%');
+  for (const el of document.querySelectorAll('#faixa .boneco.vazia')) { const n = +el.dataset.placa; if (lidas.has(n)) el.outerHTML = boneco(n, { categoria: 'confirmacao' }); }
   const faltam = p.placas.filter(n => !lidas.has(n));
   $('faltam').textContent = faltam.length && faltam.length <= (S.cfg.faltantes_em_lista ?? 8) && lidas.size
     ? t('jogo.faixa.faltam', { nomes: faltam.map(rotuloPlaca).join(', ') }) : '';
@@ -1297,14 +1376,16 @@ function tique() {
 function desenharControles() {
   const p = S.partida, comTempo = p.fase === 'questao' || p.fase === 'prorrogacao';
   const pausado = !!(S.timer && S.timer.pausadoEm != null);
-  $('b-principal').textContent = t(chaveBotaoPrincipal());
+  rotular('b-principal', t(chaveBotaoPrincipal()));
+  const antes = p.faseAnterior(), voltar = $('b-voltar');
+  voltar.hidden = !antes;
+  if (antes) { voltar.innerHTML = `${SETA_VOLTAR}<span>${esc(t(p.fase === 'resultado' ? 'jogo.botoes.voltarPara.escaneamento' : 'jogo.botoes.voltar'))}</span>`; voltar.title = t('jogo.botoes.voltarPara.' + antes); voltar.setAttribute('aria-label', voltar.title); }
   $('b-prorrogar').hidden = p.fase !== 'questao';
   $('b-pausar').hidden = true; // escondido a pedido do usuário (18/12): o +2 min já cobre o caso; o código da pausa fica para voltar se precisar
   $('b-pausar').setAttribute('aria-pressed', pausado ? 'true' : 'false');
   $('b-pausar').querySelector('.ico').textContent = pausado ? '▶' : '❚❚';
   $('b-pausar').querySelector('.rot').textContent = t(pausado ? 'jogo.botoes.despausar' : 'jogo.botoes.pausar');
   $('b-mais2').hidden = !comTempo;
-  $('b-reabrir').hidden = p.fase !== 'resultado';
   $('b-simular').hidden = !(S.modoTeste && p.fase === 'escaneamento');
 }
 
@@ -1325,12 +1406,17 @@ function abrirEngrenagem() {
   $('lugar-config-dialogo').appendChild($('form-config'));
   const naPartida = !!S.partida && S.partida.fase !== 'fim';
   for (const el of camposDaPartida()) el.disabled = naPartida;
-  $('config').showModal();
+  // Na partida, só o que serve naquele momento, nesta ordem: som, projeção, tempo, encerrar (consultoria, item 14).
+  $('config').classList.toggle('na-partida', naPartida);
+  if (naPartida) $('form-config').append($('sec-som'), $('sec-projecao'), $('sec-partida'));
+  for (const id of ['sec-som', 'sec-projecao', 'sec-partida']) $(id).open = naPartida && id !== 'sec-partida';
+  $('b-encerrar').hidden = !naPartida;
+  $('config').showModal(); $('config').scrollTop = 0;
 }
 function aoMudarConfig() {
   lerConfiguracao();
   const p = S.partida;
-  if (!p || p.fase === 'fim' || document.body.dataset.tela !== 'jogo') { if (document.body.dataset.tela === 'placar') $('b-placar-seguir').textContent = t(chaveBotaoPrincipal()); return; }
+  if (!p || p.fase === 'fim' || document.body.dataset.tela !== 'jogo') { if (document.body.dataset.tela === 'placar') rotular('b-placar-seguir', t(chaveBotaoPrincipal())); return; }
   if (p.fase === 'resultado') desenharFaixa();
   if (p.fase === 'escaneamento') atualizarGradeLeitura();
   if (p.fase === 'questao' || p.fase === 'prorrogacao') atualizarPrazo(true);
@@ -1349,8 +1435,12 @@ function rankingComPosicao(semEmpate = false) {
     return { ...x, pos };
   });
 }
+// Sem pontos, sem posição: "20º" repetido em 19 linhas não dizia nada (consultoria 2).
+const posTxt = x => x.total > 0 ? x.pos + 'º' : '–';
+// Quem subiu de posição desde o placar anterior.
+const subiuHTML = x => x.subiu > 0 ? `<span class="subiu" title="${esc(t('placar.subiu', { n: x.subiu }))}">▲${x.subiu}</span>` : '';
 function itemRanking(x, de, extra = '') {
-  return `<li class="${x.pos <= 3 && x.total > 0 ? 'top' + x.pos : ''}" ${extra}><span class="pos">${x.pos}º</span><span class="quem">${nomeHTML(x.placa)}${insigHTML(x.placa)}</span><b class="pts" data-de="${de}" data-ate="${x.total}">${x.total.toLocaleString('pt-BR')}</b></li>`;
+  return `<li class="${x.pos <= 3 && x.total > 0 ? 'top' + x.pos : ''}" ${extra}><span class="pos">${posTxt(x)}</span>${retrato(x.placa)}<span class="quem">${nomeHTML(x.placa)}${subiuHTML(x)}${insigHTML(x.placa)}</span><b class="pts" data-de="${de}" data-ate="${x.total}">${x.total.toLocaleString('pt-BR')}</b></li>`;
 }
 // Lista compacta em colunas lidas de cima para baixo (item 2, 20/12). Escolhe o menor número de colunas
 // em que todos cabem na altura livre: até 3 colunas na letra normal; depois letra menor e até 4 colunas
@@ -1377,9 +1467,13 @@ function ajustarColunas(el) {
 }
 function listaRanking(elTop, elResto, antes) {
   const rk = rankingComPosicao(), de = x => antes ? (antes.get(x.placa) ?? 0) : x.total;
+  // Posição antes desta questão, com a mesma regra (empatados dividem a posição); sem pontos antes, não há subida.
+  if (antes) for (const x of rk) { const a = de(x); x.subiu = a > 0 ? 1 + [...antes.values()].filter(v => v > a).length - x.pos : 0; }
+  const linhaDe = new Map(((S.partida.rodada || {}).resultado || { linhas: [] }).linhas.map(l => [l.placa, l]));
+  const reacao = (x, i) => { const l = linhaDe.get(x.placa); return boneco(x.placa, l && l.delta > 0 ? { categoria: 'ganho', forca: l.duvida ? 1 : 2, i } : { i }); };
   const top = rk.slice(0, 5);
   elTop.style.setProperty('--n', top.length);
-  elTop.innerHTML = top.map(x => `<li class="${x.pos <= 3 && x.total > 0 ? 'top' + x.pos : ''}"><span class="pos">${x.pos}º</span><b class="pts" data-de="${de(x)}" data-ate="${x.total}">${x.total.toLocaleString('pt-BR')}</b><span class="quem">${nomeHTML(x.placa)}${insigHTML(x.placa)}</span></li>`).join('');
+  elTop.innerHTML = top.map((x, i) => `<li class="${x.pos <= 3 && x.total > 0 ? 'top' + x.pos : ''}">${reacao(x, i)}<span class="pos">${posTxt(x)}</span><b class="pts" data-de="${de(x)}" data-ate="${x.total}">${x.total.toLocaleString('pt-BR')}</b><span class="quem">${nomeHTML(x.placa)}${subiuHTML(x)}${insigHTML(x.placa)}</span></li>`).join('');
   listaEmColunas(elResto, rk.slice(5), de);
   animarContadores(elTop); animarContadores(elResto);
 }
@@ -1387,7 +1481,7 @@ function mostrarPlacar() {
   mostrarTela('placar');
   listaRanking($('placar-top'), $('placar-lista'), S.rankingAntes);
   Som.tocar('placar');
-  $('b-placar-seguir').textContent = t(chaveBotaoPrincipal());
+  rotular('b-placar-seguir', t(chaveBotaoPrincipal()));
   enviarEstado();
 }
 
@@ -1401,24 +1495,35 @@ function desenharPodio() {
   const rk = rankingComPosicao(true);
   const grupos = new Map(); // lugar (1, 2 ou 3) -> estudantes nesse lugar, com pontos
   for (const x of rk) if (x.total > 0 && x.pos <= 3) { if (!grupos.has(x.pos)) grupos.set(x.pos, []); grupos.get(x.pos).push(x); }
-  const noPodio = new Set();
   const atrasoPorLugar = { 1: 2400, 2: 1300, 3: 300 };
   $('podio').hidden = !grupos.size;
   $('podio').innerHTML = [2, 1, 3].map(lugar => {
     const g = grupos.get(lugar);
     if (!g) return `<div class="degrau vazio alto${lugar}" aria-hidden="true"></div>`;
     const mostrar = g.slice(0, NOMES_POR_DEGRAU), atraso = atrasoPorLugar[lugar];
-    mostrar.forEach(x => noPodio.add(x.placa));
     const brilho = lugar === 1 ? '<span class="faiscas" aria-hidden="true">' + Array.from({ length: 10 }, (_, k) => `<i style="--k:${k}"></i>`).join('') + '</span>' : '';
     return `<div class="degrau alto${lugar} lugar${lugar}${mostrar.length > 1 ? ' empate n' + mostrar.length : ''}" style="--atraso:${atraso}ms">
       ${brilho}
-      <ul class="podio-nomes">${mostrar.map(x => `<li><span class="podio-nome">${nomeHTML(x.placa)}</span>${insigHTML(x.placa)}</li>`).join('')}</ul>
-      <p class="podio-pts"><b data-de="0" data-ate="${g[0].total}" data-atraso="${atraso + 300}">0</b></p>
-      <div class="podio-bloco"><span class="podio-lugar">${esc(t('fim.lugar', { n: lugar }))}</span></div>
+      <div class="podio-bonecos">${mostrar.map(x => boneco(x.placa, { categoria: 'conquista', extra: 'grande' })).join('')}</div>
+      <div class="podio-bloco"><span class="podio-lugar">${esc(t('fim.lugar', { n: lugar }))}</span>
+        <ul class="podio-nomes">${mostrar.map(x => `<li><span class="podio-nome">${nomeHTML(x.placa, true)}</span>${insigHTML(x.placa)}</li>`).join('')}</ul>
+        <p class="podio-pts"><b data-de="0" data-ate="${g[0].total}" data-atraso="${atraso + 300}">0</b></p></div>
     </div>`;
   }).join('');
-  listaEmColunas($('fim-lista'), rk.filter(x => !noPodio.has(x.placa)), x => x.total);
+  const topo = rk.filter(x => x.total > 0).slice(0, 4), empate = topo.some((x, i) => i && x.total === topo[i - 1].total);
+  $('fim-desempate').hidden = !empate; $('fim-desempate').textContent = empate ? t('fim.desempate') : '';
+  S.rankingFinal = rk;
+  mudarVista(grupos.size ? 'podio' : 'lista');
   animarContadores($('podio'));
+}
+// Pódio e turma toda são duas vistas (consultoria 2): juntos, a lista ficava com letra de 15 px no projetor.
+function mudarVista(vista) {
+  const tela = $('tela-fim'); tela.dataset.vista = vista;
+  const temPodio = !!$('podio').innerHTML.includes('lugar1');
+  $('b-vista').hidden = !temPodio;
+  $('b-vista').textContent = t(vista === 'podio' ? 'fim.verTodos' : 'fim.verPodio');
+  $('fim-lista').hidden = vista !== 'lista';
+  if (vista === 'lista') { listaEmColunas($('fim-lista'), S.rankingFinal, x => x.total); entrar($('fim-lista')); }
 }
 // O aviso "o app não guarda nada" faz parte do botão do relatório: sinal de pendente até baixar o PDF.
 function desenharBotaoRelatorio() {
@@ -1507,13 +1612,12 @@ function ligar() {
   for (const b of document.querySelectorAll('.b-inicio')) b.addEventListener('click', () => mostrarTela('inicio'));
 
   // Passo 1: banco
-  for (const id of ['f-pdf', 'f-matriz']) $(id).addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; abrirArquivosPasso1(fs); });
-  for (const zona of ['zona-pdf', 'zona-matriz']) {
-    const z = $(zona);
-    z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('sobre'); });
-    z.addEventListener('dragleave', () => z.classList.remove('sobre'));
-    z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('sobre'); abrirArquivosPasso1(e.dataTransfer.files); });
-  }
+  $('f-arquivos').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; abrirArquivosPasso1(fs); });
+  // A janela inteira do passo 1 aceita os arquivos: errar a caixa não abre mais o PDF no navegador.
+  const zona = $('zona-arquivos'), passo1 = document.querySelector('.passo[data-passo="1"]');
+  passo1.addEventListener('dragover', e => { e.preventDefault(); zona.classList.add('sobre'); });
+  passo1.addEventListener('dragleave', e => { if (!passo1.contains(e.relatedTarget)) zona.classList.remove('sobre'); });
+  passo1.addEventListener('drop', e => { e.preventDefault(); zona.classList.remove('sobre'); abrirArquivosPasso1(e.dataTransfer.files); });
   $('lista-arquivos').addEventListener('click', e => { const b = e.target.closest('[data-tirar]'); if (b) tirarArquivo(b.dataset.tirar); });
   $('b-alertas').addEventListener('click', abrirAlertas);
   $('al-incluir').addEventListener('click', incluirAlerta);
@@ -1528,6 +1632,8 @@ function ligar() {
   $('b-turma-sem-lista').addEventListener('click', e => mudarModoTurma(e.currentTarget.dataset.modo));
   $('b-turma-editar').addEventListener('click', () => mudarModoTurma('editar'));
   $('b-turma-seguir').addEventListener('click', seguirTurma);
+  for (const b of document.querySelectorAll('.momento')) b.addEventListener('click', () => irMomento(+b.dataset.momento));
+  $('t-nomes').addEventListener('input', contarNomes);
   $('n-placas').addEventListener('input', () => { S.alcancado = Math.min(S.alcancado, 2); desenharPassos(); });
   confirmarDuplo($('t-apagar'), () => {
     S.turmas.turmas = S.turmas.turmas.filter(x => x.nome !== S.turmas.atual);
@@ -1554,7 +1660,7 @@ function ligar() {
   // Passo 5: configuração
   $('b-config-seguir').addEventListener('click', () => { lerConfiguracao(); desenharPassoPlacas.aberto = false; irPasso(6); });
   $('lista-niveis').addEventListener('change', e => { if (e.target.dataset.nivel) mudarNivel(e.target); });
-  $('n-questoes').addEventListener('input', e => { e.target.dataset.mexeu = '1'; $('o-questoes').textContent = e.target.value; });
+  $('n-questoes').addEventListener('input', e => { e.target.dataset.mexeu = '1'; $('o-questoes').textContent = e.target.value; resumirConfiguracao(); });
   for (const w of document.querySelectorAll('.tempo')) w.addEventListener('click', e => {
     const r = e.target.closest('.rapido'), b = e.target.closest('.btn-tempo');
     if (r) mudarTempo(w, +r.dataset.valor);
@@ -1563,7 +1669,8 @@ function ligar() {
   $('t-colegio').addEventListener('change', () => preencherEscolas());
   $('curso-lista').addEventListener('click', e => {
     const op = e.target.closest('.curso-op');
-    if (op) { $('t-curso').value = op.dataset.curso; desenharCursos(); return; }
+    if (op) { $('t-curso').value = op.dataset.curso; S.trocandoCurso = S.cursosAbertos = false; S.cursosFiltro = ''; desenharCursos(); return; }
+    if (e.target.closest('#b-curso-trocar')) { S.trocandoCurso = true; desenharCursos(); return; }
     if (e.target.closest('#b-cursos-mais')) {
       S.cursosAbertos = !S.cursosAbertos; S.cursosFiltro = ''; desenharCursos();
       if (S.cursosAbertos) $('t-curso-filtro').focus();
@@ -1610,6 +1717,8 @@ function ligar() {
   $('b-engrenagem').addEventListener('click', abrirEngrenagem);
   $('config').addEventListener('close', () => {
     $('lugar-config').appendChild($('form-config'));
+    $('form-config').append($('sec-partida'), $('sec-projecao'), $('sec-som'));
+    for (const id of ['sec-partida', 'sec-projecao', 'sec-som']) $(id).open = false;
     for (const el of camposDaPartida()) el.disabled = false;
     aoMudarConfig();
   });
@@ -1620,11 +1729,14 @@ function ligar() {
   $('b-pausar').addEventListener('click', alternarPausa);
   $('b-mais2').addEventListener('click', maisTempo);
   $('b-placar-seguir').addEventListener('click', acaoPrincipal);
-  $('b-reabrir').addEventListener('click', () => { if (S.partida.reabrirLeitura()) entrarFase(); });
+  $('b-voltar').addEventListener('click', voltarFase);
+  $('b-placar-voltar').innerHTML = `${SETA_VOLTAR}<span>${esc(t('jogo.botoes.voltar'))}</span>`; $('b-placar-voltar').title = t('jogo.botoes.voltarPara.resultado');
+  $('b-placar-voltar').addEventListener('click', () => { mostrarTela('jogo', true); entrar($('quadro'), true); desenharControles(); requestAnimationFrame(ajustarTamanho); enviarEstado(); });
   $('b-simular').addEventListener('click', simularLeituras);
-  confirmarDuplo($('b-encerrar'), () => { S.partida.encerrarPartida(); entrarFase(); });
+  confirmarDuplo($('b-encerrar'), () => { $('config').close(); S.partida.encerrarPartida(); entrarFase(); });
 
   // Fim
+  $('b-vista').addEventListener('click', () => mudarVista($('tela-fim').dataset.vista === 'podio' ? 'lista' : 'podio'));
   $('b-pdf').addEventListener('click', baixarPDF);
   $('b-csv').addEventListener('click', baixarCSV);
   // Item 7 (20/12): sem o relatório baixado, Nova partida pede um segundo clique e lembra que o app não guarda nada.
@@ -1662,7 +1774,8 @@ async function iniciar() {
   S.cfg = await (await fetch('config/padrao.json', { cache: 'no-cache' })).json();
   try { S.escolas = await (await fetch('config/escolas.json', { cache: 'no-cache' })).json(); } catch (e) { /* sem lista */ }
   await carregarCursos();
-  await Promise.all([Som.carregarSons(), carregarFontes()]);
+  await Promise.all([Som.carregarSons(), carregarFontes(), carregarPersonagens()]);
+  $('inicio-bonecos').innerHTML = [2, 38, 14, 45, 22, 7, 31, 19, 26, 41].map((n, i) => boneco(n, { i })).join('');
   let tema = 'padrao'; try { tema = localStorage.getItem('quizSaep.tema') || 'padrao'; } catch (e) { /* sem armazenamento */ }
   if (params.has('tema')) tema = params.get('tema');
   aplicarTema(tema); $('s-tema').value = S.tema;

@@ -1,10 +1,11 @@
 /* =====================================================================
-   TEMA (aparência) do Quiz SAEP — PLACEHOLDER
-   A direção de arte ainda não escolheu o pacote visual (A Mesa de duelo,
-   B Grimório ou C Portal leve). Este arquivo é neutro, só para o app funcionar.
-   Para trocar a aparência, mude só as variáveis abaixo (ou crie outro arquivo
-   de tema e troque o <link> no index.html e no celular.html).
-   O layout (css/app.css) só usa estas variáveis.
+   TEMA #quiz-saep (nome dado em 20/12): o visual escuro e "sério" que o app tinha até a V4.
+   É o tema de reserva, escolhível na configuração; o acabamento dele fica para perto do fim do projeto.
+   Também é a BASE: os outros temas (tema-padrao.css = #padrão, tema-escolar.css = #Escolar) só trocam
+   as variáveis abaixo. O layout (css/app.css) só usa estas variáveis.
+   Regra das cores (consultoria 2, 22/12): uma cor, um sentido.
+     verde = acertou / deu certo · vermelho = errou ou apaga algo · laranja = tempo e risco ·
+     roxo = placas sendo lidas · dourado = prêmio (e botão principal neste tema) · A, B, C e D = só as letras.
    ===================================================================== */
 :root {
   /* Cores gerais */
@@ -19,6 +20,7 @@
   --cor-perigo: #e0605a;
   --cor-certo: #3fb67a;
   --cor-errado: #e0605a;
+  --cor-neutro: #8d86a3;          /* placa lida, passo neutro: nem certo nem errado */
   --cor-aviso: #f0a64a;
   /* Item 4 da consultoria (20/12): cores de TEXTO quando a cor de estado não dá contraste (mínimo 4,5:1) */
   --cor-texto-sobre-verde: #0e2a1a;  /* chip de placa lida e passo feito: 6,0:1 sobre o verde */
@@ -34,11 +36,11 @@
   --quadro-fundo: #1e1b27;
   --moldura-questao: #4a445c;
   --moldura-escaneamento: #8b6cf0;
-  --moldura-resultado: #d9b44a;
+  --moldura-resultado: #3fb67a;
   --moldura-largura: 4px;
   --brilho-moldura: 0 0 0 rgba(0, 0, 0, 0);
   --brilho-moldura-ativo: 0 0 28px rgba(139, 108, 240, .45);
-  --destaque-certa: #d9b44a;
+  --destaque-certa: #3fb67a;
 
   /* Preparação guiada (V1): fundo grande escurecido + janela clara na frente */
   --prep-fundo: radial-gradient(ellipse at 50% 20%, #241f33 0%, #110f17 70%);
@@ -50,23 +52,32 @@
 
   /* Prazo (V1): barra da Questão e barra da Prorrogação */
   --cor-prazo: #d9b44a;
-  --cor-prorrogacao: #c0504a;
+  --cor-prorrogacao: #e58a35;     /* laranja: tempo acabando (antes era vermelho, igual a "errou") */
   --altura-prazo: 22px;
   --pulso-prorrogacao: 1.6s;   /* 1 piscada a cada 1,6 s: bem abaixo de 3 por segundo */
   /* Barra em pavio (V2-4, decidido 17/12 e 18/12): fina; mais vermelha na prorrogação */
-  --pavio-questao: rgba(222, 208, 182, .65);
+  --pavio-questao: rgba(222, 208, 182, .8);
   --pavio-prorrogacao: rgb(236, 72, 64);
   --pavio-queimado: rgba(40, 30, 30, .7);
-  --altura-pavio: 30px;        /* altura da área do pavio (a linha tem 3,5 px; o resto é espaço para as faíscas) */
+  --altura-pavio: 30px;        /* altura da área do pavio (o resto é espaço para as faíscas) */
+  --pavio-fino: 3.5;           /* espessura no começo (px) */
+  --pavio-grosso: 9;           /* espessura no minuto final e na prorrogação (px) */
 
   /* Hover nas alternativas (M3): borda sutil que brilha */
   --hover-alternativa: rgba(217, 180, 74, .55);
 
-  /* Celular no escaneamento (V2-9, aprovado 17/12): cor do resultado sobre cada placa */
-  --cel-certa-certeza: #3a7bd5;   /* azul */
-  --cel-certa-duvida: #3fb67a;    /* verde */
-  --cel-errada-duvida: #f2c230;   /* amarelo */
-  --cel-errada-certeza: #e0605a;  /* vermelho */
+  /* Celular no escaneamento (consultoria 2, 22/12): verde com ✓ = acertou, vermelho com ✗ = errou;
+     liso = certeza, listrado = dúvida, o mesmo código das bordas da placa. Antes eram quatro cores. */
+  --cel-certa: #1f9d55;
+  --cel-errada: #d3322b;
+
+  /* Bonecos: cor da base por dezena (proposta), contorno do desenho provisório */
+  --familia-1: #58b4ea;  /* 1 a 9 */
+  --familia-2: #a9cf46;  /* 10 a 19 */
+  --familia-3: #f9a860;  /* 20 a 29 */
+  --familia-4: #a98bea;  /* 30 a 39 */
+  --familia-5: #f283a6;  /* 40 a 45 */
+  --bn-contorno: #1a1240;
 
   /* Selo de pontos e Apresentação: cor base; a intensidade cresce com o nível (1 a 5) */
   --cor-selo: #d9b44a;
@@ -77,12 +88,16 @@
   --cor-bronze: #cf8f5b;
   --podio-revelar: .7s;        /* quanto dura a entrada de cada degrau do pódio */
 
-  /* Fontes (placeholder: fontes do sistema, sem baixar nada) */
-  --fonte-titulo: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --fonte-texto: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --fonte-numeros: ui-rounded, "Segoe UI", system-ui, sans-serif;
+  /* Fontes (vêm com o app: tema/fontes-app.css) */
+  --fonte-titulo: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  --fonte-texto: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  --fonte-numeros: "Segoe UI", system-ui, sans-serif; /* a Atkinson corta o zero ao meio: bom no texto, ruim em "1.000" projetado */
   --tam-questao: clamp(20px, 2.3vw, 34px);
   --tam-alternativa: clamp(18px, 2vw, 30px);
+  /* Escala da interface (6 tamanhos) e da projeção (piso de 18 px para tudo o que o estudante precisa ler) */
+  --t1: 14px; --t2: 16px; --t3: 20px; --t4: 26px; --t5: 34px; --t6: 48px;
+  --p1: clamp(18px, 1.35vw, 26px); --p2: clamp(20px, 1.65vw, 32px); --p3: clamp(24px, 2.1vw, 40px);
+  --p4: clamp(30px, 2.8vw, 54px); --p5: clamp(40px, 4.2vw, 80px); --p6: clamp(64px, 8vw, 150px);
 
   /* Formas */
   --raio: 14px;
@@ -90,13 +105,14 @@
   --sombra: 0 10px 30px rgba(0, 0, 0, .35);
 
   /* Movimento (durações). Com "reduzir movimento" ligado, tudo fica instantâneo. */
-  --dur-entrada: .35s;
+  /* Transição única (consultoria 2): avançar entra pela direita, voltar entra pela esquerda. */
+  --dur-entrada: .28s;
+  --curva-entrada: cubic-bezier(.2, .8, .2, 1);
+  --passo-entrada: 28px;
   --dur-saida: .25s;
   --dur-barra: 1.6s;
   --pulso-zero: .7s;       /* piscar em transparência de quem perde pontos estando em 0 */
 
-  /* Ícones dos switches (silhuetas: a direção de arte desenha as definitivas) */
-  /* ficam em tema/icones/: ampulheta.svg, relogio.svg, podio.svg, olho-fechado.svg */
 
   /* Cores do relatório PDF */
   --pdf-texto: #1d1d24;
@@ -104,3 +120,6 @@
   --pdf-linha: #8f8aa3;
   --pdf-fundo-cabecalho: #ece8f6;
 }
+
+/* No fundo escuro, os traços soltos do boneco (antenas) somem no contorno azul-noite: usam a cor da base */
+[data-tema="quiz-saep"] .bn-traco { stroke: var(--fam); }

@@ -1,12 +1,13 @@
 // Celular do professor: lê as placas pela câmera e manda só NÚMERO + LETRA + certeza/dúvida para o PC.
 // V2-3: a câmera só liga para escanear (liga sozinha no escaneamento e desliga quando ele acaba).
 // V2-9 (aprovado 17/12): só o professor vê o celular. No escaneamento, o vídeo fica ao vivo por baixo e,
-// por cima de cada placa, aparece o nome do estudante e a cor do resultado:
-//   azul = certa com certeza · verde = certa com dúvida · amarelo = errada com dúvida · vermelho = errada com certeza.
+// por cima de cada placa, aparece o nome do estudante e o resultado (consultoria 2, 22/12: símbolo + cor, sem palavras):
+//   ✓ verde = certa · ✗ vermelho = errada · cor lisa = certeza · cor listrada = dúvida.
 // Para isso o PC manda, só durante o escaneamento, a resposta certa e os nomes. Nada fica salvo no celular.
 import { carregarTextos, t, aplicarTextos } from './textos.js';
 import { abrirConexao } from './conexao.js';
 import { Pavio } from './pavio.js';
+import { boneco, carregarPersonagens } from './bonecos.js';
 
 const $ = id => document.getElementById(id);
 const MAXLADO = 1920;          // maior lado analisado por quadro (câmera ao vivo)
@@ -25,7 +26,7 @@ const C = {
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function toast(msg, ms = 4000) { const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), ms); }
-function status(txt, tipo = '') { const s = $('c-status'); s.textContent = txt; s.className = 'cel-status ' + tipo; }
+function status(txt, tipo = '') { const s = $('c-status'); if (s.textContent !== txt) s.textContent = txt; s.className = 'cel-status ' + tipo; }
 
 // ---------- leitor (OpenCV) ----------
 function carregarOpenCV() {
@@ -63,15 +64,21 @@ function lerImagem(fonte, w, h, maxLado) {
   return r;
 }
 
-// Cor de cada placa lida (V2-9). Sem resposta certa conhecida, ou placa fora da turma: cinza.
-function corDaLeitura(r, cs) {
+// Resultado de cada placa lida. Sem resposta certa conhecida, ou placa fora da turma: neutro.
+function resultadoDaLeitura(r) {
   const e = C.estado;
-  if (!e.placas.includes(r.aluno) || !e.gabarito) return cs.getPropertyValue('--cor-texto-suave').trim() || '#999';
-  const certa = r.letra === e.gabarito;
-  const v = certa ? (r.duvida ? '--cel-certa-duvida' : '--cel-certa-certeza') : (r.duvida ? '--cel-errada-duvida' : '--cel-errada-certeza');
-  return cs.getPropertyValue(v).trim() || '#999';
+  if (!e.placas.includes(r.aluno) || !e.gabarito) return 'neutro';
+  return r.letra === e.gabarito ? 'certa' : 'errada';
 }
+const COR_RESULTADO = { certa: '--cel-certa', errada: '--cel-errada', neutro: '--cor-neutro' };
 function rotulo(placa) { return C.estado.nomes[placa] || String(placa); }
+
+// O vídeo cobre a tela (as sobras saem pelos lados). Vídeo deitado em tela em pé perderia demais: aí ele aparece inteiro.
+function ajustarEncaixe(w, h, aoVivo) {
+  const v = $('c-visor'), cobre = aoVivo && (w <= h || v.clientWidth >= v.clientHeight);
+  v.classList.toggle('inteiro', !cobre);
+  return cobre;
+}
 
 // Ao vivo (video): o canvas fica por cima do vídeo e recebe só as marcações.
 // Foto: o canvas desenha a foto e as marcações.
@@ -80,42 +87,61 @@ function desenhar(fonte, w, h, leituras, aoVivo) {
   const k = Math.min(1, 1280 / Math.max(w, h));
   const W = Math.round(w * k), H = Math.round(h * k);
   if (cnv.width !== W || cnv.height !== H) { cnv.width = W; cnv.height = H; }
-  cnv.classList.toggle('sobre-video', !!aoVivo);
   $('c-video').hidden = !aoVivo;
+  const cobre = ajustarEncaixe(w, h, aoVivo);
+  // escala = pontos da tela por ponto do canvas; margem = quanto do canvas fica fora da tela em cada lado
+  const cw = cnv.clientWidth || W, ch = cnv.clientHeight || H;
+  const escala = (cobre ? Math.max : Math.min)(cw / W, ch / H) || 1;
+  const margem = Math.max(0, (W - cw / escala) / 2);
   const g = cnv.getContext('2d');
   g.clearRect(0, 0, W, H);
   if (!aoVivo) g.drawImage(fonte, 0, 0, W, H);
   const cs = getComputedStyle(document.documentElement);
-  const fs = Math.max(16, W / 30);
-  for (const r of leituras) {
-    const p = r.pts.map(([x, y]) => [x * k, y * k]);
-    const cor = corDaLeitura(r, cs);
-    g.lineWidth = Math.max(3, fs / 6); g.strokeStyle = cor; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke();
-    const txt = rotulo(r.aluno); g.font = `800 ${fs}px system-ui, sans-serif`;
-    const tw = g.measureText(txt).width + 12, x = Math.max(0, Math.min(W - tw, r.cx * k - tw / 2)), y = Math.max(0, Math.min(...p.map(q => q[1])) - fs * 1.4);
-    g.fillStyle = cor; g.fillRect(x, y, tw, fs * 1.3); g.fillStyle = '#fff'; g.fillText(txt, x + 6, y + fs * 1.05);
-    escreverDentro(g, r, p, cor);
+  const fs = Math.max(17 / escala, W / 34);
+  // Primeiro as placas, depois os nomes: um nome nunca fica embaixo da placa do vizinho.
+  const prontas = leituras.map(r => ({ r, p: r.pts.map(([x, y]) => [x * k, y * k]), res: resultadoDaLeitura(r) }));
+  for (const { r, p, res } of prontas) marcarPlaca(g, p, res, r.duvida, cs.getPropertyValue(COR_RESULTADO[res]).trim() || '#777');
+  g.font = `800 ${fs}px "Atkinson Hyperlegible Next", system-ui, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'middle';
+  const ocupado = [];
+  for (const { r, p } of prontas.sort((a, b) => a.r.cy - b.r.cy)) {
+    const txt = rotulo(r.aluno), tw = g.measureText(txt).width + fs * 0.9, alt = fs * 1.45;
+    const x = Math.max(margem + 4, Math.min(W - margem - tw - 4, r.cx * k - tw / 2)), ys = p.map(q => q[1]);
+    // Em cima da placa; se outro nome já estiver ali, embaixo; se nem ali couber, desce até achar lugar.
+    const bate = y => ocupado.find(o => x < o.x + o.tw && o.x < x + tw && y < o.y + alt && o.y < y + alt);
+    let y = Math.max(2, Math.min(...ys) - alt - fs * 0.35);
+    if (bate(y)) { y = Math.max(...ys) + fs * 0.35; for (let o, n = 0; (o = bate(y)) && n < 12; n++) y = o.y + alt + 2; }
+    ocupado.push({ x, y, tw });
+    g.fillStyle = 'rgba(20, 14, 45, .86)'; g.beginPath(); g.roundRect ? g.roundRect(x, y, tw, alt, alt / 2) : g.rect(x, y, tw, alt); g.fill();
+    g.fillStyle = '#fff'; g.fillText(txt, x + fs * 0.45, y + alt / 2 + fs * 0.04);
   }
 }
 
-// 18/12 (no lugar da legenda): escreve dentro da placa se a resposta está certa ou errada e se o estudante marcou certeza ou dúvida.
-// Sem gabarito conhecido (ou placa fora da turma), escreve só certeza/dúvida.
-function escreverDentro(g, r, p, cor) {
+// Por dentro da placa: cor lisa = certeza, listrada = dúvida; ✓ ou ✗ por cima. O símbolo diz o resultado mesmo sem ver a cor.
+function marcarPlaca(g, p, res, duvida, cor) {
   const lado = Math.min(...p.map(([x, y], i) => { const [a, b] = p[(i + 1) % p.length]; return Math.hypot(a - x, b - y); }));
-  const e = C.estado, comGab = e.gabarito && e.placas.includes(r.aluno);
-  const linhas = [];
-  if (comGab) linhas.push([t(r.letra === e.gabarito ? 'celular.dentroCerta' : 'celular.dentroErrada'), 800, Math.max(14, lado * 0.2)]);
-  linhas.push([t(r.duvida ? 'celular.dentroDuvida' : 'celular.dentroCerteza'), 700, Math.max(12, lado * (comGab ? 0.15 : 0.18))]);
-  const cx = p.reduce((s, q) => s + q[0], 0) / p.length, cy = p.reduce((s, q) => s + q[1], 0) / p.length;
-  const alt = linhas.reduce((s, l) => s + l[2] * 1.15, 0);
-  let y = cy - alt / 2;
-  g.save(); g.textAlign = 'center'; g.textBaseline = 'top'; g.lineJoin = 'round';
-  for (const [txt, peso, tam] of linhas) {
-    g.font = `${peso} ${tam}px system-ui, sans-serif`;
-    const w = g.measureText(txt).width + tam * 0.5;
-    g.fillStyle = cor; g.globalAlpha = 0.85; g.fillRect(cx - w / 2, y - tam * 0.05, w, tam * 1.15); g.globalAlpha = 1;
-    g.fillStyle = '#fff'; g.fillText(txt, cx, y + tam * 0.05);
-    y += tam * 1.15;
+  const xs = p.map(q => q[0]), ys = p.map(q => q[1]);
+  const cx = xs.reduce((s, v) => s + v, 0) / p.length, cy = ys.reduce((s, v) => s + v, 0) / p.length;
+  const contorno = () => { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
+  g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
+  contorno(); g.save(); g.clip();
+  g.globalAlpha = 0.88;
+  if (!duvida) { g.fillStyle = cor; g.fill(); }
+  else {
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), passo = Math.max(8, lado / 4);
+    g.fillStyle = '#fff'; g.fill();
+    g.strokeStyle = cor; g.lineCap = 'butt'; g.lineWidth = passo * 0.55; g.beginPath();
+    for (let x = x0 - (y1 - y0); x < x1 + passo; x += passo) { g.moveTo(x, y1); g.lineTo(x + (y1 - y0), y0); }
+    g.stroke();
+  }
+  g.restore();
+  const esp = Math.max(3, lado * 0.07);
+  contorno(); g.strokeStyle = '#fff'; g.lineWidth = esp * 1.9; g.stroke();
+  contorno(); g.strokeStyle = cor; g.lineWidth = esp; g.stroke();
+  if (res !== 'neutro') {
+    const r = lado * 0.27;
+    const traco = () => { g.beginPath(); if (res === 'certa') { g.moveTo(cx - r, cy + r * 0.05); g.lineTo(cx - r * 0.25, cy + r * 0.75); g.lineTo(cx + r, cy - r * 0.75); } else { g.moveTo(cx - r * 0.8, cy - r * 0.8); g.lineTo(cx + r * 0.8, cy + r * 0.8); g.moveTo(cx + r * 0.8, cy - r * 0.8); g.lineTo(cx - r * 0.8, cy + r * 0.8); } };
+    traco(); g.strokeStyle = duvida ? cor : 'rgba(20, 14, 45, .55)'; g.lineWidth = lado * 0.27; g.stroke();
+    traco(); g.strokeStyle = '#fff'; g.lineWidth = lado * 0.14; g.stroke();
   }
   g.restore();
 }
@@ -173,7 +199,7 @@ function desligarCamera() {
   try { C.camera.wake && C.camera.wake.release(); } catch (e) { /* ok */ }
   C.camera = null;
   const v = $('c-video'); v.srcObject = null; v.hidden = true;
-  const cnv = $('c-canvas'); cnv.getContext('2d').clearRect(0, 0, cnv.width, cnv.height); cnv.classList.remove('sobre-video');
+  const cnv = $('c-canvas'); cnv.getContext('2d').clearRect(0, 0, cnv.width, cnv.height);
   atualizarTela();
 }
 // Liga no escaneamento, desliga fora dele.
@@ -188,8 +214,8 @@ function sincronizarCamera() {
 async function lerFoto(file) {
   if (!C.leitor) return;
   if (C.estado.fase !== 'escaneamento') { toast(t('celular.aguardeEscaneamento')); return; }
-  status(t('celular.lendoFoto'));
-  let bmp; try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { try { bmp = await createImageBitmap(file); } catch (e2) { status(t('celular.fotoInvalida'), 'erro'); return; } }
+  toast(t('celular.lendoFoto'), 15000);
+  let bmp; try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { try { bmp = await createImageBitmap(file); } catch (e2) { toast(t('celular.fotoInvalida')); return; } }
   const leit = lerImagem(bmp, bmp.width, bmp.height, MAXLADO_FOTO);
   desenhar(bmp, bmp.width, bmp.height, leit, false);
   somar(leit, 1); // foto: um quadro basta (como no leitor aprovado)
@@ -211,17 +237,19 @@ function receberEstado(e) {
     historico: !!e.historico, histDisponivel: !!e.histDisponivel,
     prazo: e.prazo && typeof e.prazo === 'object' ? { ...e.prazo, fimEm: Date.now() + (+e.prazo.restMs || 0) } : null };
   document.body.dataset.fase = C.estado.fase;
-  if (e.tema === 'escolar' || e.tema === 'padrao') document.documentElement.dataset.tema = e.tema;
+  if (['padrao', 'quiz-saep', 'escolar'].includes(e.tema)) document.documentElement.dataset.tema = e.tema;
   sincronizarCamera();
   atualizarTela();
 }
 
+// Gaveta "Faltam N": mostra só quem ainda não foi lido.
+function placasQueFaltam() {
+  const e = C.estado; if (e.fase !== 'escaneamento') return [];
+  const lidas = new Set([...e.lidas, ...C.enviadas.keys()]);
+  return e.placas.filter(n => !lidas.has(n));
+}
 function desenharGrade() {
-  const g = $('c-grade'), e = C.estado;
-  if (e.fase !== 'escaneamento') { g.innerHTML = ''; return; }
-  const lidas = new Set(e.lidas);
-  g.classList.toggle('nomes', Object.keys(e.nomes).length > 0);
-  g.innerHTML = e.placas.map(n => `<span class="placa-num ${lidas.has(n) ? 'lida' : C.enviadas.has(n) ? 'enviada' : 'falta'}">${esc(rotulo(n))}</span>`).join('');
+  $('c-grade').innerHTML = placasQueFaltam().map(n => `<span class="placa-num falta">${esc(rotulo(n))}</span>`).join('');
 }
 
 // P5 (V3): carregamento até achar o computador; depois de 10 s, aparece uma ajuda.
@@ -233,21 +261,16 @@ function atualizarCarregando() {
   $('c-carregando-ajuda').hidden = !(esperando && Date.now() - C.esperandoDesde > 10000);
 }
 
-// P4 (V3): abaixo da câmera, quem falta escanear.
 function desenharFaltam() {
-  const e = C.estado, el = $('c-faltam');
-  if (e.fase !== 'escaneamento') { el.textContent = ''; return; }
-  const lidas = new Set([...e.lidas, ...C.enviadas.keys()]);
-  const faltam = e.placas.filter(n => !lidas.has(n));
-  // Item 6 (20/12): os nomes de quem falta aparecem uma vez só, nos chips; aqui fica só a contagem.
-  el.textContent = faltam.length ? t('celular.faltamN', { n: faltam.length }) : t('celular.todosLidos');
-  el.classList.toggle('todos', !faltam.length);
+  const e = C.estado, gav = $('c-gaveta');
+  if (e.fase !== 'escaneamento') { gav.open = false; return; }
+  const n = placasQueFaltam().length;
+  $('c-contador').textContent = t('celular.contador', { lidas: e.placas.length - n, total: e.placas.length });
+  $('c-faltam').textContent = !n ? t('celular.gavetaTodos') : n === 1 ? t('celular.gaveta1') : t('celular.gaveta', { n });
+  gav.classList.toggle('todos', !n);
+  if (!n) gav.open = false;
 }
-function quantosFaltam() {
-  const e = C.estado; if (e.fase !== 'escaneamento') return 0;
-  const lidas = new Set([...e.lidas, ...C.enviadas.keys()]);
-  return e.placas.filter(n => !lidas.has(n)).length;
-}
+const quantosFaltam = () => placasQueFaltam().length;
 
 function atualizarTela() {
   const e = C.estado;
@@ -256,21 +279,18 @@ function atualizarTela() {
   $('c-conexao').textContent = txtCon; $('c-conexao').classList.toggle('ok', C.pares > 0);
   // Item 6 (20/12): a ajuda aparece só na tela de espera, antes da partida.
   document.body.classList.toggle('esperando', !e.questao || e.fase === 'preparando');
-  if (!C.leitor) { desenharGrade(); return; }
-  if (e.fase === 'escaneamento') {
-    const lidas = e.lidas.length;
-    status(t('celular.escaneando', { questao: e.questao, lidas, total: e.placas.length }), 'ativo');
-  } else if (e.fase === 'fim') status(t('celular.fim'));
-  else if (e.fase === 'preparando' || !e.questao) status(t('celular.aguardandoPartida'));
-  else if (['apresentacao', 'questao', 'prorrogacao', 'resultado', 'placar'].includes(e.fase)) status(t('celular.' + e.fase, { questao: e.questao, total: e.total }));
-  else status(t('celular.aguardandoPartida'));
-  if (!C.camera && C.leitor && e.fase === 'escaneamento' && C.cameraFalhou) status(t('celular.ligueACamera'), 'ativo');
   const esc_ = e.fase === 'escaneamento';
   $('c-escanear').hidden = !esc_;
-  $('c-camera').hidden = !esc_ || !!C.camera || !C.cameraFalhou;
+  $('c-meio').hidden = esc_ && !!C.leitor;
+  $('c-ferramentas').hidden = !esc_ || !C.leitor;
+  $('c-falhou').hidden = !esc_ || !!C.camera || !C.cameraFalhou;
   desenharFaltam();
   desenharGrade();
   desenharBotoes();
+  if (!C.leitor) return; // o status continua dizendo que o leitor está carregando
+  if (e.fase === 'fim') status(t('celular.fim'));
+  else if (e.questao && ['apresentacao', 'questao', 'prorrogacao', 'escaneamento', 'resultado', 'placar'].includes(e.fase)) status(t('celular.' + (esc_ ? 'escaneando' : e.fase), { questao: e.questao, total: e.total, lidas: e.lidas.length }));
+  else status(t('celular.aguardandoPartida'));
 }
 
 // Sugestão 3 (V1): o celular mostra o mesmo botão principal do PC (o texto vem do PC)
@@ -290,7 +310,6 @@ function desenharBotoes() {
   $('c-hist-linha').hidden = !comHist || !e.histDisponivel;
   $('c-hist').checked = !!e.historico;
   $('c-hist').disabled = !e.histDisponivel;
-  $('c-hist-vazio').hidden = true;
 }
 // Item 6 (20/12): encerrar o escaneamento faltando placas pede um segundo toque ("Faltam 9. Encerrar mesmo assim?").
 // Com todas lidas, o botão acende e vale no primeiro toque.
@@ -326,13 +345,16 @@ function tique() {
   caixa.hidden = !vis;
   caixa.classList.toggle('prorrogacao', pz.tipo === 'prorrogacao');
   if (!C.pavio) C.pavio = new Pavio($('c-pavio'));
-  C.pavio.definir({ fracao: rest / pz.durMs, tipo: pz.tipo === 'prorrogacao' ? 'prorrogacao' : 'questao', pausado: !!pz.pausado });
+  C.pavio.definir({ fracao: rest / pz.durMs, tipo: pz.tipo === 'prorrogacao' ? 'prorrogacao' : 'questao', pausado: !!pz.pausado, restMs: rest });
 }
 
 async function iniciar() {
   await carregarTextos('pt-BR');
   aplicarTextos();
   document.title = t('celular.tituloPagina');
+  // Loading com bonecos pulando (fica no desenho provisório se a lista de personagens não chegar)
+  await carregarPersonagens();
+  $('c-carregando-bonecos').innerHTML = [1, 7, 22].map((n, i) => boneco(n, { categoria: 'ganho', i })).join('');
   C.cfg = await (await fetch('config/padrao.json', { cache: 'no-cache' })).json();
   $('c-camera').addEventListener('click', () => { C.cameraFalhou = false; ligarCamera(); });
   $('c-principal').addEventListener('click', apertarPrincipal);

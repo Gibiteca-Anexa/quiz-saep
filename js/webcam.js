@@ -107,12 +107,15 @@ export class Webcam {
     for (const r of leit) {
       const p = r.pts.map(([x, y]) => [x * k, y * k]);
       const ok = turma.has(r.aluno) && this.enviadas.has(r.aluno);
-      const cor = ok ? '#3fb67a' : '#d9b44a';
-      g.lineWidth = Math.max(3, fs / 5); g.strokeStyle = cor; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke();
+      // Cores neutras: roxo cheio = lida, branco fino = ainda confirmando. Verde e vermelho querem dizer acerto e erro, e isso o projetor não mostra aqui.
+      const contorno = (cor, esp) => { g.strokeStyle = cor; g.lineWidth = esp; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke(); };
+      const esp = Math.max(3, fs / 5);
+      contorno('#ffffff', ok ? esp * 2 : esp * 0.7);
+      if (ok) contorno('#7c3fe0', esp);
       const txt = turma.has(r.aluno) ? this.rotulo(r.aluno) : String(r.aluno);
-      g.font = `800 ${fs}px system-ui, sans-serif`;
+      g.font = `800 ${fs}px "Atkinson Hyperlegible Next", system-ui, sans-serif`;
       const tw = g.measureText(txt).width + 12, x = Math.max(0, Math.min(W - tw, r.cx * k - tw / 2)), y = Math.max(0, Math.min(...p.map(q => q[1])) - fs * 1.4);
-      g.fillStyle = cor; g.fillRect(x, y, tw, fs * 1.3); g.fillStyle = '#fff'; g.fillText(txt, x + 6, y + fs * 1.05);
+      g.fillStyle = 'rgba(20, 14, 45, .86)'; g.fillRect(x, y, tw, fs * 1.3); g.fillStyle = '#fff'; g.fillText(txt, x + 6, y + fs * 1.05);
     }
   }
 }

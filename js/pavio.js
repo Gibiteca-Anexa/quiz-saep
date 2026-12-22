@@ -1,5 +1,5 @@
 // Barra de tempo "pavio queimando" (V2-4, decidido em 17/12 e 18/12).
-// - Fina (espessura da antiga barra de prorrogação), sem números.
+// - Fina no começo e mais grossa no minuto final e na prorrogação (22/12), para ser vista do fundo da sala. Sem números.
 // - Diminui da direita para a esquerda; a ponta brilha e solta faíscas, e o pedaço queimado vira cinza.
 // - Na prorrogação, o pavio fica mais vermelho.
 // - Pausar congela a barra, as faíscas e a cintilação.
@@ -19,6 +19,7 @@ export class Pavio {
     this.fracao = 1;          // 1 = cheio, 0 = acabou
     this.tipo = 'questao';    // 'questao' | 'prorrogacao'
     this.pausado = false;
+    this.urgencia = 0;        // 0 = fino, 1 = grosso (minuto final)
     this.parts = [];
     this.fimAnterior = null;
     this.acumCinza = 0;
@@ -36,7 +37,8 @@ export class Pavio {
     requestAnimationFrame(loop);
   }
 
-  definir({ fracao, tipo, pausado }) {
+  definir({ fracao, tipo, pausado, restMs }) {
+    if (restMs != null) this.urgencia = Math.max(0, Math.min(1, (70000 - restMs) / 10000)); // engrossa em 10 s, até faltar 1 min
     if (tipo && tipo !== this.tipo) { this.tipo = tipo; this.fimAnterior = null; }
     if (fracao != null) {
       const f = Math.max(0, Math.min(1, fracao));
@@ -62,6 +64,7 @@ export class Pavio {
       questao: cor('--pavio-questao', 'rgba(222,208,182,0.65)'),
       prorrogacao: cor('--pavio-prorrogacao', 'rgb(236,72,64)'),
       queimado: cor('--pavio-queimado', 'rgba(40,30,30,0.7)'),
+      fino: parseFloat(cor('--pavio-fino', '3.5')) || 3.5, grosso: parseFloat(cor('--pavio-grosso', '9')) || 9,
     };
   }
 
@@ -75,7 +78,8 @@ export class Pavio {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
     const semMov = reduzir.matches;
-    const x0 = 10, L = W - 20, cy = H - 8, esp = 3.5;
+    const x0 = 10, L = W - 20, cy = H - 10;
+    const urg = this.tipo === 'prorrogacao' ? 1 : this.urgencia, esp = this.cores.fino + (this.cores.grosso - this.cores.fino) * urg;
     const fimX = x0 + L * this.fracao;
     const pror = this.tipo === 'prorrogacao';
 
@@ -100,15 +104,15 @@ export class Pavio {
       g.globalAlpha = 1;
       // Trama do pavio
       g.strokeStyle = pror ? 'rgba(120,20,20,0.35)' : 'rgba(90,72,50,0.35)';
-      g.lineWidth = 0.8;
-      for (let x = x0; x < fimX - 2; x += 4) { g.beginPath(); g.moveTo(x, cy + esp / 2); g.lineTo(x + esp * 0.6, cy - esp / 2); g.stroke(); }
+      g.lineWidth = 0.8 + urg * 0.6;
+      for (let x = x0; x < fimX - 2; x += 4 + urg * 4) { g.beginPath(); g.moveTo(x, cy + esp / 2); g.lineTo(x + esp * 0.6, cy - esp / 2); g.stroke(); }
       // Ponta queimada
       g.strokeStyle = this.cores.queimado; g.lineWidth = esp; g.lineCap = 'butt';
       g.beginPath(); g.moveTo(Math.max(x0, fimX - 5), cy); g.lineTo(fimX, cy); g.stroke();
       // Brilho da brasa
       if (this.fracao > 0) {
         const fl = semMov || this.pausado ? 1 : 0.8 + 0.15 * Math.sin(this.tAnim * 21) + 0.08 * Math.sin(this.tAnim * 37);
-        const R = 10 * fl;
+        const R = (10 + esp * 0.8) * fl;
         const gr = g.createRadialGradient(fimX, cy, 0, fimX, cy, R);
         gr.addColorStop(0, pror ? 'rgba(255,215,200,0.9)' : 'rgba(255,240,200,0.9)');
         gr.addColorStop(0.35, pror ? 'rgba(240,80,60,0.55)' : 'rgba(255,170,90,0.5)');

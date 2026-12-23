@@ -167,6 +167,14 @@ test('Efeito do tema: só aparece na situação dele, e só para quem tem arte',
   definirPersonagens({});
 });
 
+test('Pulos em --u, 1/64 da largura: a arte sobe o mesmo tanto que o boneco em branco em qualquer tela', () => {
+  const css = ler('css/bonecos.css'), quadros = new Map([...css.matchAll(/@keyframes (\w+) \{((?:[^{}]*\{[^{}]*\})*)/g)].map(m => [m[1], m[2]]));
+  const usados = new Set([...css.matchAll(/\.bn-figura\)? \{ animation: ([^;]+);/g)].flatMap(m => m[1].match(/\bbn[A-Z]\w*/g) || []).concat([...css.matchAll(/--pulo: (\w+)/g)].map(m => m[1])));
+  for (const n of ['bnChega', 'bnGanho', 'bnMortal', 'bnConquista', 'bnFesta', 'bnOla']) assert.ok(usados.has(n), n);
+  for (const n of usados) assert.doesNotMatch(quadros.get(n), /\dpx/, `${n}: px de tela não cresce com o boneco`);
+  assert.match(css, /\.bn-corpo \{ --u: 1px; \} \.bn-figura \{ --u: calc\(100% \/ 64\); \}/); assert.match(boneco(2), /<svg viewBox="0 0 64 84">/);
+});
+
 test('config/personagens.json: efeitos conhecidos, com desenho no cache offline e poses que existem', () => {
   const { personagens } = JSON.parse(ler('config/personagens.json')), lista = ler('sw.js'), css = ler('css/bonecos.css');
   for (const [placa, d] of Object.entries(personagens)) for (const [sit, e] of Object.entries(d.efeitos || {})) {

@@ -540,7 +540,6 @@ body.celular .toast { bottom: auto; top: calc(64px + env(safe-area-inset-top)); 
 .pop-entrega[open] > form { display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 0; }
 .pop-entrega h2 { margin: 0; }
 .pop-entrega .explica { margin: 0; }
-.pop-entrega .placas-impresso { font-weight: 700; color: var(--cor-texto); }
 .pop-entrega .entrega-cab, .pop-entrega .entrega { width: 100%; max-width: calc(var(--colunas, 1) * 440px); margin: 0 auto; }
 .entrega-cab { display: grid; grid-template-columns: repeat(var(--colunas, 1), minmax(0, 1fr)); column-gap: 28px; font-size: var(--t1); text-transform: uppercase; letter-spacing: .05em; color: var(--cor-texto-suave); padding: 0 0 4px; border-bottom: 1px solid var(--cor-linha); }
 .entrega-cab .cab-col { display: grid; grid-template-columns: 5.4em 1fr; gap: 10px; }

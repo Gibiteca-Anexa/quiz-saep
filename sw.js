@@ -1,6 +1,6 @@
 // Guarda os arquivos do app no aparelho para abrir sem internet depois da primeira visita.
 // Ao publicar uma versão nova, mude VERSAO para o navegador baixar tudo de novo.
-const VERSAO = 'quiz-saep-v5.5-sprites-2026-12-23';
+const VERSAO = 'quiz-saep-v5.6-carro-1-2026-12-23';
 // As folhas de sprites (tema/personagens/*_sprites.json) ficam fora da lista de propósito: esta lista também vai para o celular,
 // que não usa sprites. O PC baixa as da turma antes da partida, e elas ficam guardadas do mesmo jeito (veja o fetch, no fim).
 const ARQUIVOS = [

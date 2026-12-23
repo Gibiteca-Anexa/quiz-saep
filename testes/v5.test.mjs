@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { lerBanco } from '../js/banco.js';
 import { Partida } from '../js/partida.js';
-import { familia, arteDe, definirPersonagens, boneco, baseVazia, retrato, plateia, recorteDoRosto, sortearPulo, bordaoDe, numeroDe, impressosDiferentes, efeitoDe, avisoDe, imagensDe, SITUACOES, PULOS, POSE_DE, CATEGORIAS, baixarSprites } from '../js/bonecos.js';
+import { familia, arteDe, definirPersonagens, boneco, baseVazia, retrato, plateia, recorteDoRosto, sortearPulo, bordaoDe, efeitoDe, avisoDe, imagensDe, SITUACOES, PULOS, POSE_DE, CATEGORIAS, baixarSprites } from '../js/bonecos.js';
 import { ANIMACOES, filaDe, quadroEm, duracaoDaAcao, trechoDoCaminho } from '../js/sprites.js';
 import { ritmoDaTurma, heroisDaQuestao, situacaoNoPlacar } from '../js/situacoes.js';
 import { calcularRelatorios, csvPorAluno } from '../js/relatorios.js';
@@ -110,26 +110,22 @@ test('Boneco em sequência corre com riscos de vento; bordão só quando cadastr
   assert.equal(bordaoDe(5), ''); definirPersonagens({ 5: { bordao: 'Oi!' } }); assert.equal(bordaoDe(5), 'Oi!'); definirPersonagens({});
 });
 
-// ---------- Carro 95 (22/12): o número mostrado pode ser outro; o código da câmera continua sendo o da placa ----------
-test('Número do personagem: aparece na base, na base vazia e no relatório; o código e a cor continuam os da placa', () => {
-  definirPersonagens({ 1: { nome: 'Carro', numero: 95, impresso: 1, desce: 3.1, poses: { parado: 'p.webp' }, rosto: { parado: [.6, .5, .5] } } });
-  assert.deepEqual([1, 2, 45].map(numeroDe), [95, 2, 45]);
-  assert.match(boneco(1), />95<\/text>/); assert.match(boneco(1), /data-placa="1"/); assert.match(boneco(1), /familia-1\)/); assert.match(boneco(1), /--desce:3.1%/);
-  assert.match(baseVazia(1), /<b>95<\/b>/); assert.match(baseVazia(1), /data-placa="1"/);
+// ---------- Personagem com arte (22/12). O número mostrado é sempre o da placa impressa (23/12: o Carro voltou a ser o 1) ----------
+test('Personagem com arte: o número da placa aparece na base, na base vazia e no relatório', () => {
+  definirPersonagens({ 1: { nome: 'Carro', desce: 3.1, poses: { parado: 'p.webp' }, rosto: { parado: [.6, .5, .5] } } });
+  assert.match(boneco(1), />1<\/text>/); assert.match(boneco(1), /data-placa="1"/); assert.match(boneco(1), /familia-1\)/); assert.match(boneco(1), /--desce:3.1%/);
+  assert.match(baseVazia(1), /<b>1<\/b>/); assert.match(baseVazia(1), /data-placa="1"/);
   assert.match(retrato(1, 'perda'), /data-rosto="0.6,0.5,0.5"/, 'a pose que falta usa o rosto da parada');
-  assert.deepEqual(impressosDiferentes([1, 2]), [{ numero: 95, nome: 'Carro', impresso: 1 }]);
   const p = partida(); p.avancar(); p.avancar(); p.registrarLeitura(1, p.rodada.gabarito, false); p.avancar();
   const rel = calcularRelatorios(p, new Map());
-  assert.equal(rel.alunos[0].placa, 1); assert.equal(rel.alunos[0].numero, 95);
-  assert.match(csvPorAluno(rel, k => k).split('\r\n')[1], /^95;/);
-  definirPersonagens({}); assert.equal(numeroDe(1), 1);
+  assert.equal(rel.alunos[0].placa, 1); assert.match(csvPorAluno(rel, k => k).split('\r\n')[1], /^1;/);
+  definirPersonagens({});
 });
 
-test('config/personagens.json: placas do kit, números sem repetição, imagens 512 × 512 no cache offline', () => {
+test('config/personagens.json: placas do kit, imagens 512 × 512 no cache offline', () => {
   const { personagens } = JSON.parse(ler('config/personagens.json')), lista = ler('sw.js'), kit = JSON.parse(ler('config/padrao.json')).tamanho_kit;
-  const numeros = new Map(Array.from({ length: kit }, (_, i) => [i + 1, i + 1]));
   for (const [placa, d] of Object.entries(personagens)) {
-    assert.ok(+placa >= 1 && +placa <= kit, placa); assert.ok(d.nome && d.poses.parado, placa); numeros.set(+placa, d.numero || +placa);
+    assert.ok(+placa >= 1 && +placa <= kit, placa); assert.ok(d.nome && d.poses.parado, placa);
     for (const a of Object.values(d.poses)) {
       assert.ok(lista.includes(`'${a}'`), a);
       const w = readFileSync(new URL(a, raiz)); assert.equal(w.toString('latin1', 8, 12), 'WEBP', a); assert.equal(w.toString('latin1', 12, 16), 'VP8X', a);
@@ -137,7 +133,6 @@ test('config/personagens.json: placas do kit, números sem repetição, imagens 
     }
     for (const r of Object.values(d.rosto || {})) assert.ok(r.length === 3 && r.every(v => v > 0 && v <= 1), 'rosto em fração');
   }
-  assert.equal(new Set(numeros.values()).size, kit, 'dois estudantes com o mesmo número');
 });
 
 // ---------- Efeitos do tema (22/12): chama, poeira, fumaça e placas de trânsito do Carro ----------
@@ -224,7 +219,7 @@ test('Sprites: o boneco só anima com as folhas baixadas; senão, e com reduzir 
     reduzir = false; assert.match(boneco(1, ganho), /bn-figura/, 'ainda não chegou');
     await baixarSprites([1, 2], 'p', ['espera']); assert.match(boneco(1), /<bn-sprite data-placa="1" data-tam="p"/); assert.match(boneco(1, ganho), /bn-figura/, 'falta uma folha da fila');
     await baixarSprites([1, 2]); const h = boneco(1, ganho);
-    assert.match(h, /<bn-sprite data-placa="1" data-tam="p" data-inicio="480" data-fila="acertou_certeza:1 espera:1">/); assert.doesNotMatch(h, /bn-arte|bn-efeito/, 'chama e poeira já vêm com o sprite'); assert.match(h, />95<\/text>/, 'a base e o número são os do app');
+    assert.match(h, /<bn-sprite data-placa="1" data-tam="p" data-inicio="480" data-fila="acertou_certeza:1 espera:1">/); assert.doesNotMatch(h, /bn-arte|bn-efeito/, 'chama e poeira já vêm com o sprite'); assert.match(h, />1<\/text>/, 'a base e o número são os do app');
     assert.match(boneco(1, { categoria: 'conquista', grande: true, atraso: 0 }), /bn-figura/, 'a folha grande ainda não veio'); await baixarSprites([1], 'g'); assert.match(boneco(1, { categoria: 'conquista', grande: true, atraso: 0 }), /data-tam="g" data-inicio="0" data-fila="heroi:1 espera:1"/);
     assert.match(boneco(2, ganho), /bn-figura/, 'quem não tem folhas segue como antes'); assert.match(boneco(3), /bn-corpo/);
     assert.equal(new Set(pedidas).size, pedidas.length, 'nenhuma folha é pedida duas vezes'); reduzir = true; assert.match(boneco(1, ganho), /bn-figura/);

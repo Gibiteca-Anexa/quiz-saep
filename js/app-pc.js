@@ -27,7 +27,7 @@ import * as Gerador from './gerador/gerar.js';
 import { abrirCriar, ligarCriar } from './criar.js';
 import { Webcam, listarCameras } from './webcam.js';
 import { icone } from './icones.js';
-import { carregarPersonagens, ajustarRetratos, boneco, retrato, plateia, sortearPulo, bordaoDe, numeroDe, impressosDiferentes, efeitoDe, avisoDe, baixarImagens, baixarSprites } from './bonecos.js';
+import { carregarPersonagens, ajustarRetratos, boneco, retrato, plateia, sortearPulo, bordaoDe, efeitoDe, avisoDe, baixarImagens, baixarSprites } from './bonecos.js';
 import { ritmoDaTurma, heroisDaQuestao, situacaoNoPlacar } from './situacoes.js';
 
 const $ = id => document.getElementById(id);
@@ -98,7 +98,7 @@ function nSemLista() { return Math.max(1, Math.min(S.cfg.tamanho_kit, +$('n-plac
 // Sugestão 2 (16/12): com lista, mostra o nome do estudante por padrão; sem lista, o número da placa.
 function rotuloPlaca(placa) {
   const nome = S.nomes.get(placa);
-  return S.nomesProj && nome ? nome : t('geral.placaN', { n: numeroDe(placa) });
+  return S.nomesProj && nome ? nome : t('geral.placaN', { n: placa });
 }
 // Nome do estudante, para usar dentro de innerHTML. A fonte sorteada (V3) entra só onde o nome é grande
 // (pódio e insígnias novas): em listas e chips os nomes ficavam ilegíveis (consultoria, item 18).
@@ -682,7 +682,7 @@ function graficoEvolucao(ev) {
 }
 function desenharResumo() {
   const tu = turmaAtual(), nomes = Turma.nomesPorPlaca(tu);
-  const quem = p => p == null ? '' : (nomes.get(p) || t('geral.placaN', { n: numeroDe(p) }));
+  const quem = p => p == null ? '' : (nomes.get(p) || t('geral.placaN', { n: p }));
   const R = resumirTurma(partidasDaTurma(), { capacidades: S.banco ? S.banco.capacidades : {} });
   const el = $('resumo');
   if (!R.partidas) {
@@ -799,9 +799,6 @@ function ajustarNomes(el, seletor) {
 }
 function desenharEntrega() {
   const tu = turmaAtual();
-  const difere = impressosDiferentes(tu ? tu.alunos.map(a => a.placa) : Turma.placasDaPartida(null, nSemLista()));
-  $('placas-impresso').textContent = difere.map(x => t('preparar.placas.impresso', x)).join(' ');
-  $('placas-impresso').hidden = !difere.length;
   $('t-titulo-impressao').textContent = t('turma.tituloImpressao', { turma: tu ? tu.nome : '' });
   $('t-imprimir').hidden = !tu;
   $('pop-entrega').querySelector('.entrega-cab').hidden = !tu;
@@ -814,7 +811,7 @@ function desenharEntrega() {
   $('placas-ajuda').textContent = t('preparar.placas.ajuda');
   $('t-lista').innerHTML = tu.alunos.map((a, i) => `<li class="${a.placa ? '' : 'sem-placa'}${a.recebeu ? '' : ' nao-recebeu'}">
       ${a.placa ? `<button type="button" class="switch-placa${a.recebeu ? ' on' : ''}" role="switch" aria-checked="${a.recebeu}" data-i="${i}"
-        aria-label="${esc(t(a.recebeu ? 'preparar.placas.recebeu' : 'preparar.placas.faltou', { n: numeroDe(a.placa), nome: a.nome }))}"><span class="sw-num">${numeroDe(a.placa)}</span><span class="sw-x" aria-hidden="true">✕</span></button>`
+        aria-label="${esc(t(a.recebeu ? 'preparar.placas.recebeu' : 'preparar.placas.faltou', { n: a.placa, nome: a.nome }))}"><span class="sw-num">${a.placa}</span><span class="sw-x" aria-hidden="true">✕</span></button>`
         : `<span class="switch-vazio">${esc(t('turma.semPlaca'))}</span>`}
       ${a.placa ? retrato(a.placa) : ''}<span class="nome-col">${esc(a.nome)}</span></li>`).join('');
   atualizarResumoPlacas();
@@ -1757,7 +1754,7 @@ function ligar() {
     const b = e.target.closest('.switch-placa'), tu = turmaAtual(); if (!b || !tu) return;
     const a = tu.alunos[+b.dataset.i]; a.recebeu = !a.recebeu; Turma.salvarTurmas(S.turmas);
     b.classList.toggle('on', a.recebeu); b.setAttribute('aria-checked', a.recebeu);
-    b.setAttribute('aria-label', t(a.recebeu ? 'preparar.placas.recebeu' : 'preparar.placas.faltou', { n: numeroDe(a.placa), nome: a.nome }));
+    b.setAttribute('aria-label', t(a.recebeu ? 'preparar.placas.recebeu' : 'preparar.placas.faltou', { n: a.placa, nome: a.nome }));
     b.closest('li').classList.toggle('nao-recebeu', !a.recebeu);
     Som.tocar('leitura');
     atualizarResumoPlacas();

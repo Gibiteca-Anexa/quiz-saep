@@ -18,13 +18,6 @@ export async function carregarPersonagens() {
   catch (e) { personagens = {}; }
 }
 export function definirPersonagens(d) { personagens = d || {}; }
-// Número mostrado para a turma (decidido em 21/12: o Carro é o 95). O código que a câmera lê continua sendo o da placa;
-// só o texto muda. Sem "numero" em config/personagens.json, os dois são iguais.
-export function numeroDe(placa) { return (personagens[placa] || {}).numero || +placa; }
-// Placas cujo número mostrado ainda não é o que está impresso no kit: [{ numero, nome, impresso }], para avisar na entrega.
-export function impressosDiferentes(placas) {
-  return placas.filter(p => (personagens[p] || {}).impresso).map(p => ({ numero: numeroDe(p), nome: personagens[p].nome || '', impresso: personagens[p].impresso }));
-}
 // Bordão do personagem (opcional, em config/personagens.json): aparece no balão do momento de herói.
 export function bordaoDe(placa) { return (personagens[placa] || {}).bordao || ''; }
 
@@ -116,11 +109,11 @@ export function boneco(placa, { categoria = 'espera', forca = 1, i = 0, extra = 
   const figura = viva || arte && `${ef.jeito === 'solta' ? fixo : ''}<span class="bn-figura">${ef.jeito === 'acende' ? efeito : ''}<img class="bn-arte${poses[ef.antes] ? ' bn-depois' : ''}" src="${escAttr(arte)}" alt="">${poses[ef.antes] ? `<img class="bn-arte bn-antes" src="${escAttr(poses[ef.antes])}" alt="">` : ''}</span>${ef.jeito === 'sobe' ? fixo : ''}`;
   return `<span class="boneco${extra ? ' ' + extra : ''}" data-cat="${categoria}"${categoria === 'ganho' ? ` data-pulo="${pulo}"` : ''}${ef.jeito ? ` data-jeito="${escAttr(ef.jeito)}"` : ''}${corre ? ' data-corre' : ''}${freou ? ' data-freou' : ''} data-placa="${+placa}" style="--fam:var(--familia-${familia(placa)});--forca:${forca};--i:${i}${corre ? `;--vel:${vel}` : ''}${desce ? `;--desce:${+desce}%` : ''}" aria-hidden="true">` +
     `<svg viewBox="0 0 64 84"><path class="bn-lado" d="M6 67v8c0 11 52 11 52 0v-8z"/><ellipse class="bn-topo" cx="32" cy="67" rx="26" ry="8.5"/>${riscos ? VENTO(riscos) : ''}${arte ? '' : CORPO(molde(placa))}` +
-    `<text class="bn-num" x="32" y="81" text-anchor="middle">${numeroDe(placa)}</text></svg>${figura || ''}</span>`;
+    `<text class="bn-num" x="32" y="81" text-anchor="middle">${+placa}</text></svg>${figura || ''}</span>`;
 }
 // Base vazia, vista de cima: a placa ainda não foi lida. Mostra o número grande.
 export function baseVazia(placa, i = 0) {
-  return `<span class="boneco vazia" data-cat="ausencia" data-placa="${+placa}" style="--fam:var(--familia-${familia(placa)});--i:${i}" aria-hidden="true"><b>${numeroDe(placa)}</b></span>`;
+  return `<span class="boneco vazia" data-cat="ausencia" data-placa="${+placa}" style="--fam:var(--familia-${familia(placa)});--i:${i}" aria-hidden="true"><b>${+placa}</b></span>`;
 }
 // Retrato: só o rosto num disco, para listas e nomes.
 export function retrato(placa, categoria = 'retrato') {

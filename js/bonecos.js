@@ -3,7 +3,9 @@
 // Enquanto a arte final não chega, cada placa usa um "boneco em branco": o vinil sem pintura, na cor da base.
 // Quando a arte de um personagem ficar pronta, basta pôr os arquivos em tema/personagens/ e citar em
 // config/personagens.json; nenhum código muda. O app move o boneco (css/bonecos.css); a arte só troca de pose.
-//
+// Quem também tem folhas de sprites (js/sprites.js) mexe o próprio corpo, e o app só soma o que é do palco.
+import { sprite, baixarFolhas } from './sprites.js';
+
 // Categorias de animação (as mesmas letras da ficha dos personagens):
 //   A espera · B confirmacao · C ganho · D perda · E sequencia · F conquista · G evento · H ausencia · I retrato
 export const CATEGORIAS = ['espera', 'confirmacao', 'ganho', 'perda', 'sequencia', 'conquista', 'evento', 'ausencia', 'retrato'];
@@ -46,6 +48,12 @@ export function imagensDe(placa) {
 }
 export function baixarImagens(placas) {
   for (const url of placas.flatMap(imagensDe)) if (!baixadas.has(url)) { const img = new Image(); img.src = url; baixadas.set(url, img); }
+  baixarSprites(placas);
+}
+// Folhas de sprites (js/sprites.js) de quem tem. A pequena vale para a turma toda; a grande ('g'), só para quem vai aparecer
+// no herói ou no pódio. Pesam mais que as imagens paradas, por isso só o PC baixa: o celular e o sw.js não pedem.
+export function baixarSprites(placas, tam, nomes) {
+  return Promise.all(placas.filter(p => (personagens[p] || {}).sprites).map(p => baixarFolhas(p, personagens[p].sprites, tam, nomes)));
 }
 
 // Ação variada ao ganhar pontos (decidido em 20/12): quatro pulos, sorteados sem repetir o anterior da mesma placa.
@@ -95,13 +103,17 @@ const escAttr = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&
 //   categoria: animação (ver CATEGORIAS); forca: 1 a 3 (duvida, certeza, momento de herói); i: posição, para não moverem todos juntos.
 //   pulo: variação do ganho (PULOS); vel: 0 a 5, velocidade da sequência de certezas (a partir de 2 ele corre); freou: errou e perdeu velocidade.
 //   situacao: uma de SITUACOES, para somar o efeito do tema de quem tem.
+//   grande: herói e pódio (folha de sprites maior); atraso: ms até a ação do sprite começar. Sem ele, vale o tempo do Placar:
+//   a tela termina de entrar e os cartões reagem um depois do outro.
+// Quem tem sprites já baixados aparece animado (.bn-viva), com a chama, a fumaça e a poeira dele. Os outros usam a imagem parada (.bn-figura).
 // A figura (.bn-figura) é separada da base: tudo o que está dentro dela se move junto, e a base com o número fica no lugar.
-export function boneco(placa, { categoria = 'espera', forca = 1, i = 0, extra = '', pulo = 'salto', vel = 0, freou = false, situacao = '' } = {}) {
+export function boneco(placa, { categoria = 'espera', forca = 1, i = 0, extra = '', pulo = 'salto', vel = 0, freou = false, situacao = '', grande = false, atraso = categoria === 'confirmacao' ? 0 : 300 + i * 90 } = {}) {
   const corre = vel >= 2; if (corre && categoria === 'espera') categoria = 'sequencia';
   const ef = efeitoDe(placa, situacao) || {}, poses = (personagens[placa] || {}).poses || {}, riscos = corre ? (vel >= 5 ? 3 : vel >= 3 ? 2 : 1) : ef.riscos || 0;
   const arte = poses[ef.pose] || arteDe(placa, categoria), desce = arte && personagens[placa].desce;
   const [ox, oy] = ef.origem || [.5, 1], efeito = ef.arte ? `<img class="bn-efeito" src="${escAttr(ef.arte)}" alt="" style="--ox:${+ox};--oy:${+oy}">` : '', fixo = efeito && `<span class="bn-fixo">${efeito}</span>`;
-  const figura = arte && `${ef.jeito === 'solta' ? fixo : ''}<span class="bn-figura">${ef.jeito === 'acende' ? efeito : ''}<img class="bn-arte${poses[ef.antes] ? ' bn-depois' : ''}" src="${escAttr(arte)}" alt="">${poses[ef.antes] ? `<img class="bn-arte bn-antes" src="${escAttr(poses[ef.antes])}" alt="">` : ''}</span>${ef.jeito === 'sobe' ? fixo : ''}`;
+  const viva = arte && sprite(placa, { categoria, situacao, vel, i, grande, atraso });
+  const figura = viva || arte && `${ef.jeito === 'solta' ? fixo : ''}<span class="bn-figura">${ef.jeito === 'acende' ? efeito : ''}<img class="bn-arte${poses[ef.antes] ? ' bn-depois' : ''}" src="${escAttr(arte)}" alt="">${poses[ef.antes] ? `<img class="bn-arte bn-antes" src="${escAttr(poses[ef.antes])}" alt="">` : ''}</span>${ef.jeito === 'sobe' ? fixo : ''}`;
   return `<span class="boneco${extra ? ' ' + extra : ''}" data-cat="${categoria}"${categoria === 'ganho' ? ` data-pulo="${pulo}"` : ''}${ef.jeito ? ` data-jeito="${escAttr(ef.jeito)}"` : ''}${corre ? ' data-corre' : ''}${freou ? ' data-freou' : ''} data-placa="${+placa}" style="--fam:var(--familia-${familia(placa)});--forca:${forca};--i:${i}${corre ? `;--vel:${vel}` : ''}${desce ? `;--desce:${+desce}%` : ''}" aria-hidden="true">` +
     `<svg viewBox="0 0 64 84"><path class="bn-lado" d="M6 67v8c0 11 52 11 52 0v-8z"/><ellipse class="bn-topo" cx="32" cy="67" rx="26" ry="8.5"/>${riscos ? VENTO(riscos) : ''}${arte ? '' : CORPO(molde(placa))}` +
     `<text class="bn-num" x="32" y="81" text-anchor="middle">${numeroDe(placa)}</text></svg>${figura || ''}</span>`;

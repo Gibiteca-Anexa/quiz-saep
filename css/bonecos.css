@@ -19,12 +19,17 @@
 .bn-num { font: 800 13px var(--fonte-texto); fill: #fff; stroke: #1a1240; stroke-width: 2.6px; paint-order: stroke; }
 /* A figura é um quadrado em pé na base, e o que está dentro dela se move junto. A base fica no lugar.
    --desce: arte com quatro rodas (ou base larga) encosta mais embaixo, para caber toda em cima da base */
-.bn-figura, .bn-fixo { position: absolute; left: 0; bottom: calc(17% - var(--desce, 0%)); width: 100%; aspect-ratio: 1; }
+.bn-figura, .bn-fixo, .bn-viva { position: absolute; left: 0; bottom: calc(17% - var(--desce, 0%)); width: 100%; aspect-ratio: 1; }
 .bn-arte { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
-.bn-corpo, .bn-figura { transform-box: fill-box; transform-origin: 50% 100%; }
+.bn-corpo, .bn-figura, .bn-viva { transform-box: fill-box; transform-origin: 50% 100%; }
 /* --u: medida dos pulos, 1/64 da largura do boneco, para a arte e o boneco em branco subirem o mesmo tanto em qualquer tela.
    No SVG o px já vale isso (o desenho tem 64 de largura) */
-.bn-corpo { --u: 1px; } .bn-figura { --u: calc(100% / 64); }
+.bn-corpo { --u: 1px; } .bn-figura, .bn-viva { --u: calc(100% / 64); }
+/* Quem tem sprites (js/sprites.js): .bn-viva fica no lugar de .bn-figura e o corpo se mexe sozinho, com o caminho do pulo junto.
+   O app só soma o que é do palco: a ola, a arrancada do +2 min e o pulinho de quem está comemorando */
+bn-sprite, bn-sprite > *, bn-sprite canvas { position: absolute; display: block; } bn-sprite, bn-sprite i { inset: 0; }
+/* Poeira: fica no chão enquanto o boneco pula. --x, --y: de onde ela sai, na figura; a ponta de baixo da nuvem está em 79% e 76% do desenho */
+bn-sprite img { width: calc(34% * var(--tam)); left: calc((var(--x) - .268 * var(--tam)) * 100%); top: calc((var(--y) - .168 * var(--tam)) * 100%); transform-origin: 79% 76%; opacity: 0; }
 
 /* H ausência: base vazia vista de cima, com o número grande */
 .boneco.vazia { display: inline-grid; place-items: end center; }
@@ -69,9 +74,10 @@
 /* F conquista: pulo com volta completa, depois fica comemorando devagar */
 .boneco[data-cat="conquista"] :is(.bn-corpo, .bn-figura) { animation: bnConquista .9s cubic-bezier(.3, .8, .4, 1) both, bnFesta 1.6s ease-in-out .9s infinite; animation-delay: var(--atraso, 0ms), calc(var(--atraso, 0ms) + .9s); }
 @keyframes bnConquista { 0% { transform: translateY(calc(var(--u) * -60)) scale(.7); opacity: 0; } 55% { transform: scale(1.15, .8); opacity: 1; } 75% { transform: translateY(calc(var(--u) * -12)) rotate(-6deg); } 100% { transform: none; } }
+.boneco[data-cat="conquista"] .bn-viva { animation: bnFesta 1.6s ease-in-out var(--fim) infinite; }
 @keyframes bnFesta { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(calc(var(--u) * -9)) rotate(4deg); } }
 /* G evento da turma: ola, uma vez, discreta */
-.boneco[data-cat="evento"] :is(.bn-corpo, .bn-figura) { animation: bnOla .6s ease-in-out both; animation-delay: calc(var(--i) * 28ms); }
+.boneco[data-cat="evento"] :is(.bn-corpo, .bn-figura, .bn-viva) { animation: bnOla .6s ease-in-out both; animation-delay: calc(var(--i) * 28ms); }
 @keyframes bnOla { 0%, 100% { transform: none; } 50% { transform: translateY(calc(var(--u) * -9)); } }
 
 /* Efeitos do tema (nível 2 do plano de arte): o desenho e o "jeito" de cada situação estão em config/personagens.json ("efeitos").
@@ -107,7 +113,7 @@
 @keyframes bnVentoPara { 0%, 34% { opacity: 1; } 50%, 100% { opacity: 0; } }
 /* acelera: abaixa atrás e arranca (+2 min), no ritmo da ola da turma */
 .boneco[data-jeito="acelera"] { --passo: .28s; --espera: calc(var(--i) * 28ms); }
-.boneco[data-jeito="acelera"] .bn-figura { animation: bnAcelera .9s cubic-bezier(.3, .8, .4, 1) var(--espera) both; }
+.boneco[data-jeito="acelera"] :is(.bn-figura, .bn-viva) { animation: bnAcelera .9s cubic-bezier(.3, .8, .4, 1) var(--espera) both; }
 @keyframes bnAcelera { 0%, 100% { transform: none; } 18% { transform: translateX(-6%) rotate(-6deg); } 48% { transform: translate(8%, -14%) rotate(7deg); } 76% { transform: translateX(5%) rotate(3deg); } }
 /* Aviso do tema: a placa de trânsito sobe por trás do cartão do Placar, fica uns 2 s, para dar tempo de ler, e desce */
 .aviso-tema { position: absolute; left: 4px; bottom: calc(100% + var(--borda-cartao, 2px)); height: clamp(58px, 10.4vh, 86px); overflow: hidden; pointer-events: none; }

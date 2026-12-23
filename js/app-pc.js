@@ -27,7 +27,7 @@ import * as Gerador from './gerador/gerar.js';
 import { abrirCriar, ligarCriar } from './criar.js';
 import { Webcam, listarCameras } from './webcam.js';
 import { icone } from './icones.js';
-import { carregarPersonagens, ajustarRetratos, boneco, retrato, plateia, sortearPulo, bordaoDe, numeroDe, impressosDiferentes, efeitoDe, avisoDe, baixarImagens } from './bonecos.js';
+import { carregarPersonagens, ajustarRetratos, boneco, retrato, plateia, sortearPulo, bordaoDe, numeroDe, impressosDiferentes, efeitoDe, avisoDe, baixarImagens, baixarSprites } from './bonecos.js';
 import { ritmoDaTurma, heroisDaQuestao, situacaoNoPlacar } from './situacoes.js';
 
 const $ = id => document.getElementById(id);
@@ -153,6 +153,7 @@ function irPasso(n) {
   const voltando = n < S.passo;
   S.passo = n; S.alcancado = Math.max(S.alcancado, n);
   desenharPreparar();
+  if (n > PASSOS.indexOf('turma') + 1) baixarImagens(Turma.placasDaPartida(turmaAtual(), nSemLista())); // já se sabe quem joga: os bonecos chegam antes da partida
   // Item 5 (20/12): o passo 6 é a própria lista de entrega em tela cheia, sem janela intermediária.
   if (PASSOS[n - 1] === 'placas') abrirEntrega();
   const j = $('janela'); entrar(j, voltando); scrollTo(0, 0);
@@ -1252,7 +1253,9 @@ function entrarFase() {
   if (p.fase === 'resultado') {
     for (const li of $('q-alternativas').children) li.classList.add(li.dataset.letra === p.rodada.gabarito ? 'certa' : 'esmaecida');
     atualizarInsignias();
-    const res = p.rodada.resultado;
+    const res = p.rodada.resultado, heroi = heroisDaQuestao(res, S.cfg.heroi);
+    // Folhas de sprites grandes: só de quem pode aparecer grande em seguida, no momento de herói ou no pódio.
+    baixarSprites([...(heroi ? heroi.placas : []), ...p.ranking().slice(0, 3).map(x => x.placa)], 'g');
     Som.tocar(res.respostas && res.acertos === res.respostas ? 'cemPorCento' : 'resultado');
     if (S.novas.length) setTimeout(() => Som.tocar('insignia'), 900);
   }
@@ -1537,7 +1540,7 @@ function mostrarHeroi() {
   const el = $('heroi');
   el.innerHTML = `<h2 class="heroi-titulo">${esc(t('placar.heroi.' + h.tipo))}</h2><ul class="heroi-fila" data-n="${h.placas.length}">` + h.placas.map(p => {
     const b = bordaoDe(p);
-    return `<li>${boneco(p, { categoria: 'conquista' })}${b ? `<span class="balao">${esc(b)}</span>` : ''}<span class="heroi-nome">${nomeHTML(p, true)}</span></li>`;
+    return `<li>${boneco(p, { categoria: 'conquista', grande: true, atraso: 0 })}${b ? `<span class="balao">${esc(b)}</span>` : ''}<span class="heroi-nome">${nomeHTML(p, true)}</span></li>`;
   }).join('') + '</ul>';
   $('placar-top').innerHTML = ''; $('placar-lista').innerHTML = '';
   el.classList.remove('saindo'); el.hidden = false;
@@ -1571,7 +1574,7 @@ function desenharPodio() {
     const brilho = lugar === 1 ? '<span class="faiscas" aria-hidden="true">' + Array.from({ length: 10 }, (_, k) => `<i style="--k:${k}"></i>`).join('') + '</span>' : '';
     return `<div class="degrau alto${lugar} lugar${lugar}${mostrar.length > 1 ? ' empate n' + mostrar.length : ''}" style="--atraso:${atraso}ms">
       ${brilho}
-      <div class="podio-bonecos">${mostrar.map(x => boneco(x.placa, { categoria: 'conquista', extra: 'grande' })).join('')}</div>
+      <div class="podio-bonecos">${mostrar.map(x => boneco(x.placa, { categoria: 'conquista', extra: 'grande', grande: true, atraso: atraso + 150 })).join('')}</div>
       <div class="podio-bloco"><span class="podio-lugar">${esc(t('fim.lugar', { n: lugar }))}</span>
         <ul class="podio-nomes">${mostrar.map(x => `<li><span class="podio-nome">${nomeHTML(x.placa, true)}</span>${insigHTML(x.placa)}</li>`).join('')}</ul>
         <p class="podio-pts"><b data-de="0" data-ate="${g[0].total}" data-atraso="${atraso + 300}">0</b></p></div>
@@ -1844,7 +1847,9 @@ async function iniciar() {
   await carregarCursos();
   await Promise.all([Som.carregarSons(), carregarFontes(), carregarPersonagens()]);
   ajustarRetratos();
-  $('inicio-bonecos').innerHTML = [2, 38, 14, 45, 1, 22, 31, 7, 26, 41].map((n, i) => boneco(n, { i })).join('');
+  const prateleira = [2, 38, 14, 45, 1, 22, 31, 7, 26, 41];
+  $('inicio-bonecos').innerHTML = prateleira.map((n, i) => boneco(n, { i })).join('');
+  baixarSprites(prateleira, 'p', ['espera']).then(() => prateleira.forEach((n, i) => { const b = boneco(n, { i }); if (b.includes('<bn-sprite')) $('inicio-bonecos').children[i].outerHTML = b; }));
   let tema = 'padrao'; try { tema = localStorage.getItem('quizSaep.tema') || 'padrao'; } catch (e) { /* sem armazenamento */ }
   if (params.has('tema')) tema = params.get('tema');
   aplicarTema(tema); $('s-tema').value = S.tema;

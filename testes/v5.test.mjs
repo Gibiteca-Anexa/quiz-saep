@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { lerBanco } from '../js/banco.js';
 import { Partida } from '../js/partida.js';
-import { familia, arteDe, definirPersonagens, boneco, baseVazia, retrato, plateia, recorteDoRosto, sortearPulo, bordaoDe, numeroDe, impressosDiferentes, efeitoDe, avisoDe, imagensDe, SITUACOES, PULOS, POSE_DE, CATEGORIAS } from '../js/bonecos.js';
+import { familia, arteDe, definirPersonagens, boneco, baseVazia, retrato, plateia, recorteDoRosto, sortearPulo, bordaoDe, numeroDe, impressosDiferentes, efeitoDe, avisoDe, imagensDe, SITUACOES, PULOS, POSE_DE, CATEGORIAS, baixarSprites } from '../js/bonecos.js';
+import { ANIMACOES, filaDe, quadroEm, duracaoDaAcao, trechoDoCaminho } from '../js/sprites.js';
 import { ritmoDaTurma, heroisDaQuestao, situacaoNoPlacar } from '../js/situacoes.js';
 import { calcularRelatorios, csvPorAluno } from '../js/relatorios.js';
 
@@ -169,10 +170,10 @@ test('Efeito do tema: só aparece na situação dele, e só para quem tem arte',
 
 test('Pulos em --u, 1/64 da largura: a arte sobe o mesmo tanto que o boneco em branco em qualquer tela', () => {
   const css = ler('css/bonecos.css'), quadros = new Map([...css.matchAll(/@keyframes (\w+) \{((?:[^{}]*\{[^{}]*\})*)/g)].map(m => [m[1], m[2]]));
-  const usados = new Set([...css.matchAll(/\.bn-figura\)? \{ animation: ([^;]+);/g)].flatMap(m => m[1].match(/\bbn[A-Z]\w*/g) || []).concat([...css.matchAll(/--pulo: (\w+)/g)].map(m => m[1])));
+  const usados = new Set([...css.matchAll(/\.bn-(?:figura|viva)\)? \{ animation: ([^;]+);/g)].flatMap(m => m[1].match(/\bbn[A-Z]\w*/g) || []).concat([...css.matchAll(/--pulo: (\w+)/g)].map(m => m[1])));
   for (const n of ['bnChega', 'bnGanho', 'bnMortal', 'bnConquista', 'bnFesta', 'bnOla']) assert.ok(usados.has(n), n);
   for (const n of usados) assert.doesNotMatch(quadros.get(n), /\dpx/, `${n}: px de tela não cresce com o boneco`);
-  assert.match(css, /\.bn-corpo \{ --u: 1px; \} \.bn-figura \{ --u: calc\(100% \/ 64\); \}/); assert.match(boneco(2), /<svg viewBox="0 0 64 84">/);
+  assert.match(css, /\.bn-corpo \{ --u: 1px; \} \.bn-figura, \.bn-viva \{ --u: calc\(100% \/ 64\); \}/); assert.match(boneco(2), /<svg viewBox="0 0 64 84">/);
 });
 
 test('config/personagens.json: efeitos conhecidos, com desenho no cache offline e poses que existem', () => {
@@ -184,4 +185,67 @@ test('config/personagens.json: efeitos conhecidos, com desenho no cache offline 
     for (const p of [e.pose, e.antes].filter(Boolean)) assert.ok(d.poses[p], p);
     if (e.origem) assert.ok(e.origem.length === 2 && e.origem.every(v => v >= 0 && v <= 1), 'origem em fração');
   }
+});
+
+// ---------- Sprites (23/12): o modelo 3D animado vira folhas, e o app toca ----------
+
+test('Sprites: cada situação toca a sua animação e depois volta a esperar ou a correr', () => {
+  const nomes = o => filaDe(o).map(x => x.nome).join(' ');
+  assert.equal(nomes({}), 'espera'); assert.equal(nomes({ vel: 1 }), 'espera'); assert.equal(nomes({ vel: 2 }), 'sequencia');
+  assert.equal(nomes({ categoria: 'ganho', situacao: 'acertou_certeza', vel: 1 }), 'acertou_certeza espera');
+  assert.equal(nomes({ categoria: 'ganho', situacao: 'acertou_certeza', vel: 3 }), 'acertou_certeza sequencia');
+  assert.equal(nomes({ categoria: 'perda', situacao: 'perdeu_sequencia', vel: 2 }), 'perdeu_sequencia sequencia');
+  assert.equal(nomes({ categoria: 'perda', situacao: 'errou_certeza' }), 'errou_certeza', 'fica triste até a próxima tela');
+  assert.equal(nomes({ categoria: 'conquista' }), 'heroi espera'); assert.equal(nomes({ categoria: 'confirmacao' }), 'lida espera');
+  assert.equal(nomes({ categoria: 'evento' }), 'espera'); assert.equal(nomes({ categoria: 'evento', situacao: 'mais_tempo' }), 'sequencia', '+2 min: acelera forte');
+  assert.equal(nomes({ categoria: 'ganho' }), '', 'ganho sem situação: o movimento é o do app');
+  const ritmo = vel => filaDe({ vel })[0].ritmo; for (let v = 3; v <= 5; v++) assert.ok(ritmo(v) > ritmo(v - 1), 'mais certezas, mais rápido');
+  assert.equal(filaDe({ situacao: 'mais_tempo' })[0].ritmo, ritmo(5));
+});
+
+test('Sprites: o quadro certo em cada instante, e o caminho só enquanto o boneco sai do lugar', () => {
+  const folhas = { a: { n: 4, fps: 10 }, b: { n: 5, fps: 10, laco: true } }, fila = [{ nome: 'a', ritmo: 1 }, { nome: 'b', ritmo: 2 }];
+  assert.equal(duracaoDaAcao(folhas, fila), 400); assert.deepEqual(quadroEm(folhas, fila, -500), { k: 0, q: 0 }, 'antes da vez dele, o primeiro quadro');
+  assert.deepEqual([0, 99, 100, 399, 400, 450, 649, 650].map(t => Object.values(quadroEm(folhas, fila, t)).join(':')), ['0:0', '0:0', '0:1', '0:3', '1:0', '1:1', '1:4', '1:0']);
+  assert.deepEqual(quadroEm(folhas, [fila[0]], 9000), { k: 0, q: 3 }, 'sem o que tocar depois, para no último'); assert.equal(quadroEm(folhas, [fila[1]], -10).q, 4, 'laço começa andando');
+  assert.equal(trechoDoCaminho({}), null); assert.equal(trechoDoCaminho({ dy: [0, 0, 0] }), null); assert.equal(trechoDoCaminho({ dx: [.1, .2, .1], laco: true }), null);
+  const pulo = trechoDoCaminho({ dy: [0, 0, .2, .4, 0, 0, 0, 0, 0] });
+  assert.deepEqual([pulo.de, pulo.ate, pulo.fill], [1 / 8, 4 / 8, 'none']); assert.deepEqual(pulo.pontos.map(x => x.transform), ['translate(0%, 0%)', 'translate(0%, -20%)', 'translate(0%, -40%)', 'translate(0%, 0%)']);
+  assert.equal(trechoDoCaminho({ dx: [-.2, -.1, 0, 0] }).fill, 'backwards', 'quem chega de fora já começa fora'); assert.equal(trechoDoCaminho({ dy: [0, 0, .3] }).fill, 'forwards');
+});
+
+test('Sprites: o boneco só anima com as folhas baixadas; senão, e com reduzir movimento, vale a imagem parada', async () => {
+  const d = JSON.parse(ler('config/personagens.json')).personagens[1], pedidas = [], antes = { fetch: globalThis.fetch, Image: globalThis.Image, matchMedia: globalThis.matchMedia }; let reduzir = true;
+  try {
+    globalThis.matchMedia = () => ({ matches: reduzir }); globalThis.fetch = async u => ({ json: async () => JSON.parse(ler(u)) });
+    globalThis.Image = class { set src(u) { this.u = u; pedidas.push(u); this.complete = true; this.naturalWidth = 9; } set onload(f) { queueMicrotask(f); } async decode() {} };
+    definirPersonagens({ 1: d, 2: { poses: { parado: 'p.webp' } } }); const ganho = { categoria: 'ganho', situacao: 'acertou_certeza', i: 2 };
+    await baixarSprites([1, 2]); assert.deepEqual(pedidas, [], 'reduzir movimento: não baixa nada'); assert.match(boneco(1, ganho), /bn-figura/);
+    reduzir = false; assert.match(boneco(1, ganho), /bn-figura/, 'ainda não chegou');
+    await baixarSprites([1, 2], 'p', ['espera']); assert.match(boneco(1), /<bn-sprite data-placa="1" data-tam="p"/); assert.match(boneco(1, ganho), /bn-figura/, 'falta uma folha da fila');
+    await baixarSprites([1, 2]); const h = boneco(1, ganho);
+    assert.match(h, /<bn-sprite data-placa="1" data-tam="p" data-inicio="480" data-fila="acertou_certeza:1 espera:1">/); assert.doesNotMatch(h, /bn-arte|bn-efeito/, 'chama e poeira já vêm com o sprite'); assert.match(h, />95<\/text>/, 'a base e o número são os do app');
+    assert.match(boneco(1, { categoria: 'conquista', grande: true, atraso: 0 }), /bn-figura/, 'a folha grande ainda não veio'); await baixarSprites([1], 'g'); assert.match(boneco(1, { categoria: 'conquista', grande: true, atraso: 0 }), /data-tam="g" data-inicio="0" data-fila="heroi:1 espera:1"/);
+    assert.match(boneco(2, ganho), /bn-figura/, 'quem não tem folhas segue como antes'); assert.match(boneco(3), /bn-corpo/);
+    assert.equal(new Set(pedidas).size, pedidas.length, 'nenhuma folha é pedida duas vezes'); reduzir = true; assert.match(boneco(1, ganho), /bn-figura/);
+  } finally { Object.assign(globalThis, antes); definirPersonagens({}); }
+});
+
+test('Folhas de sprites: grade, encaixe, caminho e poeira batem com as imagens; leves e só no PC', () => {
+  const sw = ler('sw.js'), com = Object.entries(JSON.parse(ler('config/personagens.json')).personagens).filter(([, d]) => d.sprites); assert.ok(com.length);
+  for (const [placa, d] of com) {
+    const folhas = JSON.parse(ler(d.sprites)), peso = { p: 0, g: 0 }; assert.deepEqual(Object.keys(folhas).sort(), [...ANIMACOES].sort(), placa);
+    for (const [nome, f] of Object.entries(folhas)) {
+      const qual = `placa ${placa}, ${nome}`; assert.equal(!!f.laco, ['espera', 'sequencia'].includes(nome), qual); assert.ok(f.p, qual); assert.equal(!!f.g, ['espera', 'heroi'].includes(nome), `${qual}: a grande é só do herói e do pódio`);
+      for (const c of ['dx', 'dy']) if (f[c]) { assert.equal(f[c].length, Math.round(f.n / f.fps * 24) + 1, `${qual}, ${c}: 24 pontos por segundo`); assert.ok(!f.laco, qual); }
+      for (const [de, dura, tam, x, y] of f.poeira || []) assert.ok(de >= 0 && dura > 0 && dura <= f.n / f.fps && tam && Math.abs(x) < 1.5 && y > .5 && y < 1.2, `${qual}: poeira no chão`);
+      for (const [t, lado] of [['p', 128], ['g', 384]]) if (f[t]) {
+        const g = f[t], url = new URL(d.sprites.replace(/[^/]*$/, '') + g.arq, raiz), w = readFileSync(url), bits = w.readUInt32LE(21); assert.equal(w.toString('latin1', 12, 16), 'VP8L', `${g.arq}: webp sem perda`);
+        assert.deepEqual([(bits & 0x3fff) + 1, (bits >> 14 & 0x3fff) + 1], [Math.round(g.w * lado) * g.cols, Math.round(g.h * lado) * Math.ceil(f.n / g.cols)], g.arq);
+        peso[t] += w.length; assert.ok(!sw.includes(g.arq), 'fora da lista que o celular também baixa');
+      }
+    }
+    assert.ok(peso.p < 700e3 && peso.g < 800e3, `placa ${placa}: ${JSON.stringify(peso)}`);
+  }
+  for (const a of ['js/sprites.js', 'tema/personagens/poeira.svg']) assert.ok(sw.includes(`'${a}'`), a);
 });

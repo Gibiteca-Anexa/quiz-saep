@@ -347,7 +347,7 @@ body.pausado *, body.pausado *::before, body.pausado *::after { animation-play-s
 .rolo-pag { margin-left: auto; font-size: var(--t1); color: var(--cor-texto-suave); }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 4px; border-radius: 999px; background: var(--cor-superficie-2); font-size: var(--p1); }
 .chip .retrato { font-size: .95em; }
-.chip.insig-nova, .chip.dupla { padding-left: 12px; }
+.chip.insig-nova { padding-left: 12px; }
 .chip.certo { background: color-mix(in srgb, var(--cor-certo) 24%, var(--cor-superficie)); }
 .chip.certo b { color: var(--cor-certo-texto, var(--cor-certo)); }
 .chip.perdeu b { color: var(--cor-perigo-texto, var(--cor-errado)); }
@@ -629,12 +629,11 @@ body.celular .toast { bottom: auto; top: calc(64px + env(safe-area-inset-top)); 
 .quadro.dobro .q-valor { background: var(--cor-prorrogacao); color: #1b1530; }
 /* Rodadas dinâmicas da V4 (arte provisória: mesma moldura do dobro ou nada, cor dourada nas de bônus) */
 .apresentacao[data-especial="consenso"] .apres-dobro, .apresentacao[data-especial="meta"] .apres-dobro,
-.apresentacao[data-especial="duplas"] .apres-dobro, .apresentacao[data-especial="mare"] .apres-dobro { border-color: var(--cor-ouro); background: color-mix(in srgb, var(--cor-ouro) 12%, transparent); }
+.apresentacao[data-especial="mare"] .apres-dobro { border-color: var(--cor-ouro); background: color-mix(in srgb, var(--cor-ouro) 12%, transparent); }
 .apresentacao[data-especial="consenso"] .dobro-titulo, .apresentacao[data-especial="meta"] .dobro-titulo,
-.apresentacao[data-especial="duplas"] .dobro-titulo, .apresentacao[data-especial="mare"] .dobro-titulo { color: var(--cor-ouro); }
-.quadro[data-especial="consenso"], .quadro[data-especial="meta"], .quadro[data-especial="duplas"], .quadro[data-especial="mare"] { border-color: var(--cor-ouro); }
-.quadro[data-especial="consenso"] .q-valor, .quadro[data-especial="meta"] .q-valor, .quadro[data-especial="duplas"] .q-valor, .quadro[data-especial="mare"] .q-valor { background: var(--cor-ouro); color: #1b1530; }
-.chip.dupla .dupla-e { opacity: .6; font-style: normal; margin: 0 2px; }
+.apresentacao[data-especial="mare"] .dobro-titulo { color: var(--cor-ouro); }
+.quadro[data-especial="consenso"], .quadro[data-especial="meta"], .quadro[data-especial="mare"] { border-color: var(--cor-ouro); }
+.quadro[data-especial="consenso"] .q-valor, .quadro[data-especial="meta"] .q-valor, .quadro[data-especial="mare"] .q-valor { background: var(--cor-ouro); color: #1b1530; }
 .explica.curta { margin: 0 0 6px; font-size: var(--t1); }
 
 /* Celular: carregando, quem falta escanear, switch do histórico */

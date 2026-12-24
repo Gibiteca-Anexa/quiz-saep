@@ -284,14 +284,6 @@
         "selo": "Tudo ou nada",
         "sim": "Tudo ou nada: certeza valeu o triplo.",
         "nao": "Tudo ou nada: ninguém respondeu."
-      },
-      "duplas": {
-        "titulo": "Duplas secretas",
-        "regra": "O app sorteou duplas escondidas. Se os dois da dupla acertarem, os dois ganham {bonus} pontos.",
-        "selo": "Duplas secretas",
-        "sim": "Duplas secretas reveladas! Dupla em que os dois acertaram: +{bonus} para cada um.",
-        "nao": "Duplas secretas reveladas: nenhuma dupla acertou junta.",
-        "titulo2": "As duplas"
       }
     },
     "celularRotulo": "Celular"
@@ -375,8 +367,7 @@
       "semResposta": "Sem resposta: {lista}",
       "rodada": "Rodada dinâmica: {nome} ({situacao})",
       "rodadaSim": "aconteceu",
-      "rodadaNao": "não aconteceu",
-      "duplaPremiada": "(bônus)"
+      "rodadaNao": "não aconteceu"
     },
     "r3": {
       "titulo": "R3. Certeza x acerto",
@@ -508,8 +499,7 @@
       "consenso": "Consenso",
       "meta": "Meta da turma",
       "mare": "Contra a maré",
-      "tudo": "Tudo ou nada",
-      "duplas": "Duplas secretas"
+      "tudo": "Tudo ou nada"
     },
     "rodadaFora": "Alguma rodada ligada não entrou nesta partida: há mais rodadas ligadas que questões.",
     "grupoSom": "Som",
@@ -539,8 +529,7 @@
       "consenso": "Todos acertam: bônus para todos.",
       "meta": "A turma bate a meta de acertos: bônus para todos.",
       "mare": "Poucos acertam: quem acertou ganha o dobro.",
-      "tudo": "Certeza vale o triplo, para mais e para menos.",
-      "duplas": "Duplas escondidas: os dois acertam, os dois ganham."
+      "tudo": "Certeza vale o triplo, para mais e para menos."
     }
   },
   "resumo": {

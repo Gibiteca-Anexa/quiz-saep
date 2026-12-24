@@ -37,9 +37,8 @@ export function calcularRelatorios(partida, nomes = new Map()) {
       nivelNestaPartida: res.respostas ? nivelPorTaxa(res.taxa) : null,
       semResposta: res.linhas.filter(l => l.letra == null).map(l => l.placa),
       duracao_s: r.inicioEm && r.fimEm ? Math.round((r.fimEm - r.inicioEm) / 1000) : null,
-      // V4-7: rodada dinâmica desta questão (tipo, se aconteceu e as duplas sorteadas).
-      rodada: res.especial ? { tipo: res.especial.tipo, aconteceu: res.especial.aconteceu,
-        duplas: (res.especial.duplas || []).map(d => ({ nomes: d.placas.map(p => nome(p) || String(p)), premiada: d.premiada })) } : null };
+      // V4-7: rodada dinâmica desta questão (tipo e se aconteceu).
+      rodada: res.especial ? { tipo: res.especial.tipo, aconteceu: res.especial.aconteceu } : null };
   });
 
   // R3: turma

@@ -27,7 +27,7 @@ A preparação é guiada: uma janela por passo, com a barra de passos no alto (d
 5. **Configuração do quiz**: já vem pronta; três seções fechadas mostram o resumo do que está valendo, e só abre quem quer mudar. Dentro delas: número de questões (slider que começa no máximo), ordem, prazo e prorrogação (escolha rápida ou −/+), o que aparece na projeção (botões com ícone que acendem), as **rodadas dinâmicas** (todas desligadas no começo; cada uma ligada acontece uma vez, numa questão sorteada, nunca duas na mesma), tema visual (#padrão, #quiz-saep ou #Escolar), sons e os volumes em 3 sliders de mesa de som (música, efeitos de placar, comemoração).
 6. **Placas**: a lista de entrega abre num pop-up com duas colunas, #placa e estudante. Toque no número da placa de quem faltou (vira um X vermelho) e clique em **Confirmar lista**. Abre o pop-up do celular: leia o QR code; **Começar partida** acende quando o celular conecta. Sem celular, marque **Escanear com a webcam deste computador**: a webcam lê as placas no escaneamento, sem conexão entre aparelhos (no projetor aparece só uma prévia pequena com o contorno e o nome de quem foi lido).
 
-Rodadas dinâmicas (V4, bônus = metade dos pontos da questão): **O dobro ou nada** (última questão: acertou dobra o total da partida, errou zera), **Consenso** (todos que responderam acertaram = bônus para todos), **Meta da turma** (a turma bate a meta de acertos, 80% por padrão = bônus para todos que responderam), **Contra a maré** (só em questão difícil: menos de 30% acertam = quem acertou ganha o dobro), **Tudo ou nada** (certeza vale o triplo para mais e para menos; dúvida normal) e **Duplas secretas** (duplas sorteadas e reveladas no Resultado; os dois acertam = bônus aos dois; número ímpar = um trio).
+Rodadas dinâmicas (V4, bônus = metade dos pontos da questão): **O dobro ou nada** (última questão: acertou dobra o total da partida, errou zera), **Consenso** (todos que responderam acertaram = bônus para todos), **Meta da turma** (a turma bate a meta de acertos, 80% por padrão = bônus para todos que responderam), **Contra a maré** (só em questão difícil: menos de 30% acertam = quem acertou ganha o dobro) e **Tudo ou nada** (certeza vale o triplo para mais e para menos; dúvida normal).
 
 No celular, depois de ler o QR code, aparece "Conectando ao computador…" até conectar (com ajuda depois de 10 s); no PC, o QR pulsa enquanto espera.
 
@@ -95,7 +95,7 @@ Na página inicial, a placa **Testar animações**, em frente às duas portas, a
 
 - `js/pontuacao.js`: regras de pontos (níveis SAEP 200–1000, sem nível = 500, certeza 2P/−P, dúvida P/0, total para em zero).
 - `js/banco.js`: lê e confere o banco JSON; embaralha as alternativas.
-- `js/rodadas.js`: sorteio das rodadas dinâmicas e das duplas secretas (V4).
+- `js/rodadas.js`: sorteio das rodadas dinâmicas (V4).
 - `js/webcam.js`: leitura das placas pela webcam do PC (V4), com o mesmo leitor do celular.
 - `js/partida.js`: máquina de estados (apresentacao → questao → prorrogacao → escaneamento → resultado) e pontos de cada questão (só números de placa, sem nomes).
 - `js/resumo.js`: resumo da turma (medalhas, ranking geral, sequências, precisão, última partida) a partir dos anexos dos PDFs.

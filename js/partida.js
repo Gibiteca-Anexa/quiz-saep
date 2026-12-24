@@ -9,7 +9,7 @@
 
 import { embaralharAlternativas } from './banco.js';
 import { pontosDaQuestao, pontosDaResposta, aplicarAoTotal } from './pontuacao.js';
-import { sortearRodadas, sortearDuplas, bonusDe, LIMITE_MARE } from './rodadas.js';
+import { sortearRodadas, bonusDe, LIMITE_MARE } from './rodadas.js';
 
 export const FASES = ['apresentacao', 'questao', 'prorrogacao', 'escaneamento', 'resultado'];
 const LETRAS = ['A', 'B', 'C', 'D'];
@@ -24,7 +24,7 @@ export class Partida {
   // banco: retorno de lerBanco; questoes: lista (já na ordem do jogo);
   // placas: números de placa que participam; historico: Map idQuestao -> {respostas, acertos}
   // dobroOuNada: índices (0, 1, ...) das questões que são a rodada dinâmica "O dobro ou nada" (V3).
-  // rodadas (V4-7): tipos ligados na configuração ('dobro', 'consenso', 'meta', 'mare', 'tudo', 'duplas'); o app sorteia as questões.
+  // rodadas (V4-7): tipos ligados na configuração ('dobro', 'consenso', 'meta', 'mare', 'tudo'); o app sorteia as questões.
   // metaTurma: meta da rodada "Meta da turma" (fração, ex.: 0.8).
   constructor({ banco, questoes, placas, historico = new Map(), rnd = Math.random, embaralharAlt = true, dobroOuNada = [], rodadas = [], metaTurma = 0.8 }) {
     this.id = novoId();
@@ -44,10 +44,7 @@ export class Partida {
     this.rodadasFora = sorteio.fora;
     for (const [i, tipo] of sorteio.porIndice) if (!this.rodadas[i].especial) this.rodadas[i].especial = tipo;
     this.metaTurma = metaTurma;
-    for (const r of this.rodadas) {
-      r.dobro = r.especial === 'dobro';
-      if (r.especial === 'duplas') r.duplas = sortearDuplas(this.placas, rnd);
-    }
+    for (const r of this.rodadas) r.dobro = r.especial === 'dobro';
     this.indice = -1;
     this.fase = null;
   }
@@ -135,12 +132,6 @@ export class Partida {
     } else if (tipo === 'mare') {
       especial.aconteceu = taxa != null && acertos > 0 && taxa < LIMITE_MARE;
       if (especial.aconteceu) for (const b of base) if (b.correta) { b.bonus = b.delta; } // ganha o dobro
-    } else if (tipo === 'duplas') {
-      const certo = new Map(base.map(b => [b.placa, b.correta === true]));
-      especial.duplas = r.duplas.map(g => ({ placas: g, premiada: g.length > 1 && g.every(x => certo.get(x)) }));
-      especial.aconteceu = especial.duplas.some(d => d.premiada);
-      const premiados = new Set(especial.duplas.filter(d => d.premiada).flatMap(d => d.placas));
-      for (const b of base) if (premiados.has(b.placa)) b.bonus = especial.bonus;
     } else if (tipo === 'tudo' || tipo === 'dobro') {
       especial.aconteceu = respostas > 0;
     }

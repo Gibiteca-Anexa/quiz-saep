@@ -734,6 +734,23 @@ body.celular .toast { bottom: auto; top: calc(64px + env(safe-area-inset-top)); 
 .porta.sobre { border-color: var(--cor-primaria); border-style: dashed; box-shadow: 0 0 0 2px var(--cor-primaria); }
 @media (prefers-reduced-motion: reduce) { .porta { transition: none; } .porta:hover { transform: none; } }
 
+/* Placa "em obras" (V6), por cima das duas portas: leva ao teste das animações. Usa as cores da sinalização de obras do CONTRAN
+   (fundo laranja, orla e símbolo pretos) em qualquer tema. Só a placa recebe o mouse: em volta dela, continua valendo a porta. */
+#tela-inicio { overflow: clip; }
+.portas { position: relative; }
+.obras { --l: clamp(104px, 14vw, 210px); --laranja: #f58220; position: absolute; z-index: 5; left: 50%; bottom: -8px; translate: -50% 0; display: grid; justify-items: center; color: #17130f; text-decoration: none; pointer-events: none; }
+.obras svg { display: block; width: var(--l); overflow: visible; filter: drop-shadow(0 4px 0 rgba(23, 19, 15, .25)); }
+.obras .fundo { fill: var(--laranja); pointer-events: auto; }
+.obras .orla { fill: none; stroke: currentColor; stroke-width: 6; }
+.obras .desenho { fill: currentColor; }
+.obras .t path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.obras .t path.laranja { stroke: var(--laranja); }
+.obras b { width: calc(var(--l) * .92); margin-top: calc(var(--l) * .02); padding: calc(var(--l) * .035) 0 calc(var(--l) * .04); pointer-events: auto; text-align: center; text-transform: uppercase; letter-spacing: .03em; font: 800 calc(var(--l) * .108)/1.02 'Atkinson Hyperlegible Next', sans-serif;
+  background: var(--laranja); border-radius: calc(var(--l) * .05); box-shadow: inset 0 0 0 calc(var(--l) * .014) var(--laranja), inset 0 0 0 calc(var(--l) * .034) currentColor, 0 4px 0 rgba(23, 19, 15, .25); }
+.obras i { position: absolute; z-index: -1; left: 50%; top: 20%; bottom: -100vh; width: calc(var(--l) * .075); translate: -50% 0; background: linear-gradient(90deg, #8b929c, #d5d9df 45%, #777e88); border-radius: 3px 3px 0 0; } /* o poste, até o chão */
+.obras:focus-visible { outline: 4px solid var(--cor-primaria); outline-offset: 6px; border-radius: calc(var(--l) * .05); }
+@media (max-width: 800px) { .obras { --l: 140px; position: relative; left: auto; bottom: auto; translate: none; grid-column: 1 / -1; justify-self: center; } } /* portas uma embaixo da outra: a placa vem depois delas */
+
 #tela-criar .lista-q { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 #tela-criar .lista-q li { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 4px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--janela-linha); border-radius: var(--raio-pequeno); background: #fffdf8; }
 #tela-criar .lista-q .cod { font-family: var(--fonte-numeros); font-weight: 700; font-size: var(--t1); }

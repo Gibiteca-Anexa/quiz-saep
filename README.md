@@ -62,6 +62,16 @@ Formato da matriz (`quiz-saep-matriz`):
 ```
 Palavra-chave casa a palavra inteira; `*` no fim casa o começo da palavra; `|2` dá peso 2; acento e maiúscula não importam. A capacidade é a de maior pontuação (conhecimentos somados); fica **incerta** se fizer menos que `minimo` ou não passar a segunda colocada em `vantagem` vezes.
 
+## Teste de animações (`animacoes/`)
+
+Na página inicial, a placa **Testar animações**, em frente às duas portas, abre a página que mostra todas as animações do storyboard (V6). Cada animação é um cartão, com os personagens que já a fazem lado a lado: o `#1: Carro`, a `#0: Base` (a placa) e quem vier depois. O que falta aparece como "Ainda não feita".
+
+- Clique em uma animação para ver em tamanho grande, pausar, andar quadro a quadro, ver em câmera lenta e no tamanho do placar. Ao lado fica o que ela precisa mostrar para estar pronta.
+- **Aprovar** e **Refazer** (com o que mudar) ficam guardados neste navegador. **Copiar o que marquei** junta tudo em um texto para colar na conversa. Se o vídeo muda, a marca dele deixa de valer.
+- No teclado, na vista grande: ← e → trocam de animação, espaço pausa, A aprova, R pede para refazer.
+- Os vídeos são protótipos. No quiz, cada animação vira uma folha de sprites (`js/sprites.js`). A página fica fora da lista do `sw.js`, que também vai para o celular.
+- Personagem novo: uma pasta `animacoes/pNN/` com `lista.json` e os vídeos, e uma linha em `config/animacoes.json`. O código não muda.
+
 ## Onde mudar cada coisa (sem mexer no código)
 
 | O quê | Arquivo |
@@ -71,6 +81,7 @@ Palavra-chave casa a palavra inteira; `*` no fim casa o começo da palavra; `|2`
 | **Arte dos personagens** (um por placa) | `config/personagens.json` + imagens em `tema/personagens/` (o formato está explicado no próprio arquivo). Sem imagem, a placa aparece como um boneco em branco |
 | **Animação dos personagens** (sprites tirados do modelo 3D) | `config/personagens.json`, campo `sprites`: um `tema/personagens/pNN_sprites.json` e as folhas que ele cita (o formato está no alto de `js/sprites.js`; `npm test` confere as medidas e o peso). Quem não tem folhas usa a imagem parada, com o movimento do app |
 | **Efeitos do tema de um personagem** (poeira, chama, fumaça, placa de trânsito) | `config/personagens.json`, campo `efeitos`, por situação; os desenhos ficam em `tema/personagens/`. Quem não tem `efeitos` só faz os movimentos comuns |
+| **Página de teste das animações**: storyboard e quem aparece | `config/animacoes.json`; o que cada personagem já faz, em `animacoes/pNN/lista.json` |
 | Movimento dos bonecos (9 categorias: espera, confirmação, ganho, perda, sequência, conquista, evento, ausência, retrato) | `css/bonecos.css`. Quem tem sprites mexe o próprio corpo, e daqui vem só o que é do palco: a ola, a arrancada do +2 min e o pulinho da comemoração. As alturas usam `--u` (1/64 da largura do boneco), nunca `px`, para valer em qualquer tamanho de tela |
 | Colégios, cursos e séries | `config/escolas.json` |
 | Palavras-chave do gerador por curso (capacidade automática) | `config/palavras-chave/<curso>.json` |
@@ -94,6 +105,9 @@ Palavra-chave casa a palavra inteira; `*` no fim casa o começo da palavra; `|2`
 - `js/bonecos.js`: bonecos das placas (arte de `config/personagens.json` ou boneco em branco), retratos e a plateia da turma. O app move o boneco e recorta o rosto das listas (ou usa `rosto`). Quem tem sprites aparece animado; os outros, com a imagem parada. A figura é separada da base, então um movimento pode levar o boneco para fora dela sem mexer no número.
 - `js/sprites.js`: toca as folhas de sprites em `<bn-sprite>` (canvas): qual animação em cada situação, o caminho do pulo, a poeira no chão e a folha reduzida para o tamanho da tela. Só o PC baixa as folhas, as da turma e antes da partida; o celular e o "reduzir movimento" ficam com a imagem parada.
 - `js/situacoes.js`: quando um boneco entra em sequência (velocidade de 0 a 5), quando há momento de herói (limites em `config/padrao.json`, `heroi`) e qual é a reação de cada um no Placar.
+- `js/obras.js`: o desenho da placa "em obras" da página inicial, que se mexe com o mouse em cima.
+- `js/animacoes/`: página de teste das animações. `app-animacoes.js` (cartões, filtro, vista grande), `cenas.js` (toca o vídeo do personagem ou desenha a base, com os mesmos comandos) e `marcas.js` (aprovada ou refazer, guardado no navegador). Visual em `css/animacoes.css`.
+- `js/base/`: a `#0: Base` e as animações dela, desenhadas em canvas (`base.js`, `numero.js`, `brasil.js`, `glifos.js`, `rodadas.js`, `turma.js`; `ensaio.js` é o boneco que marca o lugar do personagem). Por enquanto, só a página de teste usa.
 - `js/icones.js`: ícones do app (celular, webcam, insígnias), no lugar de emojis.
 - `js/pavio.js`: barra de tempo em pavio (canvas; respeita "reduzir movimento" e a pausa).
 - `js/turma.js`: lista de nomes (salva só no `localStorage` do PC).

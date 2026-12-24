@@ -1,6 +1,6 @@
 // Guarda os arquivos do app no aparelho para abrir sem internet depois da primeira visita.
 // Ao publicar uma versão nova, mude VERSAO para o navegador baixar tudo de novo.
-const VERSAO = 'quiz-saep-v6.1-sem-duplas-2026-12-24';
+const VERSAO = 'quiz-saep-v6.2-animacoes-2026-12-24';
 // As folhas de sprites (tema/personagens/*_sprites.json) ficam fora da lista de propósito: esta lista também vai para o celular,
 // que não usa sprites. O PC baixa as da turma antes da partida, e elas ficam guardadas do mesmo jeito (veja o fetch, no fim).
 // A página de teste das animações (animacoes/) também fica fora: são vídeos e folhas pesadas, e só o PC abre.

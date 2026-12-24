@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="padrao">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz SAEP · Teste de animações</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../tema/icones/icone.svg" type="image/svg+xml">
+<!-- Mesmo visual do quiz, no tema escolhido lá: cores e fontes em tema/; layout em css/app.css; o que é só desta página em css/animacoes.css -->
+<link rel="stylesheet" href="../tema/fontes-app.css">
+<link rel="stylesheet" href="../tema/tema.css">
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="../css/animacoes.css">
+<link rel="stylesheet" href="../tema/tema-escolar.css">
+<link rel="stylesheet" href="../tema/tema-padrao.css">
+</head>
+<body class="pc animacoes">
+
+<!-- Página de teste das animações (V6): a placa "em obras" da página inicial traz para cá.
+     Um cartão por animação do storyboard (config/animacoes.json), com todos os personagens que já a fazem lado a lado.
+     Personagem novo: pasta com lista.json e vídeos, e uma linha em config/animacoes.json. Código em js/animacoes/. -->
+<section class="tela" id="tela-animacoes">
+  <header class="prep-topo">
+    <div class="marca"><h1 data-t="animacoes.titulo"></h1><p class="sub" data-t="animacoes.slogan"></p></div>
+    <a class="btn fino" href="../" data-t="inicio.voltar"></a>
+  </header>
+  <div class="an-barra">
+    <div class="an-quem" id="an-quem" role="group" data-t-aria="animacoes.quem"></div>
+    <label class="an-mostrar"><span data-t="animacoes.mostrar"></span> <select id="an-mostrar"></select></label>
+    <button class="btn fino toggle" id="an-lenta" aria-pressed="false" data-t="animacoes.lenta"></button>
+    <button class="btn fino" id="an-copiar" hidden></button>
+  </div>
+  <div class="an-corpo">
+    <nav class="an-indice" id="an-indice" data-t-aria="animacoes.momentos"></nav>
+    <main id="an-lista"></main>
+  </div>
+</section>
+
+<!-- Uma animação em tamanho grande: pausa, câmera lenta, quadro a quadro, e a marca de aprovada ou refazer -->
+<dialog class="an-palco" id="an-palco" aria-labelledby="pal-nome">
+  <header class="pal-topo">
+    <h2 id="pal-nome"></h2>
+    <div class="pal-quem" id="pal-quem" role="group" data-t-aria="animacoes.quem"></div>
+    <button class="btn-icone" id="pal-fechar" data-t-aria="animacoes.fechar" data-t-title="animacoes.fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  <div class="pal-corpo">
+    <div class="pal-grande">
+      <div class="an-tela" id="pal-tela"></div>
+      <div class="pal-regua">
+        <button class="btn fino" id="pal-volta" data-t-aria="animacoes.quadroAntes" data-t-title="animacoes.quadroAntes"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 5v14L7 12z"/></svg></button>
+        <button class="btn fino pal-toca" id="pal-toca"></button>
+        <button class="btn fino" id="pal-anda" data-t-aria="animacoes.quadroDepois" data-t-title="animacoes.quadroDepois"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l10-7z"/></svg></button>
+        <input type="range" id="pal-tempo" min="0" value="0" step="1" data-t-aria="animacoes.tempo">
+        <output id="pal-hora" for="pal-tempo"></output>
+      </div>
+      <div class="pal-ajustes">
+        <button class="btn fino toggle" id="pal-lenta" aria-pressed="false" data-t="animacoes.lenta"></button>
+        <button class="btn fino toggle" id="pal-pequena" aria-pressed="false" data-t="animacoes.pequena"></button>
+        <label id="pal-numero"><span data-t="animacoes.numero"></span> <input type="number" id="pal-n" min="1" max="45" value="23" inputmode="numeric"></label>
+      </div>
+    </div>
+    <div class="pal-lado">
+      <p class="pal-fala" id="pal-fala"></p>
+      <div id="pal-versoes"></div>
+      <p class="pal-pronta" id="pal-pronta"></p>
+      <ol class="pal-quadros" id="pal-quadros"></ol>
+      <p class="pal-quando" id="pal-quando"></p>
+      <div class="pal-marca">
+        <button class="btn" id="pal-ok"></button>
+        <button class="btn" id="pal-refazer"></button>
+        <textarea id="pal-nota" rows="2" hidden data-t-aria="animacoes.nota" data-t-placeholder="animacoes.nota"></textarea>
+      </div>
+      <div class="pal-passa">
+        <button class="btn fino" id="pal-antes" data-t="animacoes.anterior"></button>
+        <button class="btn fino" id="pal-proxima" data-t="animacoes.proxima"></button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="../js/animacoes/app-animacoes.js"></script>
+</body>
+</html>

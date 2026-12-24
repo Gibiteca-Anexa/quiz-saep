@@ -708,7 +708,8 @@
     "criar": "Utilize as suas próprias perguntas",
     "criarArrastar": "ou arraste aqui o PDF do seu banco",
     "criarNome": "Criar perguntas",
-    "voltar": "Início"
+    "voltar": "Início",
+    "testarAnimacoes": "Testar animações"
   },
   "criar": {
     "passosAria": "Passos do Criar perguntas",
@@ -898,5 +899,36 @@
     "erroLeitor": "Não foi possível carregar o leitor de placas.",
     "botao": "Webcam",
     "naPartida": "A webcam deste computador lê as placas no escaneamento."
+  },
+  "animacoes": {
+    "titulo": "Teste de animações",
+    "slogan": "Cada animação do quiz, com todos os personagens que já a fazem. Clique em uma para ver em tamanho grande.",
+    "quem": "Personagens",
+    "momentos": "Momentos do quiz",
+    "feitas": "{n} de {total}",
+    "mostrar": "Mostrar",
+    "filtros": { "todas": "Todas", "conferir": "Para conferir", "refazer": "Para refazer", "ok": "Aprovadas", "falta": "Ainda não feitas" },
+    "selos": { "ok": "Aprovada", "refazer": "Refazer", "conferir": "Conferir", "falta": "" },
+    "marcar": { "ok": "Aprovar", "refazer": "Refazer" },
+    "lenta": "Câmera lenta",
+    "copiar": "Copiar o que marquei ({n})",
+    "copiado": "Copiado. Agora é só colar na conversa.",
+    "nada": "Nenhuma animação aqui. Mude o que está em Mostrar.",
+    "falta": "Ainda não feita",
+    "parada": "A base fica parada",
+    "abrir": "{nome}: ver em tamanho grande",
+    "fechar": "Fechar",
+    "pausar": "Pausar",
+    "tocar": "Tocar",
+    "quadroAntes": "Quadro anterior",
+    "quadroDepois": "Próximo quadro",
+    "tempo": "Tempo da animação",
+    "hora": "{s} s",
+    "pequena": "Tamanho do placar",
+    "numero": "Número na placa",
+    "pronta": "Está pronta quando",
+    "nota": "O que mudar?",
+    "anterior": "← Anterior",
+    "proxima": "Próxima →"
   }
 }

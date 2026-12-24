@@ -1,6 +1,6 @@
 // O número da placa em movimento. Usa o contorno dos algarismos (glifos.js), no mesmo lugar do número gravado.
 // Cada animação devolve { num: {...} } na pose, e o base.js chama desenharNumero no lugar do número parado.
-// Aqui ficam o número aceso e as contas dos algarismos. As cenas brasileiras (TV, senha, ônibus, vela e outras) estão no brasil.js.
+// Aqui ficam o número aceso e as contas dos algarismos. As cenas brasileiras (TV antiga, ônibus, vela, figurinha e outras) estão no brasil.js, e o nome das rodadas, no dizeres.js.
 // Medidas em pontos da figura (144 x 96), como no base.js.
 import { GLIFOS, JUNTA } from './glifos.js';
 import { naPlaca, contorno } from './base.js';

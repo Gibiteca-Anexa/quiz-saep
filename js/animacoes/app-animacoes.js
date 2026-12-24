@@ -162,7 +162,7 @@ function ligar() {
   $('pal-quem').addEventListener('click', ev => { const b = ev.target.closest('[data-placa]'); if (b) abrirPalco(G.a.cod, +b.dataset.placa); });
   $('pal-versoes').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.mov) { G.qual = +b.dataset.mov; G.versao = G.movs[G.qual].comeca; } else G.versao = +b.dataset.versao; G.anda = true; tocarNoPalco(); });
   $('pal-toca').addEventListener('click', () => pausar(G.anda)); $('pal-volta').addEventListener('click', () => passo(-1)); $('pal-anda').addEventListener('click', () => passo(1));
-  $('pal-tempo').addEventListener('input', ev => { pausar(); G.toca.ir(+ev.target.value / QPS); $('pal-hora').textContent = t('animacoes.hora', { s: (ev.target.value / QPS).toFixed(2).replace('.', ',') }); });
+  $('pal-tempo').addEventListener('input', ev => { const s = ev.target.value / QPS; pausar(); G.toca.ir(s); $('pal-hora').textContent = t('animacoes.hora', { s: s.toFixed(2).replace('.', ',') }); }); // lê antes de pausar: a pausa redesenha a régua
   $('pal-pequena').addEventListener('click', ev => { const on = ev.currentTarget.getAttribute('aria-pressed') !== 'true'; ev.currentTarget.setAttribute('aria-pressed', on); $('pal-tela').classList.toggle('pequena', on); });
   $('pal-n').addEventListener('change', ev => { G.numero = Math.min(45, Math.max(1, Math.round(+ev.target.value) || 1)); ev.target.value = G.numero; if (G.toca) { G.toca.numero = G.numero; if (G.toca.desenhar) G.toca.desenhar(); } });
   $('pal-ok').addEventListener('click', () => marcarAtual('ok')); $('pal-refazer').addEventListener('click', () => marcarAtual('refazer'));

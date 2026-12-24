@@ -31,8 +31,16 @@ export const TURMA = {
   },
   // O aviso de rodada especial: todos os números acendem no mesmo instante, duas vezes.
   aviso: { dura: () => 1.8, pose: t => MOVIMENTOS.acende.pose(t, { jeito: 'pulsa' }) },
-  // O letreiro de ônibus em todas as bases ao mesmo tempo: os números correm e cada um para no seu.
-  letreiro: { dura: () => 3, pose: t => MOVIMENTOS.onibus.pose(t) },
+  // O nome da rodada no letreiro de ônibus de todas as bases, no mesmo instante. rodada: 'dobro', 'consenso', 'meta', 'mare' ou 'tudo'
+  letreiro: { dura: ({ rodada } = {}) => MOVIMENTOS.onibus.dura({ rodada }), pose: (t, { rodada } = {}) => MOVIMENTOS.onibus.pose(t, { rodada }) },
+  // As placas viram como figurinhas no bafo e mostram o nome da rodada. Cada rodada vira do seu jeito, e todas desviram juntas.
+  // dobro: metade da turma, e depois a outra metade · consenso e tudo: todas no mesmo instante · meta: uma depois da outra · mare: a onda vem ao contrário, da direita para a esquerda
+  bafo: {
+    espera: ({ rodada = 'dobro', c = 0, l = 0, cols = 15 }) => ({ dobro: (c + l) % 2 * .5, meta: c * .75 / cols + l * .07, mare: (cols - 1 - c) * .75 / cols + l * .07 })[rodada] || 0,
+    ultima: ({ rodada = 'dobro', linhas = 3 }) => ({ dobro: .5, meta: .75 + linhas * .07, mare: .75 + linhas * .07 })[rodada] || 0,
+    dura(op = {}) { return this.ultima(op) + MOVIMENTOS.bafoRodada.dura(op); },
+    pose(t, op = {}) { const d = this.espera(op); return MOVIMENTOS.bafoRodada.pose(t - d, { rodada: op.rodada, fica: 1.9 + this.ultima(op) - d }); },
+  },
   // Quadrilha: as vizinhas inclinam para lados contrários, trocam e param juntas.
   quadrilha: { dura: () => 2.4, pose(t, { c = 0, l = 0 } = {}) { const p = (c + l) % 2 ? 1 : -1, k = min(3, floor(t / .52)); return t <= 0 || t >= 2.1 ? {} : { ...MOVIMENTOS.gangorra.pose((t - k * .52) * 1.3, { lado: p * (k % 2 ? -1 : 1), graus: 11 }), dono: {} }; } },
   // Batucada: uma começa, as vizinhas entram no ritmo, e no fim a turma inteira bate junto. De longe, cada batida é um pulinho que cai no tempo. sozinha: quem começa

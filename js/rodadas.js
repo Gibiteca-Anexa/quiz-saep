@@ -7,7 +7,7 @@
 
 import { NIVEIS } from './pontuacao.js';
 
-export const TIPOS = ['dobro', 'consenso', 'meta', 'mare', 'tudo', 'duplas'];
+export const TIPOS = ['dobro', 'consenso', 'meta', 'mare', 'tudo'];
 export const LIMITE_MARE = 0.3; // Contra a maré: menos de 30% acertam
 
 // Posição do nível: sem nível = 0 (abaixo de muito fácil).
@@ -26,7 +26,7 @@ export function sortearRodadas(ligadas, rodadas, rnd = Math.random) {
   // O dobro ou nada: última questão (V3).
   if (set.has('dobro') && n > 0) porIndice.set(n - 1, 'dobro');
   // Contra a maré primeiro: precisa da questão mais difícil, que ainda está livre.
-  const ordem = ['mare', 'consenso', 'meta', 'tudo', 'duplas'].filter(x => set.has(x));
+  const ordem = ['mare', 'consenso', 'meta', 'tudo'].filter(x => set.has(x));
   for (const tipo of ordem) {
     let lugares = rodadas.map((r, i) => i).filter(livre);
     if (tipo === 'mare' && lugares.length) {
@@ -37,15 +37,4 @@ export function sortearRodadas(ligadas, rodadas, rnd = Math.random) {
     porIndice.set(sortear(lugares), tipo);
   }
   return { porIndice, fora };
-}
-
-// Duplas secretas: sorteadas entre as placas da partida. Número ímpar: a última dupla vira trio
-// (ESCOLHA DE CLAUDE, a confirmar: o trio ganha o bônus se os três acertarem).
-export function sortearDuplas(placas, rnd = Math.random) {
-  const l = [...placas];
-  for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
-  const grupos = [];
-  for (let i = 0; i + 1 < l.length; i += 2) grupos.push([l[i], l[i + 1]]);
-  if (l.length % 2 === 1) { if (grupos.length) grupos[grupos.length - 1].push(l[l.length - 1]); else grupos.push([l[0]]); }
-  return grupos;
 }

@@ -122,8 +122,8 @@
 [data-tema="padrao"] .apres-pips .pip.cheio { background: var(--cor-selo); }
 [data-tema="padrao"] .apres-dobro { border-width: 4px; background: #fff; }
 [data-tema="padrao"] .dobro-titulo { color: #a24a00; }
-[data-tema="padrao"] .apresentacao:is([data-especial="consenso"], [data-especial="meta"], [data-especial="duplas"], [data-especial="mare"]) .apres-dobro { background: #fff8e1; }
-[data-tema="padrao"] .apresentacao:is([data-especial="consenso"], [data-especial="meta"], [data-especial="duplas"], [data-especial="mare"]) .dobro-titulo, [data-tema="padrao"] .rolo .frase.aconteceu { color: #7a5200; }
+[data-tema="padrao"] .apresentacao:is([data-especial="consenso"], [data-especial="meta"], [data-especial="mare"]) .apres-dobro { background: #fff8e1; }
+[data-tema="padrao"] .apresentacao:is([data-especial="consenso"], [data-especial="meta"], [data-especial="mare"]) .dobro-titulo, [data-tema="padrao"] .rolo .frase.aconteceu { color: #7a5200; }
 
 /* Placar e pódio */
 [data-tema="padrao"] .placar-titulo { color: var(--cor-texto); }

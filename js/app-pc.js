@@ -51,7 +51,7 @@ const S = {
   turmasFora: new Set(), // V4-9: turmas dos relatórios que ficam fora das barras, do resumo e das insígnias
   escolas: { series: [], colegios: [] }, histAlt: false, fontes: new Map(), insig: new Map(), novas: [], tema: 'padrao',
 };
-const RODADAS_SORTEADAS = ['consenso', 'meta', 'mare', 'tudo', 'duplas'];
+const RODADAS_SORTEADAS = ['consenso', 'meta', 'mare', 'tudo'];
 const camposDaPartida = () => ['n-questoes', 'filtro-niveis', 'k-embaralhar', 'k-dobro', ...RODADAS_SORTEADAS.map(x => 'k-r-' + x)].map($);
 const TEMAS = ['padrao', 'quiz-saep', 'escolar'];
 
@@ -1335,7 +1335,6 @@ function desenharFaixa() {
     if (res.especial) {
       const e = res.especial;
       itens.push(`<p class="frase${e.aconteceu ? ' aconteceu' : ''}" data-especial="${e.tipo}">${esc(textoRodada(r, e.aconteceu ? 'sim' : 'nao'))}</p>`);
-      if (e.tipo === 'duplas') for (const d of [...e.duplas].sort((a, b) => !!b.premiada - !!a.premiada)) itens.push(`<span class="chip dupla${d.premiada ? ' certo' : ''}">${d.placas.map(x => nomeHTML(x)).join(' <i class="dupla-e">+</i> ')}${d.premiada ? ` <b>+${e.bonus.toLocaleString('pt-BR')}</b>` : ''}</span>`);
     }
     for (const x of S.novas) itens.push(`<span class="chip insig-nova${TEMPORARIAS.has(x.tipo) ? ' temporaria' : ''}">${icone(x.tipo)} ${nomeHTML(x.placa, true)} <small>${esc(t('insignias.' + x.tipo + '.nome'))}</small></span>`);
     if (S.proj.acertou || S.proj.ganhos) {

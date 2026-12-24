@@ -1,10 +1,10 @@
-// V4 (19/12): rodadas dinâmicas (Consenso, Meta da turma, Contra a maré, Tudo ou nada, Duplas secretas).
+// V4 (19/12): rodadas dinâmicas (Consenso, Meta da turma, Contra a maré, Tudo ou nada).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { lerBanco } from '../js/banco.js';
 import { Partida } from '../js/partida.js';
-import { sortearRodadas, sortearDuplas } from '../js/rodadas.js';
+import { sortearRodadas } from '../js/rodadas.js';
 
 const banco = () => lerBanco(readFileSync(new URL('../exemplo/banco-exemplo.json', import.meta.url), 'utf8'));
 function jogar(p, respostas) {
@@ -25,8 +25,8 @@ function umaQuestao(tipo, placas = [1, 2, 3, 4], extra = {}) {
 test('sorteio: uma questão por rodada, nunca duas na mesma, dobro na última, maré na mais difícil', () => {
   const rod = [{ nivel: 'facil' }, { nivel: 'dificil' }, { nivel: null }, { nivel: 'media' }, { nivel: 'muito_facil' }, { nivel: null }];
   for (let k = 0; k < 50; k++) {
-    const { porIndice, fora } = sortearRodadas(['dobro', 'consenso', 'meta', 'mare', 'tudo', 'duplas'], rod);
-    assert.equal(porIndice.size, 6); assert.deepEqual(fora, []);
+    const { porIndice, fora } = sortearRodadas(['dobro', 'consenso', 'meta', 'mare', 'tudo'], rod);
+    assert.equal(porIndice.size, 5); assert.deepEqual(fora, []);
     assert.equal(porIndice.get(5), 'dobro');
     assert.equal([...porIndice].find(([, t]) => t === 'mare')[0], 1);
   }
@@ -94,21 +94,27 @@ test('Tudo ou nada: certeza vale o triplo para mais e para menos; dúvida normal
   assert.equal(p.totais.get(4), Math.max(0, 5000 - 3 * P));
 });
 
-test('Duplas secretas: sorteio cobre todos; os dois acertam = bônus aos dois', () => {
-  const g = sortearDuplas([1, 2, 3, 4, 5]);
-  assert.deepEqual(g.flat().sort(), [1, 2, 3, 4, 5]);
-  assert.equal(g.length, 2); assert.equal(g[1].length, 3, 'ímpar vira trio');
-  const p = umaQuestao('duplas', [1, 2, 3, 4]);
+test('rodada arquivada (24/12): configuração e relatório antigos com "duplas" ainda abrem', async () => {
+  const { calcularRelatorios } = await import('../js/relatorios.js');
+  const { gerarPDF, lerAnexo } = await import('../js/pdf.js');
+  const { somarHistorico } = await import('../js/pontuacao.js');
+  const { resumirTurma } = await import('../js/resumo.js');
+  const { calcularInsignias } = await import('../js/insignias.js');
+  // Configuração antiga: a rodada que não existe mais é ignorada e a questão joga normal.
+  const p = umaQuestao('duplas', [1, 2]);
+  assert.equal(p.rodada.especial, null); assert.deepEqual(p.rodadasFora, []);
   const P = p.rodada.P;
-  const [d1, d2] = p.rodada.duplas;
-  const r = jogar(p, [[d1[0], true, false], [d1[1], true, true], [d2[0], true, false], [d2[1], false, false]]);
-  assert.equal(r.especial.aconteceu, true);
-  assert.equal(p.totais.get(d1[0]), 2 * P + P / 2);
-  assert.equal(p.totais.get(d1[1]), P + P / 2);
-  assert.equal(p.totais.get(d2[0]), 2 * P, 'parceiro errou: sem bônus');
-  assert.equal(r.especial.duplas.filter(d => d.premiada).length, 1);
-  const h = p.resumoParaHistorico();
-  assert.equal(Object.values(h.questoes)[0].rodada, 'duplas');
+  jogar(p, [[1, true, false], [2, true, true]]);
+  assert.equal(p.totais.get(1), 2 * P); assert.equal(p.totais.get(2), P);
+  // Relatório antigo: o anexo do PDF guarda "rodada": "duplas" na questão.
+  p.avancar();
+  const antiga = p.resumoParaHistorico('T'), id = Object.keys(antiga.questoes)[0];
+  antiga.questoes[id].rodada = 'duplas';
+  const bytes = await gerarPDF({ partida: p, rel: calcularRelatorios(p), historico: [antiga], t: k => k, turmaNome: 'T', escola: {} });
+  const lidas = await lerAnexo(bytes);
+  assert.equal(lidas[0].questoes[id].rodada, 'duplas');
+  assert.equal(somarHistorico(lidas).get(id).acertos, 2);
+  assert.ok(resumirTurma(lidas)); assert.ok(calcularInsignias(lidas));
 });
 
 test('TURN de reserva: servidores incompletos são ignorados, os completos ficam', async () => {
@@ -125,12 +131,12 @@ test('TURN de reserva: servidores incompletos são ignorados, os completos ficam
 test('relatório: rodada dinâmica aparece na questão e o PDF é gerado', async () => {
   const { calcularRelatorios } = await import('../js/relatorios.js');
   const { gerarPDF } = await import('../js/pdf.js');
-  const p = umaQuestao('duplas', [1, 2, 3]);
+  const p = umaQuestao('consenso', [1, 2, 3]);
   jogar(p, [[1, true, false], [2, true, false], [3, true, true]]);
   p.avancar();
   const rel = calcularRelatorios(p, new Map([[1, 'Ana'], [2, 'Bia']]));
-  assert.equal(rel.questoes[0].rodada.tipo, 'duplas');
-  assert.equal(rel.questoes[0].rodada.duplas.flatMap(d => d.nomes).length, 3);
+  assert.equal(rel.questoes[0].rodada.tipo, 'consenso');
+  assert.equal(rel.questoes[0].rodada.aconteceu, true);
   const bytes = await gerarPDF({ partida: p, rel, historico: [], t: k => k, turmaNome: 'T', escola: {} });
   assert.ok(bytes.length > 1000);
 });

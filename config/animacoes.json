@@ -78,7 +78,7 @@
 { "n": "14", "nome": "Sequência de certezas", "quando": "Aparece no lugar da espera, enquanto ele acerta com certeza várias vezes seguidas.", "animacoes": [
   {"cod":"14A","nome":"Nível 1, aquecendo","fala":"Estou pegando o jeito","quadros":["Pose de espera, um pouco mais alto.","Sobe e desce no ritmo, sem sair do lugar.","Aparece um efeito pequeno do tema.","Volta ao quadro 1, sem parar."],"pronta":"É mais viva que a 01A. Repete sem emenda."},
   {"cod":"14B","nome":"Nível 2, embalado","fala":"Ninguém me para","quadros":["Já está no ritmo.","O movimento fica mais largo e rápido.","O efeito cresce, e a parte solta balança.","Volta ao quadro 1, sem parar."],"pronta":"Ao lado da 14A, é a mais rápida."},
-  {"cod":"14C","nome":"Nível 3, imparável","fala":"Estou pegando fogo","quadros":["Em velocidade máxima.","Inclina para a frente com a velocidade.","O efeito chega ao máximo no que dá velocidade a ele.","Volta ao quadro 1, sem parar."],"pronta":"É a espera mais forte do quiz. O corpo dele nunca fica em chamas."}
+  {"cod":"14C","nome":"Nível 3, imparável","fala":"Estou pegando fogo","quadros":["Em velocidade máxima.","Faz a manobra mais veloz dele, sem sair da base.","O efeito chega ao máximo no rastro que ele deixa.","Volta ao quadro 1, sem parar."],"pronta":"É a espera mais forte do quiz. O corpo dele nunca fica em chamas."}
 ] },
 { "n": "15", "nome": "Sequência interrompida", "quando": "Aparece quando ele erra depois de uma sequência.", "animacoes": [
   {"cod":"15A","nome":"Perde o embalo","fala":"Acabou a sequência","quadros":["Vem no ritmo da sequência.","Um aviso do tema manda diminuir.","Desacelera, e o efeito some aos poucos.","Para na pose de espera, tranquilo."],"pronta":"Parece uma parada, e não um tombo."},

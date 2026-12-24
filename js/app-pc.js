@@ -29,6 +29,7 @@ import { Webcam, listarCameras } from './webcam.js';
 import { icone } from './icones.js';
 import { carregarPersonagens, ajustarRetratos, boneco, retrato, plateia, sortearPulo, bordaoDe, efeitoDe, avisoDe, baixarImagens, baixarSprites } from './bonecos.js';
 import { ritmoDaTurma, heroisDaQuestao, situacaoNoPlacar } from './situacoes.js';
+import { ligarPlaca } from './obras.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1843,6 +1844,7 @@ async function iniciar() {
   await carregarCursos();
   await Promise.all([Som.carregarSons(), carregarFontes(), carregarPersonagens()]);
   ajustarRetratos();
+  ligarPlaca($('obras')); // placa "em obras" da página inicial (V6)
   const prateleira = [2, 38, 14, 45, 1, 22, 31, 7, 26, 41];
   $('inicio-bonecos').innerHTML = prateleira.map((n, i) => boneco(n, { i })).join('');
   baixarSprites(prateleira, 'p', ['espera']).then(() => prateleira.forEach((n, i) => { const b = boneco(n, { i }); if (b.includes('<bn-sprite')) $('inicio-bonecos').children[i].outerHTML = b; }));

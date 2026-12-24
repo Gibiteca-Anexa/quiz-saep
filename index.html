@@ -55,6 +55,17 @@
       <span class="rotulo" data-t="inicio.criar"></span>
       <span class="dica-arrastar" data-t="inicio.criarArrastar"></span>
     </button>
+    <!-- Placa "em obras" (V6), por cima das portas: leva ao teste das animações. O desenho se mexe com o mouse em cima (js/obras.js) -->
+    <a class="obras" id="obras" href="animacoes/">
+      <i></i>
+      <svg viewBox="0 0 240 212" aria-hidden="true">
+        <path class="fundo" d="M106 14Q120 -8 134 14L232 184Q242 206 218 206H22Q-2 206 8 184z"/>
+        <path class="orla" d="M110.5 23Q120 8 129.5 23L223 185Q230 198.5 215 198.5H25Q10 198.5 17 185z"/>
+        <clipPath id="obras-dentro"><path d="M112 26Q120 13 128 26L220 184Q226 195.5 213 195.5H27Q14 195.5 20 184z"/></clipPath>
+        <g class="desenho" clip-path="url(#obras-dentro)"></g>
+      </svg>
+      <b data-t="inicio.testarAnimacoes"></b>
+    </a>
   </div>
   <!-- Bonecos das placas (consultoria 2): preenchido por js/app-pc.js -->
   <div class="prateleira" id="inicio-bonecos"></div>

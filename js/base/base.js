@@ -9,7 +9,7 @@
 //
 // Medidas em unidades do modelo: o tampo tem raio 4,2, a base tem 8,68 de largura e 2,97 de altura.
 import { NUMERO, desenharNumero } from './numero.js';
-import { costas } from './brasil.js';
+import { costas } from './dizeres.js';
 import { RODADA } from './rodadas.js';
 const { sin, cos, PI, min, max, abs, floor, round, ceil, exp, hypot, atan2 } = Math, rad = g => g * PI / 180, sorteio = i => { const s = sin(i * 91.7 + 47.3) * 43758.5453; return s - floor(s); };
 const entre = (t, a, b) => min(1, max(0, (t - a) / (b - a))), suave = s => s * s * (3 - 2 * s), vai = (t, a, b) => suave(entre(t, a, b));

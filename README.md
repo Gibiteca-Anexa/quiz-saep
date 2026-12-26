@@ -107,7 +107,7 @@ Na página inicial, a placa **Testar animações**, em frente às duas portas, a
 - `js/situacoes.js`: quando um boneco entra em sequência (velocidade de 0 a 5), quando há momento de herói (limites em `config/padrao.json`, `heroi`) e qual é a reação de cada um no Placar.
 - `js/obras.js`: o desenho da placa "em obras" da página inicial, que se mexe com o mouse em cima.
 - `js/animacoes/`: página de teste das animações. `app-animacoes.js` (cartões, filtro, vista grande), `cenas.js` (toca o vídeo do personagem ou desenha a base, com os mesmos comandos) e `marcas.js` (aprovada ou refazer, guardado no navegador). Visual em `css/animacoes.css`.
-- `js/base/`: a `#0: Base` e as animações dela, desenhadas em canvas (`base.js`, `numero.js`, `brasil.js`, `glifos.js`, `rodadas.js`, `turma.js`; `ensaio.js` é o boneco que marca o lugar do personagem). Por enquanto, só a página de teste usa.
+- `js/base/`: a `#0: Base` e as animações dela, desenhadas em canvas (`base.js`, `numero.js`, `brasil.js`, `glifos.js`, `letras.js`, `rodadas.js`, `turma.js`; `dizeres.js` tem o nome e a cor de cada rodada; `ensaio.js` é o boneco que marca o lugar do personagem). Por enquanto, só a página de teste usa.
 - `js/icones.js`: ícones do app (celular, webcam, insígnias), no lugar de emojis.
 - `js/pavio.js`: barra de tempo em pavio (canvas; respeita "reduzir movimento" e a pausa).
 - `js/turma.js`: lista de nomes (salva só no `localStorage` do PC).

@@ -1,5 +1,5 @@
 {
-"_leia": "O que #1: Carro já faz na página de teste. São protótipos em vídeo, com a base junto: 640 pixels de largura, 24 quadros por segundo. v muda quando o vídeo muda, e a marca que o professor pôs no antigo deixa de valer. ok: true depois que ele aprova.",
+"_leia": "O que #1: Carro já faz na página de teste. São protótipos em vídeo, com a base junto: 640 pixels de largura, 24 quadros por segundo. v muda quando o vídeo muda, e a marca que o professor pôs no antigo deixa de valer. ok: true depois que ele aprova. nome: o que esta versão tem de diferente; uma animação pode ter várias.",
 "parado": "parado.webp",
 "animacoes": {
   "01A": [{"arq":"01A.mp4","v":"761d2a","ok":true}],

@@ -17,9 +17,10 @@ function toast(msg, ms = 4000) { const el = $('toast'); el.textContent = msg; el
 
 // ---------- o que cada personagem faz em cada animação ----------
 // Devolve os movimentos da cena: [{ nome, versoes: [{ nome, chave, ok, v, montar(el, aoFim, numero) }], comeca }]. null: ainda não feita. []: a base fica parada.
+// Nos personagens de vídeo, cada versão da animação (04D-2, 04D-3...) é um movimento. nome vazio: o nome é o do storyboard.
 function movimentosDe(p, cod) {
   const l = p.lista.animacoes[cod]; if (!l) return null;
-  if (!p.lista.movimentos) return [{ nome: '', comeca: 0, versoes: l.map(x => ({ nome: x.nome || '', chave: chaveDe(p.placa, cod, ...(x.nome ? [x.nome] : [])), ok: x.ok, v: x.v, montar: (el, o) => new Filme(el, { ...o, arq: `${RAIZ}${p.pasta}${x.arq}${x.v ? '?v=' + x.v : ''}`, parado: p.lista.parado && RAIZ + p.pasta + p.lista.parado }) })) }];
+  if (!p.lista.movimentos) return l.map(x => { const id = x.arq.replace(/\.mp4$/, ''); return { nome: x.nome || '', comeca: 0, versoes: [{ id, nome: '', chave: chaveDe(p.placa, id), ok: x.ok, v: x.v, montar: (el, o) => new Filme(el, { ...o, arq: `${RAIZ}${p.pasta}${x.arq}${x.v ? '?v=' + x.v : ''}`, parado: p.lista.parado && RAIZ + p.pasta + p.lista.parado }) }] }; });
   return l.map(([id, comeca = 0]) => { const m = p.lista.movimentos[id]; return { nome: m.nome, comeca, versoes: m.versoes.map(x => ({ nome: x.nome, chave: chaveDe(p.placa, m.nome, x.nome), ok: x.ok, v: x.v, montar: (el, o) => new Base(el, { ...o, mov: x.mov || id, op: x.op }) })) }; });
 }
 const situacaoDaVersao = x => { const m = marcaDe(x.chave, x.v); return m ? m.s : x.ok ? 'ok' : 'conferir'; };
@@ -43,8 +44,8 @@ function seguinte(c) {
 }
 const andar = c => c.toca && c.toca.tocar(c.visivel && !quieto && !$('an-palco').open);
 function legenda(c) {
-  const m = c.movs[c.qual], el = c.el.querySelector('.an-versao'); if (!el) return;
-  el.textContent = !m ? t('animacoes.parada') : m.versoes.length > 1 ? `${m.nome}: ${m.versoes[c.versao].nome}` : m.nome;
+  const m = c.movs[c.qual], el = c.el.querySelector('.an-versao');
+  if (el) el.textContent = !m ? t('animacoes.parada') : m.versoes.length > 1 ? `${m.nome}: ${m.versoes[c.versao].nome}` : m.nome;
   for (const b of c.el.querySelectorAll('.an-movs button')) { const eu = +b.dataset.mov === c.qual; b.classList.toggle('atual', eu); b.setAttribute('aria-pressed', eu && c.presa); }
 }
 const olho = new IntersectionObserver(es => { for (const e of es) { const c = cenas.get(e.target); if (!c) continue; c.visivel = e.isIntersecting; if (c.visivel && !c.toca) montarCena(c); else if (!c.visivel && c.toca) { c.toca.soltar(); c.toca = null; } else andar(c); } }, { rootMargin: '120px' });
@@ -52,20 +53,20 @@ const olho = new IntersectionObserver(es => { for (const e of es) { const c = ce
 function htmlCena(p, e, a) {
   const movs = movimentosDe(p, a.cod), nome = `<b>${esc(p.nome)}</b>${p.apelido ? ` <span class="suave">(${esc(p.apelido)})</span>` : ''}`;
   if (!movs) return `<div class="an-cena falta"><div class="an-tela"><span>${esc(t('animacoes.falta'))}</span></div><p class="an-nome">${nome}</p></div>`;
-  const s = situacaoDe(movs), chips = movs.length > 1 || movs.some(m => m.versoes.length > 1) ? `<div class="an-movs">${movs.map((m, i) => `<button data-mov="${i}">${esc(m.nome)}</button>`).join('')}</div>` : '';
+  const s = situacaoDe(movs), varios = movs.length > 1 || movs.some(m => m.versoes.length > 1), comNome = p.lista.movimentos || (!varios && movs[0].nome);
+  const chips = varios ? `<div class="an-movs">${movs.map((m, i) => `<button data-mov="${i}">${esc(m.nome)}</button>`).join('')}</div>` : '';
   return `<div class="an-cena" data-cod="${a.cod}" data-placa="${p.placa}"><button class="an-tela" aria-label="${esc(t('animacoes.abrir', { nome: `${a.cod} ${a.nome}, ${p.nome}` }))}"></button>
-    <p class="an-nome">${nome}${s ? `<span class="an-selo" data-s="${s}">${icone(s)}${esc(t('animacoes.selos.' + s))}</span>` : ''}</p>${p.lista.movimentos ? '<p class="an-versao suave"></p>' : ''}${chips}</div>`;
+    <p class="an-nome">${nome}${s ? `<span class="an-selo" data-s="${s}">${icone(s)}${esc(t('animacoes.selos.' + s))}</span>` : ''}</p>${comNome ? '<p class="an-versao suave"></p>' : ''}${chips}</div>`;
 }
 const presentes = () => S.personagens.filter(p => !S.fora.has(p.placa));
 function desenharLista() {
   for (const [el, c] of cenas) { olho.unobserve(el); if (c.toca) c.toca.soltar(); } cenas.clear();
   let quantas = 0; const html = S.estados.map(e => {
     const quem = presentes().filter(p => faz(p, e)), cartoes = e.animacoes.filter(a => quem.length && (S.mostrar === 'todas' || quem.some(p => entra(situacaoDe(movimentosDe(p, a.cod)))))); quantas += cartoes.length;
-    return !cartoes.length ? '' : `<section class="an-estado" id="e-${e.n}"><h2><span class="an-cod">${e.n}</span> ${esc(e.nome)}</h2><p class="sub">${esc(e.quando)}</p><div class="an-cartoes">${cartoes.map(a => `<article class="an-cartao" id="${a.cod}">
+    return !cartoes.length ? '' : `<section class="an-estado" id="e-${e.n}"><h2><span class="an-cod">${e.n}</span> ${esc(e.nome)}</h2><p class="sub">${esc(e.quando)}</p><div class="an-cartoes${quem.length > 2 ? ' largos' : ''}" style="--quantos:${quem.length}">${cartoes.map(a => `<article class="an-cartao" id="${a.cod}">
       <h3><span class="an-cod">${a.cod}</span> ${esc(a.nome)}${a.vez ? `<small>${esc(a.vez)}</small>` : ''}</h3><p class="an-fala">“${esc(a.fala)}”</p><div class="an-cenas">${quem.map(p => htmlCena(p, e, a)).join('')}</div></article>`).join('')}</div></section>`;
   }).join('');
   $('an-lista').innerHTML = quantas ? html : `<p class="an-nada">${esc(t('animacoes.nada'))}</p>`;
-  $('an-lista').style.setProperty('--quantos', Math.max(1, presentes().length));
   $('an-indice').innerHTML = S.estados.map(e => `<a href="#e-${e.n}"${$('e-' + e.n) ? '' : ' class="vazio"'}><span class="an-cod">${e.n}</span> ${esc(e.nome)}</a>`).join('');
   for (const el of $('an-lista').querySelectorAll('.an-cena[data-cod]')) {
     const p = S.personagens.find(p => p.placa === +el.dataset.placa), movs = movimentosDe(p, el.dataset.cod);
@@ -73,7 +74,7 @@ function desenharLista() {
   }
 }
 function desenharBarra() {
-  const total = p => S.estados.filter(e => faz(p, e)).flatMap(e => e.animacoes);
+  const total = p => S.estados.filter(e => faz(p, e) && !e.extra).flatMap(e => e.animacoes); // as extras não contam: não estão no storyboard
   $('an-quem').innerHTML = S.personagens.map(p => { const l = total(p); return `<button class="btn fino toggle" data-placa="${p.placa}" aria-pressed="${!S.fora.has(p.placa)}">${esc(p.nome)} <small>${esc(t('animacoes.feitas', { n: l.filter(a => p.lista.animacoes[a.cod]).length, total: l.length }))}</small></button>`; }).join('');
   const conta = s => S.estados.flatMap(e => presentes().filter(p => faz(p, e)).flatMap(p => e.animacoes.map(a => situacaoDe(movimentosDe(p, a.cod))))).filter(x => x === s).length;
   $('an-mostrar').innerHTML = ['todas', 'conferir', 'refazer', 'ok', 'falta'].map(s => `<option value="${s}"${s === S.mostrar ? ' selected' : ''}>${esc(t('animacoes.filtros.' + s))}${s === 'todas' ? '' : ` (${conta(s)})`}</option>`).join('');
@@ -86,7 +87,7 @@ function marcadas() {
   const vistas = new Set(), r = [];
   for (const p of S.personagens) for (const e of S.estados) for (const a of e.animacoes) for (const m of movimentosDe(p, a.cod) || []) for (const x of m.versoes) {
     const k = marcaDe(x.chave, x.v); if (!k || vistas.has(x.chave)) continue; vistas.add(x.chave);
-    r.push({ p, s: k.s, nota: k.nota, nome: m.nome ? `${m.nome}: ${x.nome}` : `${a.cod} ${a.nome}` });
+    r.push({ p, s: k.s, nota: k.nota, nome: x.id ? `${x.id} ${m.nome || a.nome}` : `${m.nome}: ${x.nome}` });
   }
   return r;
 }
@@ -112,7 +113,7 @@ function abrirPalco(cod, placa, qual, versao) {
   if (!$('an-palco').open) { G.passou = false; $('an-palco').showModal(); for (const c of cenas.values()) andar(c); }
   $('pal-nome').innerHTML = `<span class="an-cod">${G.a.cod}</span> ${esc(G.a.nome)}`; $('pal-fala').textContent = `“${G.a.fala}”`;
   $('pal-quem').innerHTML = presentes().filter(q => faz(q, e) && movimentosDe(q, cod)).map(q => `<button class="btn fino toggle" data-placa="${q.placa}" aria-pressed="${q === p}">${esc(q.nome)}</button>`).join('');
-  $('pal-pronta').innerHTML = `<b>${esc(t('animacoes.pronta'))}</b> ${esc(G.a.pronta)}`; $('pal-quadros').innerHTML = G.a.quadros.map(q => `<li>${esc(q)}</li>`).join('');
+  $('pal-pronta').hidden = !G.a.pronta; $('pal-pronta').innerHTML = `<b>${esc(t('animacoes.pronta'))}</b> ${esc(G.a.pronta)}`; $('pal-quadros').innerHTML = G.a.quadros.map(q => `<li>${esc(q)}</li>`).join('');
   $('pal-quando').innerHTML = `<b>${esc(`${e.n} ${e.nome}`)}</b> ${esc(e.quando)}`; $('pal-numero').hidden = !p.lista.movimentos;
   const l = naOrdem(), i = l.findIndex(x => x.a === G.a); $('pal-antes').disabled = i <= 0; $('pal-proxima').disabled = i < 0 || i >= l.length - 1;
   tocarNoPalco();
@@ -120,7 +121,7 @@ function abrirPalco(cod, placa, qual, versao) {
 function tocarNoPalco() {
   const m = G.movs[G.qual], x = m && m.versoes[G.versao], tela = $('pal-tela'); if (G.toca) G.toca.soltar(); tela.replaceChildren();
   G.toca = x ? x.montar(tela, { numero: G.numero }) : new Base(tela, { numero: G.numero }); G.toca.ritmo(lento()); G.toca.tocar(G.anda);
-  $('pal-versoes').innerHTML = !G.p.lista.movimentos ? '' : !m ? `<p>${esc(t('animacoes.parada'))}</p>` : `<div class="an-movs">${G.movs.map((m, i) => `<button data-mov="${i}" class="${i === G.qual ? 'atual' : ''}" aria-pressed="${i === G.qual}">${esc(m.nome)}</button>`).join('')}</div>${m.versoes.length > 1 ? `<div class="an-vers">${m.versoes.map((x, i) => `<button data-versao="${i}" class="${i === G.versao ? 'atual' : ''}" aria-pressed="${i === G.versao}" data-s="${situacaoDaVersao(x)}">${icone(situacaoDaVersao(x))}${esc(x.nome)}</button>`).join('')}</div>` : ''}`;
+  $('pal-versoes').innerHTML = m && G.movs.length === 1 && !m.nome ? '' : !m ? `<p>${esc(t('animacoes.parada'))}</p>` : `<div class="an-movs">${G.movs.map((m, i) => `<button data-mov="${i}" class="${i === G.qual ? 'atual' : ''}" aria-pressed="${i === G.qual}">${esc(m.nome)}</button>`).join('')}</div>${m.versoes.length > 1 ? `<div class="an-vers">${m.versoes.map((x, i) => `<button data-versao="${i}" class="${i === G.versao ? 'atual' : ''}" aria-pressed="${i === G.versao}" data-s="${situacaoDaVersao(x)}">${icone(situacaoDaVersao(x))}${esc(x.nome)}</button>`).join('')}</div>` : ''}`;
   desenharMarca(); clearInterval(G.relogio); G.relogio = setInterval(desenharHora, 60); desenharHora();
 }
 function desenharHora() {

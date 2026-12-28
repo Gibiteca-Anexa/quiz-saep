@@ -1,0 +1,9 @@
+{
+"_leia": "O que #4: Fliperamo já faz na página de teste. São protótipos em vídeo, ainda sem a base: até 640 pixels de largura, 24 quadros por segundo. v muda quando o vídeo muda, e a marca que o professor pôs no antigo deixa de valer. ok: true depois que ele aprova. s: ressalva, se a aprovação foi com ressalvas. nome: o que esta versão tem de diferente; uma animação pode ter várias.",
+"parado": "parado.webp",
+"animacoes": {
+  "03B": [{"arq":"03B.mp4","v":"8fb205","nome":"Superpulo","ok":true}],
+  "04D": [{"arq":"04D.mp4","v":"0dcd88","nome":"Passinho","ok":true}],
+  "06A": [{"arq":"06A.mp4","v":"106303","nome":"Deu pane","ok":true}]
+}
+}

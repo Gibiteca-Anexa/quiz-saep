@@ -66,9 +66,11 @@ Palavra-chave casa a palavra inteira; `*` no fim casa o começo da palavra; `|2`
 
 Na página inicial, a placa **Testar animações**, em frente às duas portas, abre a página que mostra todas as animações do storyboard (V6). Cada animação é um cartão, com os personagens que já a fazem lado a lado e, embaixo do nome dela, quem falta. Só entra a animação que o professor aprovou na página do personagem.
 
-- Clique em uma animação para ver em tamanho grande, pausar, andar quadro a quadro, ver em câmera lenta e no tamanho do placar. Ao lado fica o que ela precisa mostrar para estar pronta.
-- **Aprovar** e **Refazer** (com o que mudar) ficam guardados neste navegador. **Copiar o que marquei** junta tudo em um texto para colar na conversa. Se o vídeo muda, a marca dele deixa de valer.
-- No teclado, na vista grande: ← e → trocam de animação, espaço pausa, A aprova, R pede para refazer.
+- **Só as aprovadas** deixa na tela só o que passou, com ou sem ressalvas. A lista **Mostrar** traz cada avaliação em separado, o que ainda está sem avaliação e o que falta fazer. Clicar em um personagem mostra só ele, e cada outro clicado entra junto.
+- Clique em uma animação para ver em tamanho grande, pausar, andar quadro a quadro, ver em câmera lenta e no tamanho do placar. Ao lado ficam a avaliação e o que ela precisa mostrar para estar pronta.
+- São quatro avaliações: **Aprovada**, **Aprovada com ressalvas** (comentário: o que ajustar), **Ideia reprovada** (comentário só se quiser) e **Reprovada com ressalva** (comentário: o que mudar). Esta última é o **Refazer** da v6.4: quem marcou antes continua com a marca e o comentário.
+- As avaliações ficam guardadas neste navegador. **Copiar o que marquei** junta tudo em um texto para colar na conversa. Se o vídeo muda, a marca dele deixa de valer.
+- No teclado, na vista grande: ← e → trocam de animação, espaço pausa, e 1 a 4 dão a avaliação, na ordem dos botões.
 - Os vídeos são protótipos. No quiz, cada animação vira uma folha de sprites (`js/sprites.js`). A página fica fora da lista do `sw.js`, que também vai para o celular.
 - **Extras**, no fim da página, são ideias aprovadas que ainda não têm momento no storyboard. Cada uma é de um personagem só, e o código leva o número dele: `EX1-p06` é a extra 1 do `#6: Tereza`, e na tela aparece como EX1.
 - Personagem novo: uma pasta `animacoes/pNN/` com `lista.json` e os vídeos, e uma linha em `config/animacoes.json`. O código não muda.
@@ -107,7 +109,7 @@ Na página inicial, a placa **Testar animações**, em frente às duas portas, a
 - `js/sprites.js`: toca as folhas de sprites em `<bn-sprite>` (canvas): qual animação em cada situação, o caminho do pulo, a poeira no chão e a folha reduzida para o tamanho da tela. Só o PC baixa as folhas, as da turma e antes da partida; o celular e o "reduzir movimento" ficam com a imagem parada.
 - `js/situacoes.js`: quando um boneco entra em sequência (velocidade de 0 a 5), quando há momento de herói (limites em `config/padrao.json`, `heroi`) e qual é a reação de cada um no Placar.
 - `js/obras.js`: o desenho da placa "em obras" da página inicial, que se mexe com o mouse em cima.
-- `js/animacoes/`: página de teste das animações. `app-animacoes.js` (cartões, filtro, vista grande), `cenas.js` (toca o vídeo do personagem ou desenha a base, com os mesmos comandos) e `marcas.js` (aprovada ou refazer, guardado no navegador). Visual em `css/animacoes.css`.
+- `js/animacoes/`: página de teste das animações. `app-animacoes.js` (cartões, filtro, vista grande), `cenas.js` (toca o vídeo do personagem ou desenha a base, com os mesmos comandos) e `marcas.js` (as quatro avaliações com o comentário, guardadas no navegador, e o que cada opção do filtro mostra). Visual em `css/animacoes.css`.
 - `js/base/`: a `#0: Base` e as animações dela, desenhadas em canvas (`base.js`, `numero.js`, `brasil.js`, `glifos.js`, `letras.js`, `rodadas.js`, `turma.js`; `dizeres.js` tem o nome e a cor de cada rodada; `ensaio.js` é o boneco que marca o lugar do personagem). Por enquanto, só a página de teste usa.
 - `js/icones.js`: ícones do app (celular, webcam, insígnias), no lugar de emojis.
 - `js/pavio.js`: barra de tempo em pavio (canvas; respeita "reduzir movimento" e a pausa).

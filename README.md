@@ -64,12 +64,13 @@ Palavra-chave casa a palavra inteira; `*` no fim casa o começo da palavra; `|2`
 
 ## Teste de animações (`animacoes/`)
 
-Na página inicial, a placa **Testar animações**, em frente às duas portas, abre a página que mostra todas as animações do storyboard (V6). Cada animação é um cartão, com os personagens que já a fazem lado a lado: o `#1: Carro`, a `#0: Base` (a placa) e quem vier depois. O que falta aparece como "Ainda não feita".
+Na página inicial, a placa **Testar animações**, em frente às duas portas, abre a página que mostra todas as animações do storyboard (V6). Cada animação é um cartão, com os personagens que já a fazem lado a lado e, embaixo do nome dela, quem falta. Só entra a animação que o professor aprovou na página do personagem.
 
 - Clique em uma animação para ver em tamanho grande, pausar, andar quadro a quadro, ver em câmera lenta e no tamanho do placar. Ao lado fica o que ela precisa mostrar para estar pronta.
 - **Aprovar** e **Refazer** (com o que mudar) ficam guardados neste navegador. **Copiar o que marquei** junta tudo em um texto para colar na conversa. Se o vídeo muda, a marca dele deixa de valer.
 - No teclado, na vista grande: ← e → trocam de animação, espaço pausa, A aprova, R pede para refazer.
 - Os vídeos são protótipos. No quiz, cada animação vira uma folha de sprites (`js/sprites.js`). A página fica fora da lista do `sw.js`, que também vai para o celular.
+- **Extras**, no fim da página, são ideias aprovadas que ainda não têm momento no storyboard. Cada uma é de um personagem só, e o código leva o número dele: `EX1-p06` é a extra 1 do `#6: Tereza`, e na tela aparece como EX1.
 - Personagem novo: uma pasta `animacoes/pNN/` com `lista.json` e os vídeos, e uma linha em `config/animacoes.json`. O código não muda.
 
 ## Onde mudar cada coisa (sem mexer no código)

@@ -1,8 +1,11 @@
 {
-"_leia": "Página de teste das animações (animacoes/). 'estados' é o storyboard modelo v3: os momentos do quiz e as animações de cada um, iguais para todos os personagens. 'personagens' diz quem aparece na página, nesta ordem. Personagem novo: crie a pasta dele com lista.json e os vídeos, e ponha uma linha aqui. Nenhum código muda.",
+"_leia": "Página de teste das animações (animacoes/). 'estados' é o storyboard modelo v3: os momentos do quiz e as animações de cada um, iguais para todos os personagens. 'personagens' diz quem aparece na página, nesta ordem. Personagem novo: crie a pasta dele com lista.json e os vídeos, e ponha uma linha aqui. Nenhum código muda. so: os números dos personagens que fazem; sem so, todos fazem.",
 "personagens": [
   {"placa":1,"nome":"#1: Carro","pasta":"animacoes/p01/"},
   {"placa":2,"nome":"#2: Pato","pasta":"animacoes/p02/"},
+  {"placa":6,"nome":"#6: Tereza","pasta":"animacoes/p06/"},
+  {"placa":8,"nome":"#8: BMX","pasta":"animacoes/p08/"},
+  {"placa":10,"nome":"#10: Materiais escolares","apelido":"rascunho","pasta":"animacoes/p10/"},
   {"placa":0,"nome":"#0: Base","apelido":"placa","pasta":"animacoes/p00/"}
 ],
 "estados": [
@@ -112,10 +115,16 @@
   {"cod":"20B","nome":"Três quedas","fala":"Apostei demais","vez":"Não deu","quadros":["Desce um pouco e para: até que foi leve.","Desce mais um pouco e para: agora acabou.","Desce até o ponto mais baixo: não tinha acabado.","Espera a quarta queda, que não vem, e sobe."],"pronta":"Dá para contar as três quedas. A terceira é a que faz rir."},
   {"cod":"20C","nome":"Coração disparado","fala":"Que nervoso!","vez":"Enquanto a turma responde","quadros":["Para, segurando a tensão.","O corpo pulsa duas vezes, como um coração.","Treme de leve e se segura.","Para de novo, e o pulso recomeça."],"pronta":"Parece quem espera um pênalti. O pulso é igual para todos. Repete sem emenda."}
 ] },
-{ "n": "EX", "nome": "Extras do #2: Pato", "so": [2], "extra": true, "quando": "Aprovadas, mas ainda sem momento no storyboard.", "animacoes": [
-  {"cod":"EX1","nome":"Mágica do patinho","fala":"Olha o que eu sei fazer","quadros":["Entra de cartola, como mágico, e abre a asa.","Vira a cartola na base, enfia a cabeça e procura.","Tira a cabeça, um patinho salta da cartola, e o queixo cai.","O patinho sobe na cabeça dele e os dois fazem pose. No fim, a cartola vai embora pulando."]},
-  {"cod":"EX3","nome":"Mergulho","fala":"Que vergonha","quadros":["Para de repente: a turma viu.","O tampo vira água, e ele mergulha de cabeça.","Fica de ponta-cabeça, com o rabo e os pés de fora.","Sobe bem devagar, com uma folha de vitória-régia na cabeça."]},
-  {"cod":"EX4","nome":"Cochilo na água","fala":"Demorou tanto que dormi","quadros":["Boia, de touca, e o bico vai caindo.","Dorme, e a água leva ele devagar, girando.","Encosta na beirada e acorda com um pulo seco.","O tampo sobe com ele, e ele disfarça."]}
+{ "n": "EX", "nome": "Extras", "extra": true, "quando": "Aprovadas, mas ainda sem momento no storyboard. Cada uma é de um personagem só.", "animacoes": [
+  {"cod":"EX1-p02","so":[2],"nome":"Mágica do patinho","fala":"Olha o que eu sei fazer","quadros":["Entra de cartola, como mágico, e abre a asa.","Vira a cartola na base, enfia a cabeça e procura.","Tira a cabeça, um patinho salta da cartola, e o queixo cai.","O patinho sobe na cabeça dele e os dois fazem pose. No fim, a cartola vai embora pulando."]},
+  {"cod":"EX3-p02","so":[2],"nome":"Mergulho","fala":"Que vergonha","quadros":["Para de repente: a turma viu.","O tampo vira água, e ele mergulha de cabeça.","Fica de ponta-cabeça, com o rabo e os pés de fora.","Sobe bem devagar, com uma folha de vitória-régia na cabeça."]},
+  {"cod":"EX4-p02","so":[2],"nome":"Cochilo na água","fala":"Demorou tanto que dormi","quadros":["Boia, de touca, e o bico vai caindo.","Dorme, e a água leva ele devagar, girando.","Encosta na beirada e acorda com um pulo seco.","O tampo sobe com ele, e ele disfarça."]},
+  {"cod":"EX1-p06","so":[6],"nome":"Pede lanche","fala":"Tem um pedacinho para mim?","quadros":["Sente o cheiro da coxinha.","Faz cara de pidona, dá uma patinha e depois a outra.","A coxinha vem voando, e ela pega no ar.","Come, adora e já pede duas."]},
+  {"cod":"EX2-p06","so":[6],"nome":"O passarinho","fala":"Não vou nem respirar","quadros":["Um bem-te-vi pousa nas costas dela.","Ele vai para a cabeça, e ela fica paradinha. Só o rabo abana.","Ele chega até o focinho.","Voa, e ela fica olhando, de língua de fora."]},
+  {"cod":"EX3-p06","so":[6],"nome":"A caminho da escola","fala":"Hoje tem aula!","quadros":["Anda no lugar, como em uma esteira.","Passam flores e uma moita.","Chegam a placa e o capacho do SENAI.","Ela limpa as patas e entra."]},
+  {"cod":"EX4-p06","so":[6],"nome":"A porta da escola","fala":"Já posso entrar?","quadros":["Espera atrás da porta e espia pela janelinha.","Cheira pela fresta e pula para espiar de novo.","A porta abre.","Ela entra, toda feliz."]},
+  {"cod":"EX1-p08","so":[8],"nome":"Óleo na corrente","fala":"Agora vai","quadros":["Tenta pedalar, mas a corrente está seca, e o pedal trava.","Uma lata de óleo pinga bem em cima da corrente.","A corrente brilha, e o pedal gira solto.","Volta à espera, leve como nova."]},
+  {"cod":"EX2-p08","so":[8],"nome":"Pão da padaria","fala":"Fui rapidinho","quadros":["Sai pedalando, com a cestinha vazia.","A padaria vem pela esteira, e ela para na porta.","Os pães pulam para dentro da cestinha.","Vai embora, e o patinho come a parte dele."]}
 ] }
 ]
 }

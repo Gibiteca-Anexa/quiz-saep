@@ -1,5 +1,5 @@
 {
-"_leia": "O que #2: Pato já faz na página de teste. São protótipos em vídeo, com a base junto: 640 pixels de largura, 24 quadros por segundo. v muda quando o vídeo muda, e a marca que o professor pôs no antigo deixa de valer. ok: true depois que ele aprova. nome: o que esta versão tem de diferente; uma animação pode ter várias.",
+"_leia": "O que #2: Pato já faz na página de teste. São protótipos em vídeo, com a base junto: até 640 pixels de largura, 24 quadros por segundo. v muda quando o vídeo muda, e a marca que o professor pôs no antigo deixa de valer. ok: true depois que ele aprova. nome: o que esta versão tem de diferente; uma animação pode ter várias.",
 "parado": "parado.webp",
 "animacoes": {
   "01A": [{"arq":"01A.mp4","v":"85a3ad","ok":true}],
@@ -45,8 +45,8 @@
   "17A": [{"arq":"17A.mp4","v":"ec74de","ok":true}],
   "18A": [{"arq":"18A.mp4","v":"f7d463","ok":true}],
   "18B": [{"arq":"18B.mp4","v":"ef5abf","ok":true}],
-  "EX1": [{"arq":"EX1.mp4","v":"833919","ok":true}],
-  "EX3": [{"arq":"EX3.mp4","v":"3edef7","ok":true}],
-  "EX4": [{"arq":"EX4.mp4","v":"d1026c","ok":true}]
+  "EX1-p02": [{"arq":"EX1.mp4","v":"833919","ok":true}],
+  "EX3-p02": [{"arq":"EX3.mp4","v":"3edef7","ok":true}],
+  "EX4-p02": [{"arq":"EX4.mp4","v":"d1026c","ok":true}]
 }
 }

@@ -14,6 +14,7 @@ const todas = estados.flatMap(e => e.animacoes.map(a => ({ e, ...a }))), PESO_KB
 test('Teste de animações: o storyboard não repete código e diz quando cada animação está pronta', () => {
   assert.ok(todas.length); assert.equal(new Set(todas.map(a => a.cod)).size, todas.length);
   for (const a of todas) { assert.ok(a.cod.startsWith(a.e.n), a.cod); assert.equal(a.quadros.length, 4, a.cod); assert.ok(a.nome && a.fala && (a.pronta || a.e.extra), a.cod); } // extra: aprovada, mas ainda fora do storyboard
+  for (const a of todas.filter(a => a.e.extra)) { assert.equal(a.so?.length, 1, a.cod); assert.match(a.cod, new RegExp(`^EX\\d+-p${String(a.so[0]).padStart(2, '0')}$`)); } // cada extra é de um personagem só, e o código diz de quem
 });
 
 test('Teste de animações: o que cada personagem lista existe e não pesa', () => {
@@ -21,7 +22,7 @@ test('Teste de animações: o que cada personagem lista existe e não pesa', () 
   for (const p of personagens) {
     const l = JSON.parse(ler(p.pasta + 'lista.json')); if (l.parado) assert.ok(existe(p.pasta + l.parado), l.parado);
     for (const [cod, itens] of Object.entries(l.animacoes)) {
-      const a = todas.find(a => a.cod === cod); assert.ok(a, `${p.nome}: ${cod} não está no storyboard`); assert.ok(!a.e.so || a.e.so.includes(p.placa), `${p.nome}: ${cod} não é deste personagem`);
+      const a = todas.find(a => a.cod === cod); assert.ok(a, `${p.nome}: ${cod} não está no storyboard`); assert.ok(!(a.so || a.e.so) || (a.so || a.e.so).includes(p.placa), `${p.nome}: ${cod} não é deste personagem`);
       if (l.movimentos) { for (const [m, comeca = 0] of itens) assert.ok(l.movimentos[m]?.versoes[comeca], `${p.nome}: ${cod}, ${m}`); continue; }
       assert.ok(itens.length, `${p.nome}: ${cod} sem arquivo`); assert.ok(itens.length === 1 || new Set(itens.map(x => x.nome)).size === itens.length && itens.every(x => x.nome), `${p.nome}: ${cod} tem versões sem nome próprio`);
       for (const x of itens) { assert.ok(existe(p.pasta + x.arq), x.arq); assert.ok(peso(p.pasta + x.arq) < PESO_KB, `${x.arq}: ${Math.round(peso(p.pasta + x.arq))} KB`); }

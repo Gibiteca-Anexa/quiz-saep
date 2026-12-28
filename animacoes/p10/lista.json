@@ -1,0 +1,14 @@
+{
+"_leia": "O que #10: Materiais escolares já faz na página de teste. São protótipos em vídeo, com a base junto: até 640 pixels de largura, 24 quadros por segundo. v muda quando o vídeo muda, e a marca que o professor pôs no antigo deixa de valer. ok: true depois que ele aprova. nome: o que esta versão tem de diferente; uma animação pode ter várias.",
+"parado": "parado.webp",
+"animacoes": {
+  "03D": [{"arq":"03D-2.mp4","v":"77228c","nome":"Desenha um coração","ok":true},{"arq":"03D-3.mp4","v":"888ff6","nome":"Acha um coração","ok":true}],
+  "04A": [{"arq":"04A.mp4","v":"f68a7f","nome":"Arara","ok":true},{"arq":"04A-2.mp4","v":"d916b4","nome":"Tsuru","ok":true}],
+  "04B": [{"arq":"04B-2.mp4","v":"212a7e","nome":"Aviãozinho","ok":true}],
+  "04C": [{"arq":"04C.mp4","v":"4be9df","ok":true}],
+  "04D": [{"arq":"04D-2.mp4","v":"c87593","nome":"Abre e fecha","ok":true}],
+  "05C": [{"arq":"05C.mp4","v":"c16e8b","ok":true}],
+  "06A": [{"arq":"06A.mp4","v":"f219df","ok":true}],
+  "09A": [{"arq":"09A.mp4","v":"4ce442","ok":true}]
+}
+}

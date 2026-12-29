@@ -35,6 +35,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduzirMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 const params = new URLSearchParams(location.search);
+const SIMULAR = params.has('simular') || !!window.SIMULAR; // js/simulacao.js: turma de mentira com as animações aprovadas
 // Ordem dos passos proposta em 17/12 (usuário pediu "uma tela por vez" com cuidado na ordem).
 const PASSOS = ['banco', 'turma', 'historico', 'resumo', 'config', 'placas'];
 const MAIS_MS = 120000; // botão +2 min
@@ -1542,7 +1543,7 @@ function mostrarHeroi() {
   $('placar-top').innerHTML = ''; $('placar-lista').innerHTML = '';
   el.classList.remove('saindo'); el.hidden = false;
   Som.tocar('heroi');
-  S.heroi = setTimeout(fecharHeroi, HEROI_MS);
+  S.heroi = setTimeout(fecharHeroi, S.heroiMs || HEROI_MS); // a simulação deixa a animação inteira
   return true;
 }
 function fecharHeroi() {
@@ -1824,7 +1825,7 @@ function ligar() {
     const tela = document.body.dataset.tela;
     if ((e.key === ' ' || e.key === 'Enter') && (tela === 'jogo' || tela === 'placar')) { e.preventDefault(); acaoPrincipal(); }
   });
-  addEventListener('beforeunload', e => { if (S.partida && S.partida.fase !== 'fim') { e.preventDefault(); e.returnValue = ''; } });
+  addEventListener('beforeunload', e => { if (!SIMULAR && S.partida && S.partida.fase !== 'fim') { e.preventDefault(); e.returnValue = ''; } });
   setInterval(tique, 250);
   addEventListener('resize', () => requestAnimationFrame(() => {
     ajustarTamanho();
@@ -1874,6 +1875,7 @@ async function iniciar() {
   ligar();
   irPasso(1);
   mostrarTela('inicio'); // página inicial com as duas portas (aprovada 18/12)
+  if (SIMULAR) return (await import('./simulacao.js')).iniciarSimulacao(S, { comecarPartida, acaoPrincipal, receberLeituras, maisTempo });
   iniciarConexao();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }

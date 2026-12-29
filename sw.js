@@ -1,9 +1,9 @@
 // Guarda os arquivos do app no aparelho para abrir sem internet depois da primeira visita.
 // Ao publicar uma versão nova, mude VERSAO para o navegador baixar tudo de novo.
-const VERSAO = 'quiz-saep-v6.5-avaliacoes-2026-12-28';
+const VERSAO = 'quiz-saep-v6.6-simulacao-2026-12-29';
 // As folhas de sprites (tema/personagens/*_sprites.json) ficam fora da lista de propósito: esta lista também vai para o celular,
 // que não usa sprites. O PC baixa as da turma antes da partida, e elas ficam guardadas do mesmo jeito (veja o fetch, no fim).
-// A página de teste das animações (animacoes/) também fica fora: são vídeos e folhas pesadas, e só o PC abre.
+// A página de teste das animações (animacoes/) também fica fora: são vídeos e folhas pesadas, e só o PC abre. A simulação (js/simulacao.js) usa esses vídeos e fica fora com ela.
 const ARQUIVOS = [
   './', 'index.html', 'celular.html', 'manifest.webmanifest',
   'css/app.css', 'css/bonecos.css', 'tema/fontes-app.css', 'tema/tema.css', 'tema/tema-escolar.css', 'tema/tema-padrao.css', 'tema/fontes/app/atkinson-hyperlegible-next.woff2', 'tema/fontes/app/bagel-fat-one.woff2', 'tema/fontes/app/fredoka-numeros.woff2', 'textos/pt-BR.json', 'config/padrao.json',

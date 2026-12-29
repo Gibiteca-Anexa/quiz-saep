@@ -62,6 +62,15 @@ Formato da matriz (`quiz-saep-matriz`):
 ```
 Palavra-chave casa a palavra inteira; `*` no fim casa o começo da palavra; `|2` dá peso 2; acento e maiúscula não importam. A capacidade é a de maior pontuação (conhecimentos somados); fica **incerta** se fizer menos que `minimo` ou não passar a segunda colocada em `vantagem` vezes.
 
+## Simulação do quiz (`simulacao/`)
+
+Uma partida de verdade com uma turma de mentira, para ver os bonecos aprovados nas telas do quiz. Abre em `simulacao/`, em `?simular=1` ou pelo botão "Ver no quiz" do Teste de animações. O botão **Próximo** (ou Espaço) faz o papel do professor, e as respostas chegam sozinhas.
+
+- Entram os personagens com animação aprovada (`"ok": true` em `animacoes/pNN/lista.json`). Quem não tem a animação do momento fica parado, e o painel "Quem faz o quê" mostra.
+- A partida combinada está no alto de `js/simulacao.js`: uma linha por questão, com a resposta de cada placa e a rodada especial.
+- Os vídeos sem fundo ficam em `animacoes/pNN/sem-fundo/` (VP9 com transparência: Chrome, Edge e Firefox).
+- Só na simulação: o momento de herói e a ola do +2 min esperam a animação acabar. No quiz, eles duram 2,5 s e 2,3 s.
+
 ## Teste de animações (`animacoes/`)
 
 Na página inicial, a placa **Testar animações**, em frente às duas portas, abre a página que mostra todas as animações do storyboard (V6). Cada animação é um cartão, com os personagens que já a fazem lado a lado e, embaixo do nome dela, quem falta. Só entra a animação que o professor aprovou na página do personagem.
@@ -110,6 +119,7 @@ Na página inicial, a placa **Testar animações**, em frente às duas portas, a
 - `js/situacoes.js`: quando um boneco entra em sequência (velocidade de 0 a 5), quando há momento de herói (limites em `config/padrao.json`, `heroi`) e qual é a reação de cada um no Placar.
 - `js/obras.js`: o desenho da placa "em obras" da página inicial, que se mexe com o mouse em cima.
 - `js/animacoes/`: página de teste das animações. `app-animacoes.js` (cartões, filtro, vista grande), `cenas.js` (toca o vídeo do personagem ou desenha a base, com os mesmos comandos) e `marcas.js` (as quatro avaliações com o comentário, guardadas no navegador, e o que cada opção do filtro mostra). Visual em `css/animacoes.css`.
+- `js/simulacao.js` e `css/simulacao.css`: a simulação do quiz. Escolhe a animação de cada situação, toca os vídeos em `<bn-filme>` e aperta os botões do professor. O quiz normal não carrega estes arquivos.
 - `js/base/`: a `#0: Base` e as animações dela, desenhadas em canvas (`base.js`, `numero.js`, `brasil.js`, `glifos.js`, `letras.js`, `rodadas.js`, `turma.js`; `dizeres.js` tem o nome e a cor de cada rodada; `ensaio.js` é o boneco que marca o lugar do personagem). Por enquanto, só a página de teste usa.
 - `js/icones.js`: ícones do app (celular, webcam, insígnias), no lugar de emojis.
 - `js/pavio.js`: barra de tempo em pavio (canvas; respeita "reduzir movimento" e a pausa).

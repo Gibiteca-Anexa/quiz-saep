@@ -1,0 +1,17 @@
+{
+"_leia": "Vídeos sem fundo dos aprovados, para js/simulacao.js. larg, x e y: largura, meio e pé da base no quadro, em fração dele. prop: largura pela altura. rosto: centro e lado do recorte das listas na imagem parada.",
+"videos": {
+  "03D-2": {"larg": 0.6, "x": 0.4991, "y": 0.9664, "prop": 1.0448},
+  "03D-3": {"larg": 0.6, "x": 0.4991, "y": 0.9664, "prop": 1.0448},
+  "04A": {"larg": 0.6, "x": 0.4991, "y": 0.9664, "prop": 1.0448},
+  "04A-2": {"larg": 0.6, "x": 0.4991, "y": 0.9664, "prop": 1.0448},
+  "04B-2": {"larg": 0.6, "x": 0.4991, "y": 0.9664, "prop": 1.0448},
+  "04C": {"larg": 0.6, "x": 0.4991, "y": 0.9664, "prop": 1.0448},
+  "04D-2": {"larg": 0.6, "x": 0.4991, "y": 0.9664, "prop": 1.0448},
+  "05C": {"larg": 0.6, "x": 0.4991, "y": 0.9664, "prop": 1.0448},
+  "06A": {"larg": 0.6, "x": 0.4991, "y": 0.9664, "prop": 1.0448},
+  "09A": {"larg": 0.6, "x": 0.4991, "y": 0.9664, "prop": 1.0448}
+},
+"parado": {"arq": "parado.webp", "larg": 0.6, "x": 0.4991, "y": 0.9678, "prop": 1},
+"rosto": [0.42, 0.45, 0.44]
+}

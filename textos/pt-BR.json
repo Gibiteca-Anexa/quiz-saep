@@ -920,5 +920,18 @@
     "pronta": "Está pronta quando",
     "anterior": "← Anterior",
     "proxima": "Próxima →"
+  },
+  "simulacao": {
+    "titulo": "Simulação do quiz",
+    "explica": "Uma partida de 8 questões com 7 personagens no lugar dos estudantes. As respostas chegam sozinhas. Você faz o papel do professor: aperte Próximo ou a barra de espaço.",
+    "comecar": "Começar",
+    "proximo": "Próximo",
+    "turma": "Turma de teste",
+    "painel": "Quem faz o quê",
+    "professor": "No quiz, este botão é “{botao}”.",
+    "parado": "parado",
+    "falta": "(falta a {cod})",
+    "ninguem": "Nesta tela não aparece boneco.",
+    "link": "Ver no quiz"
   }
 }

@@ -18,6 +18,9 @@ export async function carregarPersonagens() {
   catch (e) { personagens = {}; }
 }
 export function definirPersonagens(d) { personagens = d || {}; }
+// Outra forma de desenhar o boneco, só para a simulação (js/simulacao.js): recebe a placa e as opções de boneco() e devolve o HTML, ou '' para seguir o normal.
+let vivos = null;
+export function definirVivos(fn) { vivos = fn; }
 // Bordão do personagem (opcional, em config/personagens.json): aparece no balão do momento de herói.
 export function bordaoDe(placa) { return (personagens[placa] || {}).bordao || ''; }
 
@@ -101,6 +104,7 @@ const escAttr = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&
 // Quem tem sprites já baixados aparece animado (.bn-viva), com a chama, a fumaça e a poeira dele. Os outros usam a imagem parada (.bn-figura).
 // A figura (.bn-figura) é separada da base: tudo o que está dentro dela se move junto, e a base com o número fica no lugar.
 export function boneco(placa, { categoria = 'espera', forca = 1, i = 0, extra = '', pulo = 'salto', vel = 0, freou = false, situacao = '', grande = false, atraso = categoria === 'confirmacao' ? 0 : 300 + i * 90 } = {}) {
+  const outro = vivos && vivos(placa, { categoria, i, extra, vel, freou, situacao, grande, atraso }); if (outro) return outro;
   const corre = vel >= 2; if (corre && categoria === 'espera') categoria = 'sequencia';
   const ef = efeitoDe(placa, situacao) || {}, poses = (personagens[placa] || {}).poses || {}, riscos = corre ? (vel >= 5 ? 3 : vel >= 3 ? 2 : 1) : ef.riscos || 0;
   const arte = poses[ef.pose] || arteDe(placa, categoria), desce = arte && personagens[placa].desce;

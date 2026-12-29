@@ -1,0 +1,24 @@
+/* Simulação do quiz (js/simulacao.js): bonecos em vídeo sem fundo, a janela de começo e o painel "Quem faz o quê". */
+bn-filme { position: absolute; inset: 0; display: block; }
+bn-filme > * { position: absolute; display: block; max-width: none; object-fit: fill; pointer-events: none; }
+.boneco.filme { z-index: 1; }
+/* No quiz, a faixa corta o que passa dela e a ola do +2 min dura 2,3 s. Aqui o boneco aparece inteiro, e a ola espera a animação acabar. */
+.simulando .faixa:has(.boneco.filme) { overflow: visible; max-height: none; }
+.simulando .energia { animation-duration: 7.4s; animation-name: simEnergia; }
+@keyframes simEnergia { 0%, 100% { opacity: 0; } 4%, 96% { opacity: 1; } }
+
+.sim-inicio { max-width: 30em; border: 0; border-radius: var(--raio); padding: 28px 32px; text-align: center; background: var(--cor-superficie); color: var(--cor-texto); }
+.sim-inicio::backdrop { background: rgba(20, 24, 40, .45); }
+.sim-inicio h2 { margin: 0 0 8px; font: 400 var(--p4)/1.1 var(--fonte-titulo); }
+.sim-inicio p { margin: 0 0 20px; font-size: var(--p1); line-height: 1.45; }
+/* O botão do painel fica no rodapé, ao lado da engrenagem. A lista abre no canto que as telas com boneco deixam livre. */
+.simulando #j-celulares, .simulando .webcam-painel { display: none; }
+.sim-painel { font-size: 14px; line-height: 1.35; color: var(--cor-texto); }
+.sim-painel summary { position: fixed; right: 100px; bottom: 22px; z-index: 40; list-style: none; cursor: pointer; padding: 7px 14px; border: 2px solid var(--cor-linha); border-radius: 999px; background: var(--cor-superficie); font-weight: 700; }
+[data-tela="fim"] .sim-painel summary { right: 16px; bottom: auto; top: 16px; }
+.sim-painel summary::-webkit-details-marker { display: none; }
+.sim-painel[open] summary { background: var(--cor-texto); color: var(--cor-superficie); }
+.sim-painel div { position: fixed; left: 12px; top: 26vh; z-index: 40; max-width: min(20em, 24vw); padding: 8px 14px; border-radius: 12px; background: var(--cor-superficie); box-shadow: 0 2px 10px rgba(20, 24, 40, .25); }
+.sim-painel p { margin: 0 0 6px; color: var(--cor-texto-suave); } .sim-painel p:empty { display: none; }
+.sim-painel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.sim-painel small { color: var(--cor-texto-suave); font-size: 1em; }

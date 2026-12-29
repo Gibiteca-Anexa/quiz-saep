@@ -1,0 +1,11 @@
+{
+"_leia": "Vídeos sem fundo dos aprovados, para js/simulacao.js. larg, x e y: largura, meio e pé da base no quadro, em fração dele. prop: largura pela altura. rosto: centro e lado do recorte das listas na imagem parada.",
+"videos": {
+  "03B": {"larg": 0.64, "x": 0.53, "y": 1.3, "prop": 1.0444},
+  "04D": {"larg": 0.64, "x": 0.53, "y": 1.3, "prop": 1.0444},
+  "06A": {"larg": 0.64, "x": 0.53, "y": 1.3, "prop": 1.0444}
+},
+"parado": {"arq": "parado.webp", "larg": 0.64, "x": 0.53, "y": 1.2872, "prop": 1},
+"rosto": [0.585, 0.43, 0.3],
+"base": {"arq": "base.webp", "larg": 0.8396, "x": 0.5, "y": 0.885, "prop": 1.2}
+}

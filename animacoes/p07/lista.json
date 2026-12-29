@@ -1,0 +1,15 @@
+{
+"_leia": "O que #7: Skatista já faz na página de teste. São protótipos em vídeo, com a base junto: até 640 pixels de largura, 24 quadros por segundo. v muda quando o vídeo muda, e a marca que o professor pôs no antigo deixa de valer. ok: true depois que ele aprova. s: ressalva, se a aprovação foi com ressalvas. nome: o que esta versão tem de diferente; uma animação pode ter várias.",
+"parado": "parado.webp",
+"animacoes": {
+  "01A": [{"arq":"01A.mp4","v":"dcdadb","ok":true}],
+  "01B": [{"arq":"01B.mp4","v":"fb6ae2","ok":true}],
+  "01E": [{"arq":"01E.mp4","v":"2dff09","ok":true}],
+  "01F": [{"arq":"01F.mp4","v":"c70fe7","ok":true}],
+  "03A": [{"arq":"03A.mp4","v":"bd9692","ok":true}],
+  "04A": [{"arq":"04A.mp4","v":"720a4e","ok":true}],
+  "04B": [{"arq":"04B.mp4","v":"c277ab","ok":true}],
+  "05A": [{"arq":"05A.mp4","v":"812a6f","ok":true}],
+  "06C": [{"arq":"06C.mp4","v":"2f7ffb","ok":true}]
+}
+}

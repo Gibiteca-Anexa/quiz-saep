@@ -5,6 +5,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { MOVIMENTOS } from '../js/base/base.js';
 import { TURMA } from '../js/base/turma.js';
 import { quadro, VOLTA } from '../js/obras.js';
+import { AVALIACOES, FILTROS, entra, comComentario, pedeComentario, juntar } from '../js/animacoes/marcas.js';
 
 const raiz = new URL('../', import.meta.url);
 const ler = c => readFileSync(new URL(c, raiz), 'utf8'), existe = c => existsSync(new URL(c, raiz)), peso = c => statSync(new URL(c, raiz)).size / 1024;
@@ -48,6 +49,17 @@ test('Teste de animações: os textos existem, e o que pesa fica fora da lista q
   for (const [, k] of ler('js/animacoes/app-animacoes.js').matchAll(/\bt\('([\w.]+\w)'/g)) assert.ok(tem(k), k);
   const lista = ler('sw.js').split('const ARQUIVOS = [')[1].split('];')[0]; assert.doesNotMatch(lista, /animacoes\/|js\/base\/|p00_/);
   for (const [, a] of lista.matchAll(/'([^']+)'/g)) assert.ok(existe(a), `sw.js cita ${a}`);
+});
+
+test('Teste de animações: as quatro avaliações, o filtro e os textos de cada um', () => {
+  const x = textos.animacoes; assert.deepEqual(AVALIACOES, ['ok', 'ressalva', 'ideia', 'refazer']); // refazer: o nome que as marcas de antes da v6.5 têm no navegador
+  for (const s of [...AVALIACOES, 'conferir']) assert.ok(x.selos[s], s);
+  for (const s of AVALIACOES) assert.equal(!!x.notas[s], comComentario(s), s); // quem tem comentário tem o título dele
+  assert.deepEqual(AVALIACOES.filter(pedeComentario), ['ressalva', 'refazer']); assert.deepEqual(Object.keys(x.filtros), Object.keys(FILTROS));
+  const passa = f => [...AVALIACOES, 'conferir', 'falta'].filter(s => entra(f, s)); assert.equal(passa('todas').length, 6); assert.deepEqual(passa('aprovadas'), ['ok', 'ressalva']);
+  for (const f of Object.keys(FILTROS).slice(2)) assert.deepEqual(passa(f), [f]); // as outras opções: uma avaliação cada
+  assert.equal(juntar(['ok', 'ressalva', 'ok']), 'ressalva'); assert.equal(juntar(['ressalva', 'conferir']), 'conferir'); assert.equal(juntar(['ideia', 'refazer', 'ok']), 'refazer'); assert.equal(juntar([]), '');
+  for (const p of personagens) for (const i of Object.values(JSON.parse(ler(p.pasta + 'lista.json')).animacoes).flat()) if (i.s) assert.ok(AVALIACOES.includes(i.s) && i.ok === (i.s === 'ressalva'), `${p.nome}: ${i.arq}`);
 });
 
 test('Placa "em obras": o desenho começa e termina igual, sem falha no meio', () => {

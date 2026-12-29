@@ -891,14 +891,16 @@
   },
   "animacoes": {
     "titulo": "Teste de animações",
-    "slogan": "Cada animação do quiz, com todos os personagens que já a fazem. Clique em uma para ver em tamanho grande.",
+    "slogan": "Cada animação do quiz, com todos os personagens que já a fazem. Clique em uma para ver em tamanho grande e avaliar.",
     "quem": "Personagens",
+    "todos": "Todos",
     "momentos": "Momentos do quiz",
     "feitas": "{n} de {total}",
     "mostrar": "Mostrar",
-    "filtros": { "todas": "Todas", "conferir": "Para conferir", "refazer": "Para refazer", "ok": "Aprovadas", "falta": "Faltando" },
-    "selos": { "ok": "Aprovada", "refazer": "Refazer", "conferir": "Conferir", "falta": "" },
-    "marcar": { "ok": "Aprovar", "refazer": "Refazer" },
+    "filtros": { "todas": "Todas", "aprovadas": "Só as aprovadas", "ressalva": "Aprovadas com ressalvas", "ideia": "Ideias reprovadas", "refazer": "Reprovadas com ressalva", "conferir": "Sem avaliação", "falta": "Faltando" },
+    "selos": { "ok": "Aprovada", "ressalva": "Aprovada com ressalvas", "ideia": "Ideia reprovada", "refazer": "Reprovada com ressalva", "conferir": "Sem avaliação" },
+    "avaliar": "Avaliação",
+    "notas": { "ressalva": "Comentário: o que ajustar?", "ideia": "Comentário, se quiser: outra ideia?", "refazer": "Comentário: o que mudar?" },
     "lenta": "Câmera lenta",
     "copiar": "Copiar o que marquei ({n})",
     "copiado": "Copiado. Agora é só colar na conversa.",
@@ -916,7 +918,6 @@
     "pequena": "Tamanho do placar",
     "numero": "Número na placa",
     "pronta": "Está pronta quando",
-    "nota": "O que mudar?",
     "anterior": "← Anterior",
     "proxima": "Próxima →"
   }

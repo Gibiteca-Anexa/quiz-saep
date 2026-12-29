@@ -1,5 +1,5 @@
 {
-"_leia": "O que #10: Materiais escolares já faz na página de teste. São protótipos em vídeo, com a base junto: até 640 pixels de largura, 24 quadros por segundo. v muda quando o vídeo muda, e a marca que o professor pôs no antigo deixa de valer. ok: true depois que ele aprova. nome: o que esta versão tem de diferente; uma animação pode ter várias.",
+"_leia": "O que #10: Materiais escolares já faz na página de teste. São protótipos em vídeo, com a base junto: até 640 pixels de largura, 24 quadros por segundo. v muda quando o vídeo muda, e a marca que o professor pôs no antigo deixa de valer. ok: true depois que ele aprova. s: ressalva, se a aprovação foi com ressalvas. nome: o que esta versão tem de diferente; uma animação pode ter várias.",
 "parado": "parado.webp",
 "animacoes": {
   "03D": [{"arq":"03D-2.mp4","v":"77228c","nome":"Desenha um coração","ok":true},{"arq":"03D-3.mp4","v":"888ff6","nome":"Acha um coração","ok":true}],

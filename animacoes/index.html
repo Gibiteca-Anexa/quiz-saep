@@ -26,11 +26,10 @@
   </header>
   <div class="an-barra">
     <div class="an-quem" id="an-quem" role="group" data-t-aria="animacoes.quem"></div>
-    <div class="an-controles" id="an-controles">
-      <label class="an-mostrar"><span data-t="animacoes.mostrar"></span> <select id="an-mostrar"></select></label>
-      <button class="btn fino toggle" id="an-lenta" aria-pressed="false" data-t="animacoes.lenta"></button>
-      <button class="btn fino" id="an-copiar" hidden></button>
-    </div>
+    <button class="btn toggle" id="an-so" aria-pressed="false"></button>
+    <label class="an-mostrar"><span data-t="animacoes.mostrar"></span> <select id="an-mostrar"></select></label>
+    <button class="btn fino toggle" id="an-lenta" aria-pressed="false" data-t="animacoes.lenta"></button>
+    <button class="btn fino" id="an-copiar" hidden></button>
   </div>
   <div class="an-corpo">
     <nav class="an-indice" id="an-indice" data-t-aria="animacoes.momentos"></nav>
@@ -38,7 +37,7 @@
   </div>
 </section>
 
-<!-- Uma animação em tamanho grande: pausa, câmera lenta, quadro a quadro, e a marca de aprovada ou refazer -->
+<!-- Uma animação em tamanho grande: pausa, câmera lenta, quadro a quadro, e as quatro avaliações, com o comentário -->
 <dialog class="an-palco" id="an-palco" aria-labelledby="pal-nome">
   <header class="pal-topo">
     <h2 id="pal-nome"></h2>
@@ -64,18 +63,17 @@
     <div class="pal-lado">
       <p class="pal-fala" id="pal-fala"></p>
       <div id="pal-versoes"></div>
-      <p class="pal-pronta" id="pal-pronta"></p>
-      <ol class="pal-quadros" id="pal-quadros"></ol>
-      <p class="pal-quando" id="pal-quando"></p>
-      <div class="pal-marca">
-        <button class="btn" id="pal-ok"></button>
-        <button class="btn" id="pal-refazer"></button>
-        <textarea id="pal-nota" rows="2" hidden data-t-aria="animacoes.nota" data-t-placeholder="animacoes.nota"></textarea>
+      <div class="pal-marca" id="pal-marca">
+        <div class="pal-avaliar" id="pal-avaliar" role="group" data-t-aria="animacoes.avaliar"></div>
+        <label id="pal-comenta" hidden><span id="pal-comenta-t"></span><textarea id="pal-nota" rows="3"></textarea></label>
       </div>
       <div class="pal-passa">
         <button class="btn fino" id="pal-antes" data-t="animacoes.anterior"></button>
         <button class="btn fino" id="pal-proxima" data-t="animacoes.proxima"></button>
       </div>
+      <p class="pal-pronta" id="pal-pronta"></p>
+      <ol class="pal-quadros" id="pal-quadros"></ol>
+      <p class="pal-quando" id="pal-quando"></p>
     </div>
   </div>
 </dialog>

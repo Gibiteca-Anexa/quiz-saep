@@ -3,7 +3,9 @@
 "personagens": [
   {"placa":1,"nome":"#1: Carro","pasta":"animacoes/p01/"},
   {"placa":2,"nome":"#2: Pato","pasta":"animacoes/p02/"},
+  {"placa":4,"nome":"#4: Fliperamo","apelido":"ainda sem a base","pasta":"animacoes/p04/"},
   {"placa":6,"nome":"#6: Tereza","pasta":"animacoes/p06/"},
+  {"placa":7,"nome":"#7: Skatista","pasta":"animacoes/p07/"},
   {"placa":8,"nome":"#8: BMX","pasta":"animacoes/p08/"},
   {"placa":10,"nome":"#10: Materiais escolares","apelido":"rascunho","pasta":"animacoes/p10/"},
   {"placa":0,"nome":"#0: Base","apelido":"placa","pasta":"animacoes/p00/"}
